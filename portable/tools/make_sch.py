@@ -123,6 +123,8 @@ LCSC = {
     'fuse': 'C7472516',  # 0603L010/6XR、0.1 A、6 V
     'schottky': 'C8598',  # B5819W
     'power': 'C431540',  # MSK12C02、DC 12 V 50 mA
+    'mosfet': 'C15127',  # AO3401A、ゲート電圧 -2.5 V で 85 mΩ
+    'pullup': 'C22935',  # 1 MΩ 0603
     'reset': 'C49234124',  # 3 x 4 x 2 mm
     'fpc': 'C2856797',  # FPC-05F-8PH20
 }
@@ -164,11 +166,15 @@ def build(hand):
     bx, by = 144.78, 139.7
     part('J2', 'Connector_Generic:Conn_01x02', 'BATTERY', 'Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical', (bx, by),
          {'1': 'BATT', '2': 'GND'}, rot=180, text_at=(bx - 4, by - 7))
-    part('SW101', 'Switch:SW_SPDT', 'POWER', 'Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02', (bx + 40.64, by), {'2': 'BATT', '1': 'VBAT', '3': None},
-         lcsc='power', text_at=(bx + 35, by - 8))
-    part('SW102', 'Switch:SW_Push', 'RESET', 'Button_Switch_SMD:SW_SPST_TS-1088-xR020', (bx + 91.44, by), {'1': 'RST', '2': 'GND'}, lcsc='reset',
-         text_at=(bx + 86, by - 6))
-    s.note('電池の極性はメーカーごとに違う。つなぐ前に、基板の + と - の表示に合うかを確かめる。\n電源スイッチを切っている間は、電池に充電されない。\nスイッチの定格は 50 mA である。モジュールの充電電流は、既定の 50 mA のまま使う (P0.13 を Low にしない)。', (bx - 12, by + 12), 1.5)
+    # 電池の電流は Q1 が通す。スイッチは Q1 のゲートを GND へつなぐだけで、数 uA しか流れない。
+    part('Q1', 'Transistor_FET:Q_PMOS_GSD', 'AO3401A', 'Package_TO_SOT_SMD:SOT-23', (bx + 38.1, by), {'1': 'PWR_ON', '2': 'BATT', '3': 'VBAT'}, lcsc='mosfet',
+         text_at=(bx + 43.18, by - 1))
+    part('R1', 'Device:R', '1M', 'Resistor_SMD:R_0603_1608Metric', (bx + 58.42, by), {'1': 'BATT', '2': 'PWR_ON'}, lcsc='pullup', text_at=(bx + 60.96, by - 1))
+    part('SW101', 'Switch:SW_SPDT', 'POWER', 'Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02', (bx + 83.82, by), {'2': 'PWR_ON', '1': 'GND', '3': None},
+         lcsc='power', text_at=(bx + 78, by - 8))
+    part('SW102', 'Switch:SW_Push', 'RESET', 'Button_Switch_SMD:SW_SPST_TS-1088-xR020', (bx + 119.38, by), {'1': 'RST', '2': 'GND'}, lcsc='reset',
+         text_at=(bx + 114, by - 6))
+    s.note('電池の極性はメーカーごとに違う。つなぐ前に、基板の + と - の表示に合うかを確かめる。\n電源スイッチを切ったまま USB-C につなぐと、Q1 の中のダイオードを通って充電される。\nその分だけ電圧が下がるため、満充電にするには電源スイッチを入れる。', (bx - 12, by + 19), 1.5)
 
     # 中央との接続。
     cx, cy = 144.78, 190.5

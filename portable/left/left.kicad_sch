@@ -1112,6 +1112,465 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Transistor_FET:Q_PMOS_GSD"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "Q_PMOS_GSD"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "P-MOSFET transistor, gate/source/drain"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "transistor PMOS P-MOS P-MOSFET"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Q_PMOS_GSD_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905)
+						(xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0)
+						(xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 2.286)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 1.778)
+						(xy 3.302 1.778)
+						(xy 3.302 -1.778)
+						(xy 0.762 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0.508)
+						(xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27)
+						(xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.651 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.286 0)
+						(xy 1.27 0.381)
+						(xy 1.27 -0.381)
+						(xy 2.286 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54)
+						(xy 2.54 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.54 -1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54)
+						(xy 2.54 0)
+						(xy 0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.921 -0.381)
+						(xy 3.683 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.302 -0.381)
+						(xy 2.921 0.254)
+						(xy 3.683 0.254)
+						(xy 3.302 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Q_PMOS_GSD_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Switch:SW_SPDT"
 			(pin_names
 				(offset 0)
@@ -8043,16 +8502,16 @@
 		(uuid "5ea032a8-b9b5-5a41-b5e4-9a51e3eacf1a")
 	)
 	(symbol
-		(lib_id "Switch:SW_SPDT")
-		(at 185.42 139.7 0)
+		(lib_id "Transistor_FET:Q_PMOS_GSD")
+		(at 182.88 139.7 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b838fe94-1422-502c-9f4d-1564517108f1")
-		(property "Reference" "SW101"
-			(at 179.78 131.7 0)
+		(uuid "265c3384-72f0-5b99-b664-ff4ebffa60dd")
+		(property "Reference" "Q1"
+			(at 187.96 138.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8060,8 +8519,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "POWER"
-			(at 179.78 133.7 0)
+		(property "Value" "AO3401A"
+			(at 187.96 140.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8069,8 +8528,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02"
-			(at 185.42 139.7 0)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 182.88 139.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8080,7 +8539,209 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 185.42 139.7 0)
+			(at 182.88 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C15127"
+			(at 182.88 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "fc169c73-118a-5bf6-b575-0e1452d67121")
+		)
+		(pin "2"
+			(uuid "e4b9d4fa-da2f-5149-b7ce-0bb2ef1fa985")
+		)
+		(pin "3"
+			(uuid "a704b874-c944-5e96-9a6d-e6c333d68d84")
+		)
+		(instances
+			(project "left"
+				(path "/fa30e70b-3cba-5f19-83dd-01a516fe39c4"
+					(reference "Q1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "PWR_ON"
+		(shape bidirectional)
+		(at 177.8 139.7 180)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+			(justify right)
+		)
+		(uuid "ad0e9c13-3067-5f48-ae50-82a26a420502")
+	)
+	(global_label "BATT"
+		(shape bidirectional)
+		(at 185.42 144.78 270)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+			(justify right)
+		)
+		(uuid "1c519d09-418f-5722-9f0c-a3f93f0f23d6")
+	)
+	(global_label "VBAT"
+		(shape bidirectional)
+		(at 185.42 134.62 90)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+			(justify left)
+		)
+		(uuid "21283b67-48ef-5310-8235-380900ab163b")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 203.2 139.7 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d4e6af08-fa6a-5c99-9187-ea95aea70eb3")
+		(property "Reference" "R1"
+			(at 205.74 138.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1M"
+			(at 205.74 140.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 203.2 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 203.2 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22935"
+			(at 203.2 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "da1b21aa-e43b-5dfa-93c6-06f4ee682d8d")
+		)
+		(pin "2"
+			(uuid "c0019923-8d63-5f5e-82a1-4d3f7ae795d2")
+		)
+		(instances
+			(project "left"
+				(path "/fa30e70b-3cba-5f19-83dd-01a516fe39c4"
+					(reference "R1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "BATT"
+		(shape bidirectional)
+		(at 203.2 135.89 90)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+			(justify left)
+		)
+		(uuid "429c30a1-803c-5de9-9139-7c9cdf163371")
+	)
+	(global_label "PWR_ON"
+		(shape bidirectional)
+		(at 203.2 143.51 270)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+			(justify right)
+		)
+		(uuid "bb88ad71-cffc-5b71-a6b6-07fca3d4b1bf")
+	)
+	(symbol
+		(lib_id "Switch:SW_SPDT")
+		(at 228.6 139.7 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b838fe94-1422-502c-9f4d-1564517108f1")
+		(property "Reference" "SW101"
+			(at 222.78 131.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "POWER"
+			(at 222.78 133.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02"
+			(at 228.6 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 228.6 139.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8090,7 +8751,7 @@
 			)
 		)
 		(property "LCSC" "C431540"
-			(at 185.42 139.7 0)
+			(at 228.6 139.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8117,9 +8778,9 @@
 			)
 		)
 	)
-	(global_label "VBAT"
+	(global_label "GND"
 		(shape bidirectional)
-		(at 190.5 137.16 0)
+		(at 233.68 137.16 0)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -8128,9 +8789,9 @@
 		)
 		(uuid "18e0442e-b3ae-5b16-9314-44726475c273")
 	)
-	(global_label "BATT"
+	(global_label "PWR_ON"
 		(shape bidirectional)
-		(at 180.34 139.7 180)
+		(at 223.52 139.7 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -8140,12 +8801,12 @@
 		(uuid "4f34ee26-a368-5ff1-b0ff-986bb9d11c65")
 	)
 	(no_connect
-		(at 190.5 142.24)
+		(at 233.68 142.24)
 		(uuid "a17889ff-d2f5-5751-b623-b389c8e7074c")
 	)
 	(symbol
 		(lib_id "Switch:SW_Push")
-		(at 236.22 139.7 0)
+		(at 264.16 139.7 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8153,7 +8814,7 @@
 		(dnp no)
 		(uuid "18c741f2-f633-5550-af97-1c7558fc548f")
 		(property "Reference" "SW102"
-			(at 230.78 133.7 0)
+			(at 258.78 133.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8162,7 +8823,7 @@
 			)
 		)
 		(property "Value" "RESET"
-			(at 230.78 135.7 0)
+			(at 258.78 135.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8171,7 +8832,7 @@
 			)
 		)
 		(property "Footprint" "Button_Switch_SMD:SW_SPST_TS-1088-xR020"
-			(at 236.22 139.7 0)
+			(at 264.16 139.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8181,7 +8842,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 236.22 139.7 0)
+			(at 264.16 139.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8191,7 +8852,7 @@
 			)
 		)
 		(property "LCSC" "C49234124"
-			(at 236.22 139.7 0)
+			(at 264.16 139.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8217,7 +8878,7 @@
 	)
 	(global_label "RST"
 		(shape bidirectional)
-		(at 231.14 139.7 180)
+		(at 259.08 139.7 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -8228,7 +8889,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 241.3 139.7 0)
+		(at 269.24 139.7 0)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -8237,16 +8898,16 @@
 		)
 		(uuid "2440db93-c671-539f-a787-df999c8f505d")
 	)
-	(text "電池の極性はメーカーごとに違う。つなぐ前に、基板の + と - の表示に合うかを確かめる。\n電源スイッチを切っている間は、電池に充電されない。\nスイッチの定格は 50 mA である。モジュールの充電電流は、既定の 50 mA のまま使う (P0.13 を Low にしない)。"
+	(text "電池の極性はメーカーごとに違う。つなぐ前に、基板の + と - の表示に合うかを確かめる。\n電源スイッチを切ったまま USB-C につなぐと、Q1 の中のダイオードを通って充電される。\nその分だけ電圧が下がるため、満充電にするには電源スイッチを入れる。"
 		(exclude_from_sim no)
-		(at 132.78 151.7 0)
+		(at 132.78 158.7 0)
 		(effects
 			(font
 				(size 1.5 1.5)
 			)
 			(justify left top)
 		)
-		(uuid "d254eada-c775-57fd-a966-e7906a491d49")
+		(uuid "2799be51-fd9f-53e3-8971-a106806fc428")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")

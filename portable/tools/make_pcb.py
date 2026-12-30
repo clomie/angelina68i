@@ -108,7 +108,7 @@ def placements(hand, spec):
     return out
 
 
-COMMON = {'SW101': (52.5, -1.3, 0, True), 'SW102': (57, -8, 0, True)}
+COMMON = {'Q1': (49, -7.8, 0, True), 'R1': (51.5, -11.8, 0, True), 'SW101': (52.5, -1.3, 0, True), 'SW102': (57, -8, 0, True)}
 HANDS['right']['parts'] = {**COMMON, 'U1': (40, -43, 180, False), 'J1': (38.6, -23, 90, True), 'J2': (39.5, -13.2, 270, False),
                            'F1': (43, -31, 0, True)}
 HANDS['left']['parts'] = {**COMMON, 'U1': (40, -43, 0, False), 'J2': (39.5, -13.2, 270, False), 'J3': (36.4, -20.2, 0, False),
@@ -222,7 +222,7 @@ def build(hand):
             if key == 'LCSC':
                 fp.SetField('LCSC', val)
                 fp.GetField('LCSC').SetVisible(False)
-        if ref[0] == 'D' or ref in ('F1', 'J1', 'J2', 'SW101'):
+        if ref[0] == 'D' or ref in ('F1', 'J1', 'J2', 'Q1', 'R1', 'SW101'):
             fp.Reference().SetVisible(False)
         for p in fp.Pads():
             net = pins.get((ref, p.GetNumber()))
