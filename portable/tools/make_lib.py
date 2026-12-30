@@ -180,7 +180,8 @@ def sensor():
     body += rect(-11.2, -4.35, 6.0, 4.35, 'Edge.Cuts', 0.1)
     body += rect(-11.5, -5.05, 4.7, 5.05, 'F.Fab', 0.1) + rect(-11.75, -6.2, 6.25, 6.2, 'F.CrtYd', 0.05)
     body += [line((-0.6, 0), (0.6, 0), 'F.Fab', 0.1), line((0, -0.6), (0, 0.6), 'F.Fab', 0.1)]
-    body += rect(-4.6, -4.13, 8.3, 4.13, 'B.Fab', 0.1)
+    # 反対の面に付くレンズの底の範囲。
+    body += rect(-7.65, -4.13, 5.25, 4.13, 'B.Fab', 0.1)
     footprint('PMW3610DM-SUDU', 'PixArt のマウス用センサー。基板の穴に落とし込み、反対の面にレンズ LM18-LSI を付ける', ['through_hole'], body, (8.2, 0), 'F.SilkS')
 
 

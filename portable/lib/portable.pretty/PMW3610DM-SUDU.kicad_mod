@@ -248,8 +248,8 @@
 		(layer "F.Fab")
 	)
 	(fp_line
-		(start -4.6 -4.13)
-		(end 8.3 -4.13)
+		(start -7.65 -4.13)
+		(end 5.25 -4.13)
 		(stroke
 			(width 0.1)
 			(type solid)
@@ -257,8 +257,8 @@
 		(layer "B.Fab")
 	)
 	(fp_line
-		(start 8.3 -4.13)
-		(end 8.3 4.13)
+		(start 5.25 -4.13)
+		(end 5.25 4.13)
 		(stroke
 			(width 0.1)
 			(type solid)
@@ -266,8 +266,8 @@
 		(layer "B.Fab")
 	)
 	(fp_line
-		(start 8.3 4.13)
-		(end -4.6 4.13)
+		(start 5.25 4.13)
+		(end -7.65 4.13)
 		(stroke
 			(width 0.1)
 			(type solid)
@@ -275,8 +275,8 @@
 		(layer "B.Fab")
 	)
 	(fp_line
-		(start -4.6 4.13)
-		(end -4.6 -4.13)
+		(start -7.65 4.13)
+		(end -7.65 -4.13)
 		(stroke
 			(width 0.1)
 			(type solid)
