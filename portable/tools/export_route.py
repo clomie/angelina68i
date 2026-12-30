@@ -23,11 +23,32 @@ def points(shape):
     return out
 
 
+def module(board, hand, data):
+    """モジュールの裏にある金属を、配線とビアの障害物に加える。"""
+    # モジュールの裏に出ている穴の輪。同じネットの配線だけが下を通れる。
+    fp = board.FindFootprintByReference('U1')
+    for number in range(1, 15):
+        p = fp.FindPadByNumber(str(number))
+        x, y = pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
+        y += math.copysign(abs(pcbnew.ToMM(p.GetFPRelativePosition().y)) - 7.62, pcbnew.ToMM(fp.GetPosition().y) - y)
+        ring = [[x + 0.72 * math.cos(k * math.pi / 12), y + 0.72 * math.sin(k * math.pi / 12)] for k in range(24)]
+        data['metal'].append({'ref': 'U1', 'num': str(number), 'net': p.GetNetname(), 'layers': [0], 'poly': ring})
+    # モジュールの裏には端子があるため、その下には貫通ビアを置かない。
+    side = HANDS[hand]['side']
+    data['noVia'].append([list(to_board(side * x, y)) for x, y in ((29.6, -36), (50.5, -36), (50.5, -50), (29.6, -50))])
+
+
 def main(hand, out):
     board = pcbnew.LoadBoard(os.path.join(ROOT, hand, hand + '.kicad_pcb'))
     outline = pcbnew.SHAPE_POLY_SET()
     board.GetBoardPolygonOutlines(outline, False)
     data = {'outline': points(outline)[0], 'pads': [], 'holes': [], 'keepouts': [], 'noVia': [], 'metal': []}
+    # 基板の中の四角い穴は、縁から離す距離 (route/main.go の edgeGap) だけ広げて、配線を通さない範囲にする。
+    for i in range(outline.HoleCount(0)):
+        hole = pcbnew.SHAPE_POLY_SET()
+        hole.AddOutline(outline.Hole(0, i))
+        hole.Inflate(MM(0.4), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.005))
+        data['keepouts'].append({'poly': points(hole)[0], 'layers': [0, 1]})
     for fp in board.GetFootprints():
         for p in fp.Pads():
             hole = p.GetDrillSize().x > 0
@@ -44,17 +65,8 @@ def main(hand, out):
         if z.GetIsRuleArea():
             layers = [i for i, l in enumerate((pcbnew.F_Cu, pcbnew.B_Cu)) if z.IsOnLayer(l)]
             data['keepouts'].append({'poly': points(z.Outline())[0], 'layers': layers})
-    # モジュールの裏に出ている穴の輪。同じネットの配線だけが下を通れる。
-    module = board.FindFootprintByReference('U1')
-    for number in range(1, 15):
-        p = module.FindPadByNumber(str(number))
-        x, y = pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
-        y += math.copysign(abs(pcbnew.ToMM(p.GetFPRelativePosition().y)) - 7.62, pcbnew.ToMM(module.GetPosition().y) - y)
-        ring = [[x + 0.72 * math.cos(k * math.pi / 12), y + 0.72 * math.sin(k * math.pi / 12)] for k in range(24)]
-        data['metal'].append({'ref': 'U1', 'num': str(number), 'net': p.GetNetname(), 'layers': [0], 'poly': ring})
-    # モジュールの裏には端子があるため、その下には貫通ビアを置かない。
-    side = HANDS[hand]['side']
-    data['noVia'].append([list(to_board(side * x, y)) for x, y in ((29.6, -36), (50.5, -36), (50.5, -50), (29.6, -50))])
+    if hand in HANDS:
+        module(board, hand, data)
     json.dump(data, open(out, 'w'))
 
 

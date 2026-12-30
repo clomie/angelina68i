@@ -11,8 +11,34 @@ import pcbnew  # noqa: E402
 
 from hands import HANDS, ROOT  # noqa: E402
 from make_pcb import RULES, board_shape, vec, write_project, zone  # noqa: E402
+from make_small_pcb import small_shape  # noqa: E402
+from small import BOARDS  # noqa: E402
 
 MM = pcbnew.FromMM
+
+
+def widen(board, nets):
+    """指定したネットの線を、他のネットの銅と基板の縁に近づきすぎない範囲で 0.8 mm まで太くする。"""
+    outline = pcbnew.SHAPE_POLY_SET()
+    board.GetBoardPolygonOutlines(outline, False)
+    chains = [outline.Outline(0)] + [outline.Hole(0, i) for i in range(outline.HoleCount(0))]
+    edges = [c.CSegment(i) for c in chains for i in range(c.SegmentCount())]
+    # 銅の無い穴からは、設計ルールの min_hole_clearance に合わせて 0.25 mm 離す。
+    others = [(p, 0.25 if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH else RULES['clearance']) for fp in board.GetFootprints() for p in fp.Pads()]
+    others += [(t, RULES['clearance']) for t in board.GetTracks()]
+    for t in board.GetTracks():
+        if t.GetNetname() not in nets or t.Type() == pcbnew.PCB_VIA_T:
+            continue
+        for width in (0.8, 0.7, 0.6, 0.5, 0.4, 0.3):
+            t.SetWidth(MM(width))
+            shape = t.GetEffectiveShape(t.GetLayer())
+            near = any(o.IsOnLayer(t.GetLayer()) and o.GetNetCode() != t.GetNetCode() and
+                       shape.Collide(o.GetEffectiveShape(t.GetLayer()), MM(gap)) for o, gap in others)
+            line = pcbnew.SEG(t.GetStart(), t.GetEnd())
+            if not near and all(line.Distance(e) >= MM(RULES['edge'] + width / 2) for e in edges):
+                break
+        else:
+            t.SetWidth(MM(RULES['track']))
 
 
 def main(hand, routed):
@@ -33,18 +59,24 @@ def main(hand, routed):
         t.SetNet(board.FindNet(s['net']))
         board.Add(t)
     for v in data['vias'] or []:
+        # 配線プログラムは、GND のベタをつなぐビアを必ず加える。GND の無い基板では省く。
+        if not board.FindNet(v['net']):
+            continue
         t = pcbnew.PCB_VIA(board)
         t.SetPosition(vec(*v['at']))
         t.SetWidth(MM(RULES['via']))
         t.SetDrill(MM(RULES['via_drill']))
         t.SetNet(board.FindNet(v['net']))
         board.Add(t)
-    shape = board_shape(HANDS[hand])
+    if hand in BOARDS:
+        widen(board, BOARDS[hand].get('wide', ()))
+    shape = board_shape(HANDS[hand]) if hand in HANDS else small_shape(BOARDS[hand])
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
-        zone(board, shape, (layer,), board.FindNet('GND'), name='GND')
+        if board.FindNet('GND'):
+            zone(board, shape, (layer,), board.FindNet('GND'), name='GND')
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(path, board, True)
-    write_project(hand)
+    write_project(hand, small=hand in BOARDS)
 
 
 if __name__ == '__main__':

@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"math"
+	"math/rand/v2"
 	"os"
 	"sort"
 )
@@ -556,22 +557,11 @@ func (r *router) stitches() []int {
 	return out
 }
 
-func main() {
-	inPath, outPath := flag.String("in", "", "入力の JSON"), flag.String("out", "", "出力の JSON")
-	limit := flag.Int("limit", 60, "引き直す回数の上限")
-	flag.Parse()
-	raw, err := os.ReadFile(*inPath)
-	if err != nil {
-		panic(err)
-	}
-	var in input
-	if err := json.Unmarshal(raw, &in); err != nil {
-		panic(err)
-	}
-	r := newRouter(in)
+// solve は、重なりが無くなるか limit 回になるまで全体を引き直す。
+func solve(in input, limit, seed int) (r *router, order []int, routes map[int]route1, clean bool) {
+	r = newRouter(in)
 	n := r.w * r.h
 	s := &scratch{g: make([]float64, 2*n), from: make([]int32, 2*n), dir: make([]int8, 2*n), stamp: make([]int32, 2*n), target: make([]int32, 2*n)}
-	var order []int
 	for id := range r.pads {
 		if len(r.pads[id]) > 1 {
 			order = append(order, id)
@@ -591,12 +581,16 @@ func main() {
 		}
 		return r.names[order[a]] < r.names[order[b]]
 	})
-	routes, marks := map[int]route1{}, map[int]footprint{}
+	// 0 回目は短いネットから引く。2 回目からは、順番を混ぜて別の解を探す。
+	if seed > 0 {
+		rand.New(rand.NewPCG(uint64(seed), 0)).Shuffle(len(order), func(i, j int) { order[i], order[j] = order[j], order[i] })
+	}
+	routes = map[int]route1{}
+	marks := map[int]footprint{}
 	pressure := 1.0
-	clean := false
 	bad := map[int]bool{}
-	for round := 0; round < *limit && !clean; round++ {
-		failed := 0
+	for round := 0; round < limit && !clean; round++ {
+		failed := map[int]bool{}
 		for _, id := range order {
 			if round > 0 && !bad[id] && round%5 != 0 {
 				continue
@@ -606,14 +600,15 @@ func main() {
 			}
 			rt, ok := r.connect(id, pressure, s)
 			if !ok {
-				failed++
+				failed[id] = true
 				fmt.Fprintln(os.Stderr, "つながらない:", r.names[id])
 			}
 			routes[id], marks[id] = rt, r.blockedBy(rt)
 			r.apply(marks[id], 1)
 		}
+		unreached := len(failed)
 		conflicts := 0
-		bad = map[int]bool{}
+		bad = failed
 		for _, id := range order {
 			tracks, vias := r.nodesOf(routes[id])
 			for l := range 2 {
@@ -633,10 +628,34 @@ func main() {
 				}
 			}
 		}
-		fmt.Fprintf(os.Stderr, "%d 回目: 重なり %d、対象のネット %d、つながらないネット %d\n", round+1, conflicts, len(bad), failed)
-		clean = conflicts == 0 && failed == 0
+		fmt.Fprintf(os.Stderr, "%d 回目: 重なり %d、対象のネット %d、つながらないネット %d\n", round+1, conflicts, len(bad), unreached)
+		clean = conflicts == 0 && unreached == 0
 		pressure = math.Min(pressure*1.4, 400)
 	}
+	return r, order, routes, clean
+}
+
+func main() {
+	inPath, outPath := flag.String("in", "", "入力の JSON"), flag.String("out", "", "出力の JSON")
+	limit := flag.Int("limit", 60, "引き直す回数の上限")
+	tries := flag.Int("tries", 1, "重なりが残ったときに、引く順番を変えてやり直す回数の上限")
+	flag.Parse()
+	raw, err := os.ReadFile(*inPath)
+	if err != nil {
+		panic(err)
+	}
+	var in input
+	if err := json.Unmarshal(raw, &in); err != nil {
+		panic(err)
+	}
+	var r *router
+	var order []int
+	var routes map[int]route1
+	clean := false
+	for seed := 0; seed < *tries && !clean; seed++ {
+		r, order, routes, clean = solve(in, *limit, seed)
+	}
+	n := r.w * r.h
 	var out output
 	for _, id := range order {
 		_, vias := r.nodesOf(routes[id])

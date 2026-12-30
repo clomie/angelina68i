@@ -75,19 +75,22 @@ def rounded(outline):
     return pts
 
 
-def board_shape(spec):
-    shape = poly([to_board(x, y) for x, y in rounded(spec['outline'])])
-    for w, h, x, y in spec['notches']:
-        shape.BooleanSubtract(poly([to_board(x + sx * w / 2, y + sy * h / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
-    # 切り欠きの内側の角は、直径 2 mm の刃で削れる丸みにする。
+def smooth(shape):
+    """内側の角を直径 2 mm の刃で削れる丸みにし、細く残る角を落とす。"""
     shape.Inflate(MM(1), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.005))
     shape.Deflate(MM(1), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.005))
-    # 切り欠きと斜めの縁の間に残る細い角を落とす。
     shape.Deflate(MM(0.5), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.005))
     shape.Inflate(MM(0.5), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.005))
     shape.Simplify()
     assert shape.OutlineCount() == 1 and shape.HoleCount(0) == 0, (shape.OutlineCount(), shape.HoleCount(0))
     return shape
+
+
+def board_shape(spec):
+    shape = poly([to_board(x, y) for x, y in rounded(spec['outline'])])
+    for w, h, x, y in spec['notches']:
+        shape.BooleanSubtract(poly([to_board(x + sx * w / 2, y + sy * h / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
+    return smooth(shape)
 
 
 def placements(hand, spec):
@@ -180,7 +183,7 @@ def shell(module):
         yield poly([(pcbnew.ToMM(at.x) + u * math.cos(a) + v * math.sin(a), pcbnew.ToMM(at.y) - u * math.sin(a) + v * math.cos(a)) for u, v in corners])
 
 
-def write_project(hand):
+def write_project(hand, small=False):
     path = os.path.join(ROOT, hand, hand + '.kicad_pro')
     data = json.load(open(path)) if os.path.exists(path) else {}
     data.setdefault('meta', {'filename': hand + '.kicad_pro', 'version': 3})
@@ -189,6 +192,11 @@ def write_project(hand):
         'min_clearance': 0.15, 'min_track_width': 0.15, 'min_via_diameter': 0.5, 'min_via_annular_width': 0.13,
         'min_through_hole_diameter': 0.3, 'min_hole_to_hole': 0.25, 'min_hole_clearance': 0.25, 'min_copper_edge_clearance': 0.3,
         'min_text_height': 0.7, 'min_text_thickness': 0.1})
+    if small:
+        # 部品の印刷のうち基板の外に出る部分は、製造時に切り落とされるため、警告しない。
+        ds.setdefault('rule_severities', {})['silk_edge_clearance'] = 'ignore'
+        # 細い基板では、線がベタを横切って端子の接続が 1 本になる。端子は線でもつないでいるため、1 本を許す。
+        ds['rules']['min_resolved_spokes'] = 1
     data['net_settings'] = {'classes': [{'name': 'Default', 'clearance': RULES['clearance'], 'track_width': RULES['track'],
                                          'via_diameter': RULES['via'], 'via_drill': RULES['via_drill'], 'priority': 2147483647,
                                          'pcb_color': 'rgba(0, 0, 0, 0.000)', 'schematic_color': 'rgba(0, 0, 0, 0.000)', 'wire_width': 6, 'bus_width': 12, 'line_style': 0,
@@ -197,24 +205,22 @@ def write_project(hand):
     json.dump(data, open(path, 'w'), ensure_ascii=False, indent=2)
 
 
-def build(hand):
-    spec = HANDS[hand]
-    path = os.path.join(ROOT, hand, hand + '.kicad_pcb')
-    write_project(hand)
-    parts, pins = netlist(hand)
+def assemble(name, where, screws, shape, hide, small=False):
+    """回路図の部品を where の位置に置き、ねじ穴と外形を付けた基板を返す。hide は、部品の番号を印刷しない部品を選ぶ関数である。"""
+    write_project(name, small)
+    parts, pins = netlist(name)
     board = pcbnew.BOARD()
-    board.SetFileName(path)
+    board.SetFileName(os.path.join(ROOT, name, name + '.kicad_pcb'))
     nets = {}
-    for name in sorted(set(pins.values())):
-        nets[name] = pcbnew.NETINFO_ITEM(board, name)
-        board.Add(nets[name])
-    where = placements(hand, spec)
+    for net in sorted(set(pins.values())):
+        nets[net] = pcbnew.NETINFO_ITEM(board, net)
+        board.Add(nets[net])
     assert set(where) == set(parts), set(where) ^ set(parts)
     for ref, part in parts.items():
-        lib, name = part['fp'].split(':')
+        lib, fp_name = part['fp'].split(':')
         folder = os.path.join(ROOT, 'lib', 'portable.pretty') if lib == 'portable' else os.path.join(FOOTPRINTS, lib + '.pretty')
-        fp = pcbnew.FootprintLoad(folder, name)
-        fp.SetFPID(pcbnew.LIB_ID(lib, name))
+        fp = pcbnew.FootprintLoad(folder, fp_name)
+        fp.SetFPID(pcbnew.LIB_ID(lib, fp_name))
         place(board, fp, *where[ref])
         fp.SetReference(ref)
         fp.SetValue(part['value'])
@@ -223,28 +229,36 @@ def build(hand):
             if key == 'LCSC':
                 fp.SetField('LCSC', val)
                 fp.GetField('LCSC').SetVisible(False)
-        if ref[0] == 'D' or ref in ('F1', 'J1', 'J2', 'Q1', 'R1', 'SW101'):
+        if hide(ref):
             fp.Reference().SetVisible(False)
         for p in fp.Pads():
             net = pins.get((ref, p.GetNumber()))
             if net:
                 p.SetNet(nets[net])
-    for i, (x, y) in enumerate(spec['screws']):
+    for i, (x, y) in enumerate(screws):
         fp = pcbnew.FootprintLoad(os.path.join(ROOT, 'lib', 'portable.pretty'), 'ScrewHole_2.4mm')
         fp.SetFPID(pcbnew.LIB_ID('portable', 'ScrewHole_2.4mm'))
-        place(board, fp, *to_board(x, y), 0, False)
+        place(board, fp, x, y, 0, False)
         fp.SetReference(f'H{i + 1}')
         fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_BOARD_ONLY)
-    shape = board_shape(spec)
     chain = shape.Outline(0)
-    n = chain.PointCount()
-    for i in range(n):
+    corners = [pcbnew.VECTOR2I(chain.CPoint(i)) for i in range(chain.PointCount())]
+    # 丸めの計算で残る 0.002 mm 未満の辺は、KiCad が外形の異常として扱うため省く。
+    corners = [p for i, p in enumerate(corners) if (p - corners[i - 1]).EuclideanNorm() > MM(0.002)]
+    for i, corner in enumerate(corners):
         s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
-        s.SetStart(pcbnew.VECTOR2I(chain.CPoint(i)))
-        s.SetEnd(pcbnew.VECTOR2I(chain.CPoint((i + 1) % n)))
+        s.SetStart(corners[i - 1])
+        s.SetEnd(corner)
         s.SetLayer(pcbnew.Edge_Cuts)
         s.SetWidth(MM(0.1))
         board.Add(s)
+    return board
+
+
+def build(hand):
+    spec = HANDS[hand]
+    board = assemble(hand, placements(hand, spec), [to_board(x, y) for x, y in spec['screws']], board_shape(spec),
+                     lambda ref: ref[0] == 'D' or ref in ('F1', 'J1', 'J2', 'Q1', 'R1', 'SW101'))
     zone(board, antenna(spec), (pcbnew.F_Cu, pcbnew.B_Cu), keepout=True, name='antenna')
     for area in shell(board.FindFootprintByReference('U1')):
         zone(board, area, (pcbnew.F_Cu,), keepout=True, name='usb-shell')
@@ -256,7 +270,7 @@ def build(hand):
     for number, mark in (('1', '+'), ('2', '-')):
         x = pcbnew.ToMM(battery.FindPadByNumber(number).GetPosition().x)
         text(board, mark, x, pcbnew.ToMM(box.GetBottom()) + 0.9, pcbnew.F_SilkS, 1.2)
-    pcbnew.SaveBoard(path, board, True)
+    pcbnew.SaveBoard(board.GetFileName(), board, True)
     write_project(hand)
     return board
 

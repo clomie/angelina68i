@@ -2,7 +2,7 @@
 # 回路図と基板を KiCad の設計チェックに掛け、件数と先頭の数件を表示する。
 cd "$(dirname "$0")/.."
 out=${OUT:-$(mktemp -d)}
-for h in right left; do
+for h in right left centre contact plug sensor click; do
   kicad-cli sch erc $h/$h.kicad_sch --format json -o $out/$h-erc.json --severity-all >/dev/null 2>&1 || exit 1
   [ -f $h/$h.kicad_pcb ] && kicad-cli pcb drc $h/$h.kicad_pcb --format json -o $out/$h-drc.json --severity-all --schematic-parity >/dev/null 2>&1
   python3 - $h $out <<'P'
@@ -19,4 +19,6 @@ for name, items in found.items():
         print('   ', v['type'], v['description'], [(i['description'], i.get('pos')) for i in v['items']])
 P
 done
-/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 tools/verify.py 2>/dev/null
+kpy=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3
+$kpy tools/verify.py 2>/dev/null
+$kpy tools/verify_small.py 2>/dev/null

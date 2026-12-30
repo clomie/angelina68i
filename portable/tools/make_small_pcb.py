@@ -1,0 +1,28 @@
+"""小さな基板の部品を置く。KiCad 付属の Python で実行する。"""
+import sys
+
+import pcbnew
+from make_pcb import APP, MM, assemble, poly, rounded, smooth, text, write_project  # noqa: F401
+from small import BOARDS, THICKNESS, to_board
+
+
+def small_shape(spec):
+    return smooth(poly([to_board(x, y) for x, y in rounded(spec['outline'])]))
+
+
+def build(name):
+    spec = BOARDS[name]
+    where = {ref: (*to_board(x, y), rot, False) for ref, (*_, (x, y, rot)) in spec['parts'].items()}
+    board = assemble(name, where, [to_board(x, y) for x, y in spec['screws']], small_shape(spec), lambda ref: True, small=True)
+    board.GetDesignSettings().SetBoardThickness(MM(THICKNESS))
+    x, y, rot = spec['mark_at']
+    text(board, spec['mark'], *to_board(x, y), pcbnew.F_SilkS, 0.9, rot)
+    for value, x, y, rot in spec['texts']:
+        text(board, value, *to_board(x, y), pcbnew.F_SilkS, 0.9, rot)
+    pcbnew.SaveBoard(board.GetFileName(), board, True)
+    write_project(name, small=True)
+
+
+if __name__ == '__main__':
+    for board_name in sys.argv[1:] or BOARDS:
+        build(board_name)

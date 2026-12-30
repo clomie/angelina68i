@@ -130,6 +130,102 @@ def screw():
               (0, 0), 'F.Fab')
 
 
+def pogo(count, right_angle):
+    """磁石付き接点 HC-CX-PH254 / FH254。寸法は Hong Cheng の図面から取った。オスとメスで穴は同じである。"""
+    half = (count - 1) * 1.27
+    width = 29.74 - (8 - count) * 2.54
+    body = [pad(str(i + 1), 'thru_hole', 'circle', (-half + 2.54 * i, 0), (1.8, 1.8), HOLE, 1.0) for i in range(count)]
+    # 直角の型は、足の列から 1.65 mm 先に本体があり、+y を向く。まっすぐな型は、足の列が本体の中心を通る。
+    y0, y1 = (1.65, 5.65) if right_angle else (-2, 2)
+    body += rect(-width / 2, y0, width / 2, y1, 'F.Fab', 0.1)
+    body += rect(-width / 2 - 0.25, min(y0, -0.9) - 0.25, width / 2 + 0.25, y1 + 0.25, 'F.CrtYd', 0.05)
+    kind, model = ('RightAngle', 'PW') if right_angle else ('Straight', 'PZ')
+    footprint(f'POGO_HC_1x{count:02d}_{kind}', f'磁石付き接点 HC-CX 1x{count}{model} (Hong Cheng)、2.54 mm ピッチ', ['through_hole'], body,
+              (0, -1.9) if right_angle else (0, 3), 'F.SilkS')
+
+
+def fpc_low():
+    """XUNPU の図面 (FPC-05F-NPH15) から取った。ケーブルは +y 側から入り、接点は基板の側にある。"""
+    body = [pad(str(i + 1), 'smd', 'rect', (-1.75 + 0.5 * i, -1.35), (0.3, 0.9), SMD_F) for i in range(8)]
+    body += [pad('MP', 'smd', 'rect', (x, 1.35), (1.1, 1.8), SMD_F) for x in (-3.9, 3.9)]
+    body += rect(-4.05, -1.0, 4.05, 3.4, 'F.Fab', 0.1) + rect(-4.7, -2.05, 4.7, 3.65, 'F.CrtYd', 0.05)
+    body += [line((-2.3, -1.8), (-2.3, -1.1), 'F.SilkS', 0.12)]
+    footprint('FPC_XUNPU_05F-8PH15', '0.5 mm ピッチ 8 極の FFC コネクター、下接点、高さ 1.5 mm (LCSC C2856815)', ['smd'], body, (0, 4.4), 'F.SilkS')
+
+
+def fpc_both():
+    """XUNPU の図面 (FPC-05FB-NPH20) から取った。ケーブルは +y 側から入り、接点は上下の両方にある。"""
+    body = [pad(str(i + 1), 'smd', 'rect', (-1.75 + 0.5 * i, -1.625), (0.3, 1.2), SMD_F) for i in range(8)]
+    body += [pad('MP', 'smd', 'rect', (x, 1.625), (2, 1.8), SMD_F) for x in (-3.3, 3.3)]
+    body += rect(-3.75, -1.425, 3.75, 3.475, 'F.Fab', 0.1) + rect(-4.55, -2.5, 4.55, 3.75, 'F.CrtYd', 0.05)
+    body += [line((-2.3, -2.2), (-2.3, -1.6), 'F.SilkS', 0.12)]
+    footprint('FPC_XUNPU_05FB-8PH20', '0.5 mm ピッチ 8 極の FFC コネクター、上下接点、高さ 2 mm (LCSC C2856828)', ['smd'], body, (0, 4.4), 'F.SilkS')
+
+
+def usb_plug():
+    """HRO の図面 (TYPE-C-31-G-10) から取った。プラグは +y を向き、先端は y = 10.75、基板の縁は y = 3.45 にある。"""
+    names = ['B2', 'A11', 'A10', 'B3', 'B5', 'A7', 'A6', 'A5', 'A4', 'B9', 'B12', 'A1']
+    body = [pad(name, 'smd', 'rect', (-2.75 + 0.5 * i, -2.25), (0.3, 1.8), SMD_F) for i, name in enumerate(names)]
+    body += [pad('SH', 'smd', 'rect', (x, -2.15), (0.5, 2), SMD_F) for x in (-3.4, 3.4)]
+    body += [pad('SH', 'smd', 'rect', (x, y), (1.5, 1.2), SMD_F) for x in (-4.55, 4.55) for y in (-0.35, 2.25)]
+    body += [pad('SH', 'smd', 'rect', (x, y), (1.2, 1.2), SMD_F) for x, y in ((-1.8, 2.25), (1.8, 2.25), (-1.5, 0.5), (1.5, 0.5))]
+    body += rect(-4.125, -2.43, 4.125, 10.75, 'F.Fab', 0.1) + rect(-5.55, -3.4, 5.55, 11, 'F.CrtYd', 0.05)
+    footprint('USB_C_Plug_HRO_TYPE-C-31-G-10', '基板の面に載せる USB-C プラグ (LCSC C5370430)', ['smd'], body, (0, -4), 'F.SilkS')
+
+
+def sensor():
+    """PixArt の仕様書の図 5 から取った。原点は光学中心で、本体を基板の部品面から見た向きである。"""
+    body = [pad(str(i + 1), 'thru_hole', 'rect' if i == 0 else 'circle', (3.18 - 1.78 * i, -5.35), (1.15, 1.15), HOLE, 0.75) for i in range(8)]
+    body += [pad(str(i + 9), 'thru_hole', 'circle', (-10.17 + 1.78 * i, 5.35), (1.15, 1.15), HOLE, 0.75) for i in range(8)]
+    body += rect(-11.2, -4.35, 6.0, 4.35, 'Edge.Cuts', 0.1)
+    body += rect(-11.5, -5.05, 4.7, 5.05, 'F.Fab', 0.1) + rect(-11.75, -6.2, 6.25, 6.2, 'F.CrtYd', 0.05)
+    body += [line((-0.6, 0), (0.6, 0), 'F.Fab', 0.1), line((0, -0.6), (0, 0.6), 'F.Fab', 0.1)]
+    body += rect(-4.6, -4.13, 8.3, 4.13, 'B.Fab', 0.1)
+    footprint('PMW3610DM-SUDU', 'PixArt のマウス用センサー。基板の穴に落とし込み、反対の面にレンズ LM18-LSI を付ける', ['through_hole'], body, (8.2, 0), 'F.SilkS')
+
+
+def choc():
+    """Kailh の PG1353 とソケット CPG135001S30 の図面から取った。ソケットを付ける面から見た向きで、スイッチは反対の面から差す。"""
+    body = [pad('', 'np_thru_hole', 'circle', (0, 0), (5, 5), HOLE, 5), pad('', 'np_thru_hole', 'circle', (5, 5.15), (1.6, 1.6), HOLE, 1.6),
+            pad('', 'np_thru_hole', 'circle', (0, -5.9), (3, 3), HOLE, 3), pad('', 'np_thru_hole', 'circle', (-5, -3.8), (3, 3), HOLE, 3),
+            pad('1', 'smd', 'rect', (3.275, -5.95), (2.6, 2.6), SMD_F), pad('2', 'smd', 'rect', (-8.275, -3.75), (2.6, 2.6), SMD_F)]
+    body += loop([(-7.1, -5.5), (-2.4, -5.5), (-1.9, -7.4), (2.1, -7.4), (2.1, -4.4), (-1.5, -4.0), (-2.7, -2.1), (-7.1, -2.1)], 'F.Fab', 0.1)
+    body += rect(-7, -7, 7, 7, 'B.Fab', 0.1) + rect(-7.5, -7.5, 7.5, 7.5, 'B.CrtYd', 0.05)
+    body += loop([(-9.8, -5.75), (-2.65, -5.75), (-2.15, -7.55), (4.8, -7.55), (4.8, -4.4), (-1.3, -3.8), (-2.5, -1.85), (-9.8, -1.85)], 'F.CrtYd', 0.05)
+    footprint('SW_ChocV2_Hotswap', 'Kailh Choc V2 (PG1353) 用の抜き差しできるソケット CPG135001S30', ['smd'], body, (0, 4), 'F.SilkS')
+
+
+def box_symbol(name, reference, descr, left, right):
+    """四角い枠の左右に端子を並べたシンボルを作る。端子は (番号, 名前) で書き、None は間を空ける。"""
+    font = ['effects', ['font', ['size', 1.27, 1.27]]]
+
+    def prop(key, value, x, y, hide=False):
+        effects = ['effects', ['font', ['size', 1.27, 1.27]]]
+        if hide:
+            effects.append(['hide', 'yes'])
+        return ['property', Q(key), Q(value), ['at', x, y, 0], effects]
+
+    rows = max(len(left), len(right))
+    top = 2.54 * (rows // 2)
+    pins = [['pin', 'passive', 'line', ['at', x, top - 2.54 * i, angle], ['length', 2.54], ['name', Q(p[1]), font], ['number', Q(p[0]), font]]
+            for side, x, angle in ((left, -12.7, 0), (right, 12.7, 180)) for i, p in enumerate(side) if p]
+    box = ['rectangle', ['start', -10.16, top + 2.54], ['end', 10.16, top - 2.54 * rows], ['stroke', ['width', 0.254], ['type', 'default']], ['fill', ['type', 'background']]]
+    return ['symbol', Q(name), ['exclude_from_sim', 'no'], ['in_bom', 'yes'], ['on_board', 'yes'],
+            prop('Reference', reference, -10.16, top + 3.81), prop('Value', name, 0, top + 3.81), prop('Footprint', '', 0, 0, True), prop('Datasheet', '~', 0, 0, True),
+            prop('Description', descr, 0, 0, True), ['symbol', Q(name + '_0_1'), box], ['symbol', Q(name + '_1_1'), *pins]]
+
+
+def small_symbols():
+    return [
+        box_symbol('USBLC6-2SC6', 'U', 'USB の静電気保護', [('1', 'IO1'), ('2', 'GND'), ('3', 'IO2')], [('6', 'IO1'), ('5', 'VBUS'), ('4', 'IO2')]),
+        box_symbol('XC6206P182MR', 'U', '1.8 V の電源', [('3', 'VIN')], [('2', 'VOUT'), ('1', 'GND')]),
+        box_symbol('USB_C_Plug_12P', 'J', 'USB-C プラグ (12 端子)', [('A4', 'VBUS'), ('B9', 'VBUS'), ('A6', 'D+'), ('A7', 'D-'), ('A5', 'CC'), ('B5', 'VCONN')],
+                   [('A1', 'GND'), ('B12', 'GND'), ('SH', 'SHIELD'), ('A10', 'RX2-'), ('A11', 'RX2+'), ('B2', 'TX2+'), ('B3', 'TX2-')]),
+        box_symbol('PMW3610DM-SUDU', 'U', 'マウス用センサー', [(str(i + 1), n) for i, n in enumerate(['+VCSEL', 'SDIO', 'SCLK', 'NC', 'NCS', 'VDDIO', 'NRESET', 'MOTION'])],
+                   [(str(16 - i), n) for i, n in enumerate(['-VCSEL', 'XYLASER', 'VDD', 'CN', 'CP', 'GND', 'PASS_T', 'VCP'])]),
+    ]
+
+
 def symbol():
     def prop(key, value, x, y, hide=False):
         effects = ['effects', ['font', ['size', 1.27, 1.27]]]
@@ -165,15 +261,17 @@ def symbol():
            prop('Footprint', 'portable:XIAO_nRF52840_Plus', 0, 0, True),
            prop('Datasheet', 'https://wiki.seeedstudio.com/XIAO_BLE/', 0, 0, True), prop('Description', 'Seeed Studio XIAO nRF52840 Plus', 0, 0, True),
            ['symbol', Q(name + '_0_1'), box], ['symbol', Q(name + '_1_1'), *pins]]
-    lib = ['kicad_symbol_lib', ['version', '20241209'], ['generator', Q('portable')], sym]
+    lib = ['kicad_symbol_lib', ['version', '20241209'], ['generator', Q('portable')], sym, *small_symbols()]
     with open(os.path.join(LIB, 'portable.kicad_sym'), 'w', encoding='utf-8') as f:
         f.write(dump(lib) + '\n')
 
 
 def main():
     os.makedirs(PRETTY, exist_ok=True)
-    for make in (switch, xiao, fpc, wire_pads, screw, symbol):
+    for make in (switch, xiao, fpc, wire_pads, screw, fpc_low, fpc_both, usb_plug, sensor, choc, symbol):
         make()
+    pogo(3, True)
+    pogo(8, False)
 
 
 if __name__ == '__main__':

@@ -1,15 +1,23 @@
 #!/bin/bash
-# 左右の回路図・基板・配線を最初から作り直す。KiCad で手を入れた基板は上書きされる。
+# 回路図・基板・配線を最初から作り直す。KiCad で手を入れた基板は上書きされる。
+# 引数に基板の名前 (right left centre contact plug sensor click) を渡すと、その基板だけを作り直す。
 set -euo pipefail
 cd "$(dirname "$0")"
 kpy=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3
 tmp=$(mktemp -d)
 python3 make_lib.py
 python3 make_sch.py
+python3 make_small_sch.py
 (cd route && go build -o "$tmp/route" .)
-for hand in right left; do
-  $kpy make_pcb.py $hand 2>/dev/null
-  $kpy export_route.py $hand "$tmp/$hand-in.json" 2>/dev/null
-  "$tmp/route" -in "$tmp/$hand-in.json" -out "$tmp/$hand-out.json"
-  $kpy apply_route.py $hand "$tmp/$hand-out.json" 2>/dev/null
+for b in "${@:-right left centre contact plug sensor click}"; do
+  for name in $b; do
+    case $name in
+      right | left) $kpy make_pcb.py "$name" 2>/dev/null ;;
+      *) $kpy make_small_pcb.py "$name" 2>/dev/null ;;
+    esac
+    $kpy export_route.py "$name" "$tmp/$name-in.json" 2>/dev/null
+    echo "== $name"
+    "$tmp/route" -tries 60 -in "$tmp/$name-in.json" -out "$tmp/$name-out.json" 2>&1 | tail -1
+    $kpy apply_route.py "$name" "$tmp/$name-out.json" 2>/dev/null
+  done
 done
