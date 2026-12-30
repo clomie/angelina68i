@@ -108,10 +108,11 @@ def placements(hand, spec):
     return out
 
 
-COMMON = {'Q1': (49, -7.8, 0, True), 'R1': (51.5, -11.8, 0, True), 'SW101': (52.5, -1.3, 0, True), 'SW102': (57, -8, 0, True)}
-HANDS['right']['parts'] = {**COMMON, 'U1': (40, -43, 180, False), 'J1': (38.6, -23, 90, True), 'J2': (39.5, -13.2, 270, False),
-                           'F1': (43, -31, 0, True)}
-HANDS['left']['parts'] = {**COMMON, 'U1': (40, -43, 0, False), 'J2': (39.5, -13.2, 270, False), 'J3': (36.4, -20.2, 0, False),
+COMMON = {'Q1': (47.6, -7.3, 0, True), 'R1': (51.5, -11.8, 0, True), 'SW101': (52.5, -1.3, 0, True), 'SW102': (57, -8, 0, True)}
+# J1 の y は、0.5 mm 間隔の端子が配線の格子 (0.25 mm) に乗る値にする。外れると、端子の間から線を出せない。
+HANDS['right']['parts'] = {**COMMON, 'U1': (40, -43, 180, False), 'J1': (38.6, -29.265, 90, True), 'J2': (51.3, -5.5, 0, False),
+                           'F1': (43.6, -31, 0, True)}
+HANDS['left']['parts'] = {**COMMON, 'U1': (40, -43, 0, False), 'J2': (53.3, -5.5, 0, False), 'J3': (36.4, -20.2, 0, False),
                           'D101': (44, -29, 90, True)}
 
 
@@ -249,13 +250,12 @@ def build(hand):
         zone(board, area, (pcbnew.F_Cu,), keepout=True, name='usb-shell')
     side = spec['side']
     text(board, f'angelina68i portable {spec["mark"]} rev 0.1', *to_board(side * 47.5, -69), pcbnew.F_SilkS, 1.2, 90)
-    text(board, 'BATTERY 5 mm max', *to_board(side * 36, -69), pcbnew.F_SilkS, 1.2, 90)
+    text(board, 'BATTERY 20x30x4 mm max', *to_board(side * 36, -69), pcbnew.F_SilkS, 1.2, 90)
     battery = board.FindFootprintByReference('J2')
     box = battery.GetCourtyard(pcbnew.F_CrtYd).BBox()
     for number, mark in (('1', '+'), ('2', '-')):
-        y = pcbnew.ToMM(battery.FindPadByNumber(number).GetPosition().y)
-        text(board, mark, pcbnew.ToMM(box.GetLeft()) - 0.8, y, pcbnew.F_SilkS, 1.2)
-        text(board, mark, pcbnew.ToMM(box.GetRight()) + 0.8, y, pcbnew.F_SilkS, 1.2)
+        x = pcbnew.ToMM(battery.FindPadByNumber(number).GetPosition().x)
+        text(board, mark, x, pcbnew.ToMM(box.GetBottom()) + 0.9, pcbnew.F_SilkS, 1.2)
     pcbnew.SaveBoard(path, board, True)
     write_project(hand)
     return board
