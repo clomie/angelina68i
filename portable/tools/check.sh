@@ -2,17 +2,19 @@
 # 回路図と基板を KiCad の設計チェックに掛け、件数と先頭の数件を表示する。
 cd "$(dirname "$0")/.."
 out=${OUT:-$(mktemp -d)}
-for h in right left centre contact plug sensor click; do
-  kicad-cli sch erc $h/$h.kicad_sch --format json -o $out/$h-erc.json --severity-all >/dev/null 2>&1 || exit 1
-  [ -f $h/$h.kicad_pcb ] && kicad-cli pcb drc $h/$h.kicad_pcb --format json -o $out/$h-drc.json --severity-all --schematic-parity >/dev/null 2>&1
+for h in right left centre contact plug sensor click panel; do
+  [ -f $h/$h.kicad_sch ] && { kicad-cli sch erc $h/$h.kicad_sch --format json -o $out/$h-erc.json --severity-all >/dev/null 2>&1 || exit 1; }
+  [ -f $h/$h.kicad_pcb ] && kicad-cli pcb drc $h/$h.kicad_pcb --format json -o $out/$h-drc.json --severity-all $([ -f $h/$h.kicad_sch ] && echo --schematic-parity) >/dev/null 2>&1
   python3 - $h $out <<'P'
 import collections, json, os, sys
 hand, out = sys.argv[1:]
-d = json.load(open(f'{out}/{hand}-erc.json'))
-found = {'ERC': [v for s in d['sheets'] for v in s['violations']]}
+found = {}
+if os.path.exists(f'{out}/{hand}-erc.json'):
+    d = json.load(open(f'{out}/{hand}-erc.json'))
+    found['ERC'] = [v for s in d['sheets'] for v in s['violations']]
 if os.path.exists(f'{out}/{hand}-drc.json'):
     d = json.load(open(f'{out}/{hand}-drc.json'))
-    found.update({'DRC': d['violations'], '未配線': d['unconnected_items'], '回路図との差': d['schematic_parity']})
+    found.update({'DRC': d['violations'], '未配線': d['unconnected_items'], '回路図との差': d.get('schematic_parity', [])})
 for name, items in found.items():
     print(hand, name, len(items), dict(collections.Counter(f"{v['severity']}:{v['type']}" for v in items)))
     for v in items[:int(os.environ.get('SHOW', 3))]:
