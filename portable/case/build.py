@@ -2,6 +2,7 @@
 
 python3 build.py [部品の名前 …]    名前を省くと、全部を書き出す
 """
+import json
 import os
 import sys
 
@@ -56,6 +57,7 @@ def main(names):
     check_keys()
     for kind in ('step', 'stl'):
         os.makedirs(os.path.join(OUT, kind), exist_ok=True)
+    volumes = {}
     for name in names or SHAPES:
         part = SHAPES[name]()
         if not part.is_valid or len(part.solids()) != 1:
@@ -67,6 +69,10 @@ def main(names):
         export_stl(solid, os.path.join(OUT, 'stl', name + '.stl'), tolerance=0.02, angular_tolerance=0.2)
         size = solid.bounding_box().size
         print('%-13s %6.1f x %6.1f x %5.1f mm  %6.2f cm3' % (name, size.X, size.Y, size.Z, solid.volume / 1000))
+        volumes[name] = round(solid.volume, 2)
+    if not names:
+        with open(os.path.join(OUT, 'volumes.json'), 'w') as f:  # 3D Builds の形が古くなっていないかを見るため
+            json.dump(volumes, f, indent=1)
 
 
 if __name__ == '__main__':

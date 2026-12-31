@@ -20,7 +20,7 @@
 ## 書き出し
 
 STEP と STL は、GitHub Actions の「[portable のケース](https://github.com/clomie/angelina68i/actions/workflows/portable-case.yml)」で作る。
-コードを変えた PR と、master への push で自動で動く。実行結果のページの Artifacts に `portable-case` ができる。
+コードを変えた PR と、master への push で自動で動く。実行結果のページの Artifacts に `portable-case` ができる。印刷の注文には、この中の STL を使う。
 
 手元では、Python 3.13 で次のように実行する。`portable/output/case/` に書き出す。
 
@@ -31,6 +31,12 @@ portable/.venv/bin/python portable/case/build.py
 ```
 
 `build.py` は、スイッチの穴が基板のスイッチと同じ位置・向き・幅かも確かめる。
+
+## 寸法の変更
+
+`dims.py` の値を直して書き出し直す。変えてよい範囲は、値の横に書いてある。
+基板の上面の高さ (`floor_t`・`pcb_gap`・`pcb_t` の合計) を変えるときは、`centre.py` と `ball.py` に書いてある高さも直す。直さないと、書き出しが止まる。
+範囲の中でも、部品どうしが当たらないかは 3D Builds で確かめる。
 
 ## 印刷する部品
 
@@ -63,3 +69,5 @@ STEP と STL を作るだけなら、3D Builds は要らない。
 1. `build.py` で STEP を書き出す。
 2. `python3 portable/case/builds3d.py put <3D Builds のコマンド> <設計ファイルのフォルダー>` で渡し、3D Builds で検査して保存する。
 3. `python3 portable/case/builds3d.py copy <設計ファイルのフォルダー>` で控えを更新する。
+
+控えが今のコードと合わないときは、GitHub Actions の実行結果のページに警告が出る。

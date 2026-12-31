@@ -15,12 +15,12 @@ def sector(a):
 
 def ball_ring():
     """ボール押さえ輪。ボール受けに上から入れ、30 度回して留める。"""
-    deck = 17.8
-    top_z = body_h + ring_h  # 球の中心がケースの上面と同じ高さなので、球を留めるには上面より 5 mm 以上高くする
+    deck = 17.8  # ボール受けの上端から 0.2 mm 上
+    top_z = body_h + ring_h  # 球の中心がケースの上面とほぼ同じ高さなので、球を留めるには上面より 5 mm 以上高くする
     lip_r = ball_d / 2 + 0.35
     mouth = sqrt(lip_r**2 - (top_z - ball_z) ** 2)  # 上の口はボールより約 1.2 mm 小さい。逆さにしてもボールが落ちない
     # 外側はケースの面から斜めに立ち上がり、指が球の横へ届きやすい
-    part = turned(rounded_polygon([(0, deck), (20.9, deck), (20.9, 19.9), (mouth + 1.6, top_z), (0, top_z)], [0, 0, 1.5, 0.7, 0]))
+    part = turned(rounded_polygon([(0, deck), (20.9, deck), (20.9, body_h + 0.5), (mouth + 1.6, top_z), (0, top_z)], [0, 0, 1.5, 0.7, 0]))
     part += between(circle(37.1), 14.9, deck)
     lug = sector(13) & (circle(39.6) - circle(36.4))
     part += between(spun(Rot(0, 0, 30) * lug, 3), 14.9, 16)
@@ -39,6 +39,7 @@ def along(origin, direction, shape, start, end):
 
 def ball_cup():
     """ボール受け。ボールとセンサーの距離は試作で直すことが多いため、この部品だけ刷り直せるように分けてある。"""
+    check_board_height()
     # 外側は、下が球に沿った殻、上が円筒。下を細くして、右のプラグ基板を避ける
     shell = 19.4
     side = sqrt(shell**2 - (10.2 - ball_z) ** 2)

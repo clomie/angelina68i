@@ -8,7 +8,7 @@ MJF = ['print(process: "MJF")', 'print(process: "SLS")']
 CASE_MADE = MJF + ['injection_mold, material "ABS"']
 LID_MADE = MJF + ['laser, material "ABS"']
 RESIN = 'print(process: "SLA"), material "Tough resin" (density: 1180 kg/m3)'
-SHARED = {k: v for k, v in vars(dims).items() if isinstance(v, float)}
+SHARED = {k: v for k, v in vars(dims).items() if isinstance(v, float) and k not in ('sensor_tilt', 'slope')}  # 長さだけ
 CASE_GREY, SMALL_GREY = '#8f9190', '#a5a7a4'
 
 

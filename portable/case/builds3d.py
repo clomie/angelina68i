@@ -2,6 +2,9 @@
 
 python3 builds3d.py put <3D Builds のコマンド> <設計ファイルのフォルダー>    build.py が書き出した STEP を渡す
 python3 builds3d.py copy <設計ファイルのフォルダー>                          設計ファイルを写す
+python3 builds3d.py check                                                    3d-builds/ の部品が、今のコードと同じかを確かめる
+
+put と check の前に、build.py で全部の部品を書き出しておく。
 
 形は STEP で渡し、取り付け位置と寸法は部品のファイルに書く。3D Builds で寸法を変えても、取り込んだ形は変わらない。
 """
@@ -21,11 +24,17 @@ STEPS = os.path.join(HERE, os.pardir, 'output', 'case', 'step')
 COPY = os.path.join(HERE, '3d-builds')
 
 
-def part_file(name, part):
+def volumes():
+    with open(os.path.join(STEPS, os.pardir, 'volumes.json')) as f:
+        return json.load(f)
+
+
+def part_file(name, part, volume):
     lines = [
         'partdown 3',
         'part "%s" {' % part.title,
         '  // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。',
+        '  // 形の体積は %.2f mm3 である。' % volume,
         '  material "PA12"',
         '  color "%s"' % part.color,
         *('  %smade by %s' % ('or ' if i else '', how) for i, how in enumerate(part.made)),
@@ -49,9 +58,10 @@ def check_switch(project):
 def put(cad, project):
     project = os.path.abspath(project)
     check_switch(project)
+    size = volumes()
     for name, part in PRINTED.items():
         with open(os.path.join(project, name + '.part.txt'), 'w', encoding='utf-8') as f:
-            f.write(part_file(name, part))
+            f.write(part_file(name, part, size[name]))
         # 3D Builds での名前は - を使えない。前の形が残っていると取り込みを断るので、変わったときは先に消す
         kept = os.path.join(project, name.replace('-', '_') + '.step.txt')
         step = os.path.join(STEPS, name + '.step')
@@ -76,5 +86,20 @@ def copy(project):
     print('%d 個を写した' % len(source))
 
 
+def check():
+    check_switch(COPY)
+    old = []
+    for name, volume in volumes().items():
+        with open(os.path.join(COPY, name + '.part.txt'), encoding='utf-8') as f:
+            kept = f.read()
+        was = float(re.search(r'体積は ([\d.]+) mm3', kept)[1])
+        # 体積は、計算する環境で 0.01 mm3 ほど変わる
+        if abs(was - volume) > 0.05 or kept != part_file(name, PRINTED[name], was):
+            old.append(name)
+    if old:
+        sys.exit('3D Builds の形が、今のコードより古い: ' + '、'.join(old))
+    print('3D Builds の形は、今のコードと同じである')
+
+
 if __name__ == '__main__':
-    {'put': put, 'copy': copy}[sys.argv[1]](*sys.argv[2:])
+    {'put': put, 'copy': copy, 'check': check}[sys.argv[1]](*sys.argv[2:])

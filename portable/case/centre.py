@@ -41,6 +41,7 @@ def tenons(part):
 
 
 def centre_case():
+    check_board_height()
     part = tenons(between(CENTRE.face(), 0, body_h))
     room = CENTRE.inset(wall).face()
 

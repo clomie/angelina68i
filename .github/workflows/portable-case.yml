@@ -5,7 +5,6 @@ on:
     branches: [master]
     paths:
       - portable/case/**
-      - '!portable/case/3d-builds/**'
       - portable/tools/hands.py
       - portable/tools/sexpr.py
       - pcb/angelina_integrated.kicad_pcb
@@ -13,7 +12,6 @@ on:
   pull_request:
     paths:
       - portable/case/**
-      - '!portable/case/3d-builds/**'
       - portable/tools/hands.py
       - portable/tools/sexpr.py
       - pcb/angelina_integrated.kicad_pcb
@@ -47,3 +45,6 @@ jobs:
           name: portable-case
           path: portable/output/case/
           if-no-files-found: error
+      # 古くても STEP と STL は使えるので、失敗にはせず、実行結果のページに警告を出す。
+      - name: 3D Builds の控えとの比較
+        run: python portable/case/builds3d.py check || echo '::warning::3D Builds の控えが、今のコードと合っていない。更新の手順は portable/case/README.md にある。'
