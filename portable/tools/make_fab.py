@@ -1,7 +1,7 @@
 """JLCPCB に渡すデータと、手はんだに使う図と部品表を output/ に書き出す。KiCad 付属の Python で実行する。
 
-gerber/    基板ごとの製造データ。panel.zip は、中央と接続用の基板を 1 枚に並べた板である
-assembly/  実装を頼むときの部品表 (bom) と配置の表 (cpl)
+gerber/    基板ごとの製造データ。panel.zip は、中央と接続用の基板を 1 枚に並べた板である。panel-fine.zip は、細かい部品が載る 3 種類だけを並べた板である
+assembly/  実装を頼むときの部品表 (bom) と配置の表 (cpl)。名前に fine が付く表は、細かい部品と基本部品だけを載せる
 hand/      手はんだのときに見る組み立て図と部品表
 """
 import collections
@@ -24,6 +24,11 @@ from hands import ROOT  # noqa: E402
 OUT = os.path.join(ROOT, 'output')
 SHOPS = os.path.join(ROOT, 'tools', 'shops.csv')
 SINGLE = ['right', 'left', 'centre', 'contact', 'plug', 'sensor', 'click']
+# 手はんだが難しい、端子の間隔が 0.5 mm の部品。
+FINE = {'FPC_XUNPU_05F-8PH20', 'FPC_XUNPU_05FB-8PH20', 'FPC_XUNPU_05F-8PH15', 'USB_C_Plug_HRO_TYPE-C-31-G-10'}
+# JLCPCB が Basic に分類している部品 (2026-12-31 に確かめた)。種類ごとの料金がかからないため、細かい部品の実装を頼むときに一緒に頼む。
+BASIC = {'C15127', 'C15849', 'C21190', 'C22935', 'C23186', 'C25803', 'C81598'}
+FINE_BOARDS = ('right', 'centre', 'contact', 'plug')
 LAYERS = 'F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts'
 
 # JLCPCB が部品の向きを決めるときに使う EasyEDA のデータと、このリポジトリのフットプリントの違い。(回転, 中心の x, 中心の y)
@@ -110,26 +115,30 @@ def order(ref):
     return head, int(ref[len(head):] or 0)
 
 
-def assembly(name):
+def fine(lcsc, footprint):
+    return footprint in FINE or lcsc in BASIC
+
+
+def assembly(name, target, chosen=lambda lcsc, footprint: True):
     names = {row['LCSC']: row['型番'] for row in shops() if row['LCSC']}
     groups, rows = collections.defaultdict(list), []
     for fp in sorted(pcbnew.LoadBoard(path(name)).GetFootprints(), key=lambda f: order(f.GetReference())):
         lcsc = fp.GetFieldText('LCSC') if fp.HasField('LCSC') else ''
-        if not lcsc:
+        if not lcsc or not chosen(lcsc, str(fp.GetFPID().GetLibItemName())):
             continue
         groups[(lcsc, str(fp.GetFPID().GetLibItemName()))].append(fp)
         side, x, y, angle = placement(fp)
         confirm(fp, side, x, y, angle)
         rows.append([fp.GetReference(), f'{x:.4f}', f'{-y:.4f}', side, f'{angle:.2f}'.rstrip('0').rstrip('.')])
-    with open(os.path.join(OUT, 'assembly', name + '-bom.csv'), 'w', newline='', encoding='utf-8') as f:
+    with open(os.path.join(OUT, 'assembly', target + '-bom.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['Comment', 'Designator', 'Footprint', 'JLCPCB Part #'])
         w.writerows([names.get(lcsc, fps[0].GetValue()), ','.join(f.GetReference() for f in fps), footprint, lcsc] for (lcsc, footprint), fps in groups.items())
-    with open(os.path.join(OUT, 'assembly', name + '-cpl.csv'), 'w', newline='', encoding='utf-8') as f:
+    with open(os.path.join(OUT, 'assembly', target + '-cpl.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
         w.writerows(rows)
-    print(f'{name}: 実装する部品 {len(rows)} 個、{len(groups)} 種類')
+    print(f'{target}: 実装する部品 {len(rows)} 個、{len(groups)} 種類')
 
 
 def hand():
@@ -152,10 +161,11 @@ def hand():
             found = [row for row in shops() if lcsc and row['LCSC'] == lcsc or row['フットプリント'] == footprint]
             assert found, (lcsc, footprint)
             for row in found:
-                rows.append([name, ' '.join(sorted(refs, key=order)), row['部品'], row['型番'], len(refs), row['店'], row['URL'], row['注意']])
+                rows.append([name, ' '.join(sorted(refs, key=order)), row['部品'], row['型番'], len(refs), row['店'], row['URL'], row['注意'],
+                             '付いて届く' if name in FINE_BOARDS and fine(lcsc, footprint) else ''])
     with open(os.path.join(OUT, 'hand', 'parts.csv'), 'w', newline='', encoding='utf-8-sig') as f:
         w = csv.writer(f)
-        w.writerow(['基板', '記号', '部品', '型番', '個数', '店', 'URL', '注意'])
+        w.writerow(['基板', '記号', '部品', '型番', '個数', '店', 'URL', '注意', '細かい部品だけの実装を頼んだとき'])
         w.writerows(rows)
 
 
@@ -164,10 +174,12 @@ def main():
     for folder in ('gerber', 'assembly', 'hand'):
         shutil.rmtree(os.path.join(OUT, folder), ignore_errors=True)
         os.makedirs(os.path.join(OUT, folder))
-    for name in SINGLE + ['panel']:
+    for name in SINGLE + ['panel', 'panel-fine']:
         gerber(name)
     for name in ('right', 'left', 'panel'):
-        assembly(name)
+        assembly(name, name)
+    assembly('right', 'right-fine', fine)
+    assembly('panel-fine', 'panel-fine', fine)
     hand()
 
 

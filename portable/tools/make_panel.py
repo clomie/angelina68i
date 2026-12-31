@@ -1,5 +1,8 @@
 """中央と接続用の基板を 1 枚の板に並べる。JLCPCB に部品の実装を頼むときに使う。KiCad 付属の Python で実行する。
 
+panel       5 種類を全部並べる。全部の部品の実装を頼むときに使う
+panel-fine  端子の間隔が 0.5 mm の部品が載る 3 種類だけを並べる。細かい部品だけの実装を頼むときに使う
+
 板は枠と桟でつなぎ、それぞれの基板をミシン目の付いた短い橋で支える。
 部品の番号は基板どうしで重なるため、基板ごとに 100 ずつずらす (主基板の J1 は J101、プラグ基板の J1 は J401)。
 """
@@ -12,12 +15,11 @@ from hands import ROOT
 from make_pcb import APP, MM, poly, text, vec, write_project  # noqa: F401
 from small import ORIGIN, THICKNESS
 
-W, H = 89.7, 99.15
 RAIL, BAR = 5, 3
 CONTACT_RIGHT = 'C56314400'  # 右手側の接点基板に載せる 8 極の接点 (メス)。回路図の番号は中央側 (オス) のものである
 
 # 名前、部品番号に足す数、板の上での原点、角度、橋の位置 (基板の座標での縁の点と、橋の向き)。
-PIECES = [
+ALL = [
     ('click', 600, (44.85, 24.6), 0, [((-24, 7.4), (0, 1)), ((24, 7.4), (0, 1)), ((0, -17.6), (0, -1))]),
     ('centre', 100, (35.7, 40.35), 0, [((-14.7, 0.95), (0, -1)), ((10.4, 7), (1, 0)), ((10.4, 27), (1, 0)), ((-25.2, 30.2), (-1, 0))]),
     ('contact', 200, (67.9, 40.9), 0, [((-9, 5), (0, 1)), ((12.4, 2.6), (0, 1))]),
@@ -25,6 +27,16 @@ PIECES = [
     ('plug', 400, (60.9, 76), 0, [((-7.8, -3.3), (-1, 0)), ((-7.8, 3.3), (-1, 0))]),
     ('sensor', 500, (28.4, 84.85), 0, [((-9, 7.3), (0, 1)), ((9, 7.3), (0, 1)), ((17.7, -4), (1, 0))]),
 ]
+UP = 32  # panel-fine では、上のクリック基板が無い分だけ全体を上へ詰める
+# size は板の大きさ、bars は枠の内側に残す桟 (x0, y0, x1, y1)、note は接点基板の間の桟に書く文字の y である。
+PANELS = {
+    'panel': {'size': (89.7, 99.15), 'pieces': ALL, 'note': 51.1,
+              'bars': [(1, 34, 88.7, 34 + BAR), (48.1, 35, 48.1 + BAR, 98.15), (49, 50.3, 88.7, 50.3 + BAR)]},
+    'panel-fine': {'size': (89.7, 60.4), 'pieces': [(name, step, (at[0], at[1] - UP), angle, tabs) for name, step, at, angle, tabs in ALL if name in ('centre', 'contact', 'plug')],
+                   'note': 51.1 - UP,
+                   # 主基板の下と、プラグ基板の右の空きは、板がたわまないように抜かずに残す。
+                   'bars': [(48.1, 1, 48.1 + BAR, 59.4), (49, 50.3 - UP, 88.7, 50.3 - UP + BAR), (1, 43.55, 49, 59.4), (69.9, 34.6, 88.7, 59.4)]},
+}
 TAB, BITE, PITCH = 4.4, 0.6, 0.9
 # 穴の中心を縁から外へずらし、基板の銅との間を 0.25 mm 以上空ける。
 BITE_OUT = 0.26
@@ -34,11 +46,11 @@ def box(x0, y0, x1, y1):
     return poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
 
 
-def frame():
-    shape = box(0, 0, W, H)
-    shape.BooleanSubtract(box(RAIL, RAIL, W - RAIL, H - RAIL))
-    for bar in (box(1, 34, W - 1, 34 + BAR), box(48.1, 35, 48.1 + BAR, H - 1), box(49, 50.3, W - 1, 50.3 + BAR)):
-        shape.BooleanAdd(bar)
+def frame(w, h, bars):
+    shape = box(0, 0, w, h)
+    shape.BooleanSubtract(box(RAIL, RAIL, w - RAIL, h - RAIL))
+    for bar in bars:
+        shape.BooleanAdd(box(*bar))
     return shape
 
 
@@ -79,15 +91,15 @@ def hole(fp, x, y, d):
     fp.Add(p)
 
 
-def marks(board):
+def marks(board, w, h):
     """実装機が板の位置を合わせるための穴と丸い銅を、枠に付ける。"""
     fp = pcbnew.FOOTPRINT(board)
     fp.SetAttributes(pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_BOARD_ONLY)
     fp.SetReference('')
     board.Add(fp)
-    for x, y in ((2.5, 2.5), (W - 2.5, 2.5), (2.5, H - 2.5), (W - 2.5, H - 2.5)):
+    for x, y in ((2.5, 2.5), (w - 2.5, 2.5), (2.5, h - 2.5), (w - 2.5, h - 2.5)):
         hole(fp, x, y, 2)
-    for x, y in ((3.85, 12), (W - 3.85, 12), (3.85, H - 12)):
+    for x, y in ((3.85, 12), (w - 3.85, 12), (3.85, h - 12)):
         p = pcbnew.PAD(fp)
         p.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
         p.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
@@ -157,9 +169,9 @@ def copy(panel, name, step, at, angle):
     return outline
 
 
-def relax():
+def relax(target):
     """板にまとめたときだけ当てはまらない設計ルールを緩める。"""
-    path = os.path.join(ROOT, 'panel', 'panel.kicad_pro')
+    path = os.path.join(ROOT, target, target + '.kicad_pro')
     data = json.load(open(path))
     settings = data['board']['design_settings']
     # 橋の付け根を丸める計算の誤差で、元の基板で 0.3 mm あった銅と縁の間が 0.001 mm ほど縮む。
@@ -171,18 +183,19 @@ def relax():
     json.dump(data, open(path, 'w'), ensure_ascii=False, indent=2)
 
 
-def main():
-    folder = os.path.join(ROOT, 'panel')
+def build(target, spec):
+    w, h = spec['size']
+    folder = os.path.join(ROOT, target)
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, 'fp-lib-table'), 'w') as f:
         f.write('(fp_lib_table\n  (version 7)\n  (lib (name "portable")(type "KiCad")(uri "${KIPRJMOD}/../lib/portable.pretty")(options "")(descr ""))\n)\n')
-    write_project('panel', small=True)
+    write_project(target, small=True)
     panel = pcbnew.BOARD()
-    panel.SetFileName(os.path.join(folder, 'panel.kicad_pcb'))
+    panel.SetFileName(os.path.join(folder, target + '.kicad_pcb'))
     panel.GetDesignSettings().SetBoardThickness(MM(THICKNESS))
-    solid = frame()
+    solid = frame(w, h, spec['bars'])
     whole, pieces, bridges = pcbnew.SHAPE_POLY_SET(solid), [], pcbnew.SHAPE_POLY_SET()
-    for name, step, at, angle, tabs in PIECES:
+    for name, step, at, angle, tabs in spec['pieces']:
         outline = copy(panel, name, step, at, angle)
         pieces.append((name, outline))
         whole.BooleanAdd(outline)
@@ -227,16 +240,21 @@ def main():
             s.SetLayer(pcbnew.Edge_Cuts)
             s.SetWidth(MM(0.1))
             panel.Add(s)
-    marks(panel)
-    text(panel, 'angelina68i portable rev 0.1', W / 2, 2.5, pcbnew.F_SilkS, 1.2)
-    text(panel, 'UP: centre side (male)', 67.9, 51.1, pcbnew.F_SilkS, 0.8)
-    text(panel, 'DOWN: right side (female)', 67.9, 52.5, pcbnew.F_SilkS, 0.8)
+    marks(panel, w, h)
+    text(panel, 'angelina68i portable rev 0.1', w / 2, 2.5, pcbnew.F_SilkS, 1.2)
+    text(panel, 'UP: centre side (male)', 67.9, spec['note'], pcbnew.F_SilkS, 0.8)
+    text(panel, 'DOWN: right side (female)', 67.9, spec['note'] + 1.4, pcbnew.F_SilkS, 0.8)
     pcbnew.SaveBoard(panel.GetFileName(), panel, True)
-    write_project('panel', small=True)
-    relax()
-    with open(os.path.join(ROOT, 'centre', 'centre.kicad_dru'), encoding='utf-8') as f, open(os.path.join(folder, 'panel.kicad_dru'), 'w', encoding='utf-8') as g:
+    write_project(target, small=True)
+    relax(target)
+    with open(os.path.join(ROOT, 'centre', 'centre.kicad_dru'), encoding='utf-8') as f, open(os.path.join(folder, target + '.kicad_dru'), 'w', encoding='utf-8') as g:
         g.write(f.read().replace('J1', 'J101'))
-    print(f'板 {W} x {H} mm、切り抜き {whole.HoleCount(0)} か所、部品 {sum(1 for f in panel.GetFootprints() if f.GetReference())} 個')
+    print(f'{target}: 板 {w} x {h} mm、切り抜き {whole.HoleCount(0)} か所、部品 {sum(1 for f in panel.GetFootprints() if f.GetReference())} 個')
+
+
+def main():
+    for target, spec in PANELS.items():
+        build(target, spec)
 
 
 if __name__ == '__main__':
