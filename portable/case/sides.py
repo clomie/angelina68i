@@ -4,7 +4,7 @@ from build123d import chamfer
 from dims import *  # noqa: F403
 from keys import FILLS, LEFT_KEYS, RIGHT_KEYS, U
 from outlines import LEFT, RIGHT
-from rear import rear_openings
+from rear import groove_sill, rear_openings
 from shapes import *  # noqa: F403
 
 
@@ -35,22 +35,25 @@ def side_case(s):
 
     # 内側の空間。連結の突起を受けるかたまりは、天板から底板まで残す
     blocks = rect(17, 13.2, (s * 34.5, -2.6)) + rect(3.2, 8.2, (s * 41.6, -0.1)) + rect(11.3, 9.7, (s * 31.65, -89.15))
+    high_blocks = blocks + rect(17, 1.2, (s * 34.5, -9.2))  # 基板より上では、後ろの溝の手前の壁を約 2 mm にする。基板の高さでは切り欠きに当たるため広げない
     posts = edge_posts(s)
     inner_posts = copies(circle(4.8), inner)  # 基板を上から押さえる柱
     room = outline.inset(wall).face()
     part = cut(part, between(room - blocks - posts, 0, pcb_top))
-    part = cut(part, between(room - blocks - posts - inner_posts, pcb_top, plate_top - plate_t))
+    part = cut(part, between(room - high_blocks - posts - inner_posts, pcb_top + 0.2, plate_top - plate_t))
+    part = cut(part, between(room - blocks - posts - inner_posts, pcb_top, pcb_top + 0.2))
 
     well = wells(s, keys)
     part = cut(part, between(well, plate_top, body_h))
 
     # 縁の中は空洞にして、重さと造形費を抑える。下が開いているので、造形の粉も抜ける
-    solid = grow(well, well_wall) + blocks + grow(posts, 0.4) + inner_posts
+    solid = grow(well, well_wall) + high_blocks + grow(posts, 0.4) + inner_posts
     hollow = grow(grow(room - solid, -0.7), 0.7)  # 1.4 mm より細い所は埋める
     part = cut(part, between(hollow, plate_top - plate_t, deck_z))
 
     # 底板は壁の内側に落とし込み、横から継ぎ目を見せない
-    part = cut(part, between(outline.inset(rebate).face(), 0, floor_t))
+    # 後ろの溝の口の下だけは縁を厚く残す。片手で持ち上げると、突起がここを押し下げる
+    part = cut(part, between(outline.inset(rebate).face() - groove_sill(s), 0, floor_t))
 
     # スイッチの穴。位置と角度は angelina68i と同じ
     part = cut(part, between(union(rect(14, 14, (x, y), turn=t) for x, y, _, t in keys), plate_top - plate_t - 0.2, plate_top))

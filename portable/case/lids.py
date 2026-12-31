@@ -3,6 +3,7 @@ from build123d import Cone
 
 from dims import *  # noqa: F403
 from outlines import CENTRE, LEFT, RIGHT
+from rear import groove_sill
 from shapes import *  # noqa: F403
 
 LID_GAP = 0.15  # ケースとのすき間
@@ -34,6 +35,7 @@ def side_lid(s):
     part = plate(RIGHT if s > 0 else LEFT)
     part += between(copies(circle(4.8), inner), floor_t, pcb_z)  # 基板を下から支える柱
     # 足の頭は基板の下を通る。通り道は、基板の裏の部品 (高さ 1.8 mm まで) に当たらない所を選んである
+    part -= between(groove_sill(s, LID_GAP), 0, floor_t)
     return part - openings(inner + edge, pads, feet)
 
 

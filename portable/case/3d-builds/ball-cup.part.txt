@@ -48,6 +48,7 @@ part "ボール受け" {
   let rear_y = -3.2 mm
   let rear_width = 8.6 mm
   let front_y = -89.2 mm
+  let sill = 4 mm
   let rear_low = 5.6 mm
   let front_low = 4.5 mm
   let key_high = 16.2 mm

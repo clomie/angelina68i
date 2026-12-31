@@ -1,7 +1,7 @@
 partdown 3
 part "左手ケース" {
   // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
-  // 形の体積は 45966.25 mm3 である。
+  // 形の体積は 46110.56 mm3 である。
   material "PA12"
   color "#8f9190"
   made by print(process: "MJF")
@@ -48,6 +48,7 @@ part "左手ケース" {
   let rear_y = -3.2 mm
   let rear_width = 8.6 mm
   let front_y = -89.2 mm
+  let sill = 4 mm
   let rear_low = 5.6 mm
   let front_low = 4.5 mm
   let key_high = 16.2 mm

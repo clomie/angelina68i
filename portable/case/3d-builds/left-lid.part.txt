@@ -1,7 +1,7 @@
 partdown 3
 part "左手底板" {
   // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
-  // 形の体積は 34268.65 mm3 である。
+  // 形の体積は 34210.97 mm3 である。
   material "PA12"
   color "#8f9190"
   made by print(process: "MJF")
