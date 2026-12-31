@@ -27,7 +27,7 @@ part "左手ケース" {
   let deck_z = 17.6 mm
   let port_z = 9 mm
   let main_top = 5.2 mm
-  let usb_z = 7.08 mm
+  let usb_z = 6.8 mm
   let left_contact_y = -19.2 mm
   let left_contact_z = 7.2 mm
   let contact_z = 15.4 mm

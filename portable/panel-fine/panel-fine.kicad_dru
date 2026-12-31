@@ -1,5 +1,0 @@
-(version 1)
-(rule "J101 の端子どうしの間隔"
-	(condition "A.memberOfFootprint('J101') && B.memberOfFootprint('J101')")
-	(constraint clearance (min 0.15mm))
-)

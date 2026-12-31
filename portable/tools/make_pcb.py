@@ -206,17 +206,6 @@ def write_project(hand, small=False):
     json.dump(data, open(path, 'w'), ensure_ascii=False, indent=2)
 
 
-def write_rules(name, ref, gap):
-    """部品 ref の端子どうしに限って、銅の間隔を gap mm まで狭くする規則を書き出す。"""
-    with open(os.path.join(ROOT, name, name + '.kicad_dru'), 'w', encoding='utf-8') as f:
-        f.write(f"""(version 1)
-(rule "{ref} の端子どうしの間隔"
-\t(condition "A.memberOfFootprint('{ref}') && B.memberOfFootprint('{ref}')")
-\t(constraint clearance (min {gap}mm))
-)
-""")
-
-
 def assemble(name, where, screws, shape, hide, small=False):
     """回路図の部品を where の位置に置き、ねじ穴と外形を付けた基板を返す。hide は、部品の番号を基板に印刷しない部品を選ぶ関数である。"""
     write_project(name, small)

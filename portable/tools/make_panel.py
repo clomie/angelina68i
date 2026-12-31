@@ -247,8 +247,6 @@ def build(target, spec):
     pcbnew.SaveBoard(panel.GetFileName(), panel, True)
     write_project(target, small=True)
     relax(target)
-    with open(os.path.join(ROOT, 'centre', 'centre.kicad_dru'), encoding='utf-8') as f, open(os.path.join(folder, target + '.kicad_dru'), 'w', encoding='utf-8') as g:
-        g.write(f.read().replace('J1', 'J101'))
     print(f'{target}: 板 {w} x {h} mm、切り抜き {whole.HoleCount(0)} か所、部品 {sum(1 for f in panel.GetFootprints() if f.GetReference())} 個')
 
 

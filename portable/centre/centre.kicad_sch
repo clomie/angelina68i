@@ -2857,7 +2857,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:USB_C_Receptacle_GCT_USB4085"
+		(property "Footprint" "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
 			(at 50.8 60.96 0)
 			(effects
 				(font
@@ -2877,7 +2877,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C7095263"
+		(property "LCSC" "C165948"
 			(at 50.8 60.96 0)
 			(effects
 				(font
@@ -3392,7 +3392,7 @@
 			)
 		)
 	)
-	(global_label "USB_DP"
+	(global_label "USB_DM"
 		(shape bidirectional)
 		(at 38.1 144.78 180)
 		(effects
@@ -3414,7 +3414,7 @@
 		)
 		(uuid "7ec28510-0864-51c0-a3a5-35b81519bc11")
 	)
-	(global_label "USB_DM"
+	(global_label "USB_DP"
 		(shape bidirectional)
 		(at 38.1 149.86 180)
 		(effects
@@ -3425,7 +3425,7 @@
 		)
 		(uuid "0c96910d-c971-5f78-a751-4e796a2c2c69")
 	)
-	(global_label "USB_DP"
+	(global_label "USB_DM"
 		(shape bidirectional)
 		(at 63.5 144.78 0)
 		(effects
@@ -3447,7 +3447,7 @@
 		)
 		(uuid "df2a71f0-b1b9-59d7-826e-2cdda2025c4a")
 	)
-	(global_label "USB_DM"
+	(global_label "USB_DP"
 		(shape bidirectional)
 		(at 63.5 149.86 0)
 		(effects

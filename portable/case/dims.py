@@ -29,7 +29,7 @@ deck_z = body_h - deck_t
 # 口と接点
 port_z = pcb_top + 2.6  # 無線モジュールの USB-C の口の中心。基板に載るモジュールの板 1 mm の上に、高さ 3.2 mm の口が付く。中央のプラグも同じ高さにする
 main_top = pcb_z + 0.4  # 中央の主基板の上面
-usb_z = main_top + 1.88  # 中央の USB-C の口 (USB4085-GF-A) の中心
+usb_z = main_top + 1.6  # 中央の USB-C の口 (TYPE-C-31-M-12) の中心
 left_contact_y = -19.2  # [-19.4 – -19] 左の 3 極接点の前後の位置
 left_contact_z = main_top + 2.0
 contact_z = 15.4  # [15.3 – 15.5] 8 極接点の中心の高さ。本体の幅が 29.8 mm あり、無線モジュールの口と同じ高さには並ばないので、真上に重ねる

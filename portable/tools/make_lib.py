@@ -233,27 +233,6 @@ def usb_plug():
     footprint('USB_C_Plug_HRO_TYPE-C-31-G-10', '基板の面に載せる USB-C プラグ (LCSC C5370430)', ['smd'], body, (0, -4.5), 'F.SilkS')
 
 
-def usb_receptacle():
-    """GCT の図面 (USB4085) から取った。口は +y を向き、先端は y = 3.65 にある。原点から口までの距離は TYPE-C-31-M-12 と同じにした。"""
-    front, rows = 3.65, (8.61, 7.26)
-    body = []
-    for y, sign, names in ((rows[0], -1, ['A1', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A12']), (rows[1], 1, ['B12', 'B9', 'B8', 'B7', 'B6', 'B5', 'B4', 'B1'])):
-        for i, name in enumerate(names):
-            # 端子の間隔が 0.85 mm しか無いため、銅の幅を 0.7 mm にとどめ、隣の端子が無い側へ 0.25 mm 伸ばす。
-            body.append(['pad', Q(name), 'thru_hole', 'oval', ['at', -2.975 + 0.85 * i, front - y], ['size', 0.7, 0.95],
-                         ['drill', 0.4, ['offset', 0, 0.125 * sign]], ['layers', *[Q(x) for x in HOLE]]])
-    for x in (-4.325, 4.325):
-        for y, slot in ((7.63, 2.1), (4.25, 1.4)):
-            body.append(['pad', Q('SH'), 'thru_hole', 'oval', ['at', x, front - y], ['size', 1, slot + 0.4], ['drill', 'oval', 0.6, slot],
-                         ['layers', *[Q(v) for v in HOLE]]])
-    y0 = front - 9.17
-    body += rect(-4.47, y0, 4.47, front, 'F.Fab', 0.1) + rect(-5.1, y0 - 0.25, 5.1, front + 0.25, 'F.CrtYd', 0.05)
-    # 裏に出る足の範囲。
-    body += rect(-5.1, front - 9.17, 5.1, front - 3.15, 'B.CrtYd', 0.05)
-    body += [line((-4.6, y0 - 0.12), (4.6, y0 - 0.12), 'F.SilkS', 0.12)]
-    footprint('USB_C_Receptacle_GCT_USB4085', '穴に足を通す USB-C コネクター USB4085-GF-A (LCSC C7095263)', ['through_hole'], body, (0, y0 - 1), 'F.SilkS')
-
-
 def reset():
     """表面実装の 3 x 4 x 2 mm のボタンか、穴に足を通す 3.5 x 6 x 4.3 mm のボタン (TS-1136-4.3) の、どちらか 1 個を付ける。
 
@@ -366,7 +345,7 @@ def symbol():
 
 def main():
     os.makedirs(PRETTY, exist_ok=True)
-    for make in (switch, xiao, fpc, wire_pads, screw, fpc_low, fpc_both, usb_plug, usb_receptacle, reset, longer_parts, sensor, choc, symbol):
+    for make in (switch, xiao, fpc, wire_pads, screw, fpc_low, fpc_both, usb_plug, reset, longer_parts, sensor, choc, symbol):
         make()
     pogo(3, True)
     pogo(8, False)

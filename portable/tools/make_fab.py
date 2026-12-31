@@ -25,20 +25,21 @@ OUT = os.path.join(ROOT, 'output')
 SHOPS = os.path.join(ROOT, 'tools', 'shops.csv')
 SINGLE = ['right', 'left', 'centre', 'contact', 'plug', 'sensor', 'click']
 # 手はんだが難しい、端子の間隔が 0.5 mm の部品。
-FINE = {'FPC_XUNPU_05F-8PH20', 'FPC_XUNPU_05FB-8PH20', 'FPC_XUNPU_05F-8PH15', 'USB_C_Plug_HRO_TYPE-C-31-G-10'}
+FINE = {'FPC_XUNPU_05F-8PH20', 'FPC_XUNPU_05FB-8PH20', 'FPC_XUNPU_05F-8PH15', 'USB_C_Plug_HRO_TYPE-C-31-G-10', 'USB_C_Receptacle_HRO_TYPE-C-31-M-12'}
 # JLCPCB が Basic に分類している部品 (2026-12-31 に確かめた)。種類ごとの料金がかからないため、細かい部品の実装を頼むときに一緒に頼む。
 BASIC = {'C15127', 'C15849', 'C21190', 'C22935', 'C23186', 'C25803', 'C81598'}
 FINE_BOARDS = ('right', 'centre', 'contact', 'plug')
 LAYERS = 'F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts'
 
 # JLCPCB が部品の向きを決めるときに使う EasyEDA のデータと、このリポジトリのフットプリントの違い。(回転, 中心の x, 中心の y)
-# EasyEDA の部品の中心は、端子の中心が広がる範囲の真ん中にある (USB4085、SH 4 極、FFC コネクター 2 種、プラグ、8 極の接点で確かめた)。
+# EasyEDA の部品の中心は、端子の中心が広がる範囲の真ん中にある (SH 4 極、FFC コネクター 2 種、プラグ、8 極の接点で確かめた)。
 # SOT-23 の回転は、Fabrication Toolkit (bennymeg/Fabrication-Toolkit) の補正表から取った。
+# USB-C の口 (TYPE-C-31-M-12) の回転は、JLCKicadTools (matthewlai/JLCKicadTools) の補正表から取った。部品のデータでは確かめていない。
 # ここに無い部品と、SW_MX_Hotswap・SW_SPDT_Shouhan_MSK12C02・FPC_XUNPU_05F-8PH20・SH 6 極・3 極の接点の回転は確かめていない。
 MODEL = {
     'SOT-23_Long': (180, 0, 0),
     'SOT-23-6_Long': (180, 0, 0),
-    'USB_C_Receptacle_GCT_USB4085': (0, 0, -2.78),
+    'USB_C_Receptacle_HRO_TYPE-C-31-M-12': (180, 0, -1.4975),
     'JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal': (0, 0, -0.0625),
     'JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal': (0, 0, -0.0625),
     'FPC_XUNPU_05F-8PH20': (0, 0, -0.7125),

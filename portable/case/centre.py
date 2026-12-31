@@ -105,8 +105,6 @@ def centre_case():
 
     # ---- 口と窓
     part = cut(part, between_y(rect(9.6, 3.9, (0, usb_z), corner=1.9), 0, 4))  # PC につなぐ USB-C の口
-    # 主基板は手前へ約 2 mm ずらして入れる。奥行きの長い USB-C コネクターが通るように、2 本の柱の内側の縁を削る
-    part = cut(part, between(rect(9.6, 4.5, (0, -7)), main_top, main_top + 3.9))
     part = cut(part, between(rect(12, 1.6, (0, 0.95)), main_top - 1.5, main_top + 0.3))  # 主基板の後ろの張り出しが入るくぼみ
     # 右手の差し込み口へ入るプラグの窓。プラグ基板が左右と下へ約 0.4 mm、上へ 0.2 mm 動けるように広げてある
     part = cut(part, between_x(rect(13, 4.65, (-43, port_z - 0.7), corner=0.3), 24.7, 29))
