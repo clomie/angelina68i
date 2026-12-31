@@ -1,7 +1,7 @@
-"""主基板 1 枚とプラグ基板 2 枚を、1 枚の板に並べる。JLCPCB に部品の実装を頼むときに使う。KiCad 付属の Python で実行する。
+"""プラグ基板 2 枚、口の基板 2 枚、センサー基板 1 枚を、1 枚の板に並べる。JLCPCB に部品の実装を頼むときに使う。KiCad 付属の Python で実行する。
 
 板は枠と桟でつなぎ、それぞれの基板をミシン目の付いた短い橋で支える。
-部品の番号は基板どうしで重なるため、基板ごとに 100 ずつずらす (主基板の J1 は J101、プラグ基板の J1 は J201 と J301)。
+部品の番号は基板どうしで重なるため、基板ごとに 100 ずつずらす (プラグ基板の J1 は J101 と J201、口の基板の J1 は J301 と J401、センサー基板の U1 は U501)。
 """
 import json
 import math
@@ -13,15 +13,17 @@ from make_pcb import APP, MM, poly, text, vec, write_project  # noqa: F401
 from small import ORIGIN, THICKNESS
 
 RAIL = 5
-SIZE = (95, 54)  # 板の大きさ
+SIZE = (88, 57)  # 板の大きさ
 # 名前、部品番号に足す数、板の上での原点、角度、橋の位置 (基板の座標での縁の点と、橋の向き)。
 PIECES = [
-    ('centre', 100, (33.2, 10.4), 0, [((-13, 0.95), (0, -1)), ((14.5, 0.95), (0, -1)), ((-25.2, 28), (-1, 0)), ((24.4, 28.5), (1, 0)), ((0, 33.2), (0, 1))]),
-    ('plug', 200, (74.8, 16.6), 0, [((-8.7, -3.3), (-1, 0)), ((-8.7, 3.3), (-1, 0))]),
-    ('plug', 300, (74.8, 37.4), 0, [((-8.7, -3.3), (-1, 0)), ((-8.7, 3.3), (-1, 0))]),
+    ('plug', 100, (16.7, 17.4), 0, [((-8.7, -3.3), (-1, 0)), ((-8.7, 3.3), (-1, 0))]),
+    ('plug', 200, (16.7, 39.6), 0, [((-8.7, -3.3), (-1, 0)), ((-8.7, 3.3), (-1, 0))]),
+    ('port', 300, (36.7, 30.3), 0, [((5.1, -12.2), (1, 0)), ((5.1, 6), (1, 0))]),
+    ('port', 400, (56.3, 26.7), 180, [((5.1, -12.2), (1, 0)), ((5.1, 6), (1, 0))]),
+    ('sensor', 500, (72.6, 27.95), 90, [((-18.8, -4), (-1, 0)), ((-18.8, 3), (-1, 0)), ((17.7, -4), (1, 0)), ((17.7, 3), (1, 0))]),
 ]
 # 枠の内側に残す桟 (x0, y0, x1, y1)。両側の橋を切り取っても 1 本につながったまま残る幅にする。
-BARS = [(60.2, 1, 63.6, 53)]
+BARS = [(44.8, 1, 48.2, 56)]
 TAB, BITE, PITCH = 4.4, 0.6, 0.9
 # 穴の中心を縁から外へずらし、基板の銅との間を 0.25 mm 以上空ける。
 BITE_OUT = 0.26
@@ -107,8 +109,11 @@ def copy(panel, name, step, at, angle):
             nets[net.GetNetname()] = pcbnew.NETINFO_ITEM(panel, f'{step}:{net.GetNetname()}')
             panel.Add(nets[net.GetNetname()])
     shift, pivot = vec(at[0] - ORIGIN[0], at[1] - ORIGIN[1]), vec(*at)
+    shape = pcbnew.SHAPE_POLY_SET()
+    source.GetBoardPolygonOutlines(shape, False)
+    # センサーを落とし込む四角い穴は、フットプリントの線が描く。ここでは外側の線だけを使う。
     outline = pcbnew.SHAPE_POLY_SET()
-    source.GetBoardPolygonOutlines(outline, False)
+    outline.AddOutline(shape.Outline(0))
 
     def put(item):
         item.Move(shift)
@@ -156,7 +161,7 @@ def relax(target):
     settings = data['board']['design_settings']
     # 橋の付け根を丸める計算の誤差で、元の基板で 0.3 mm あった銅と縁の間が 0.001 mm ほど縮む。
     settings['rules']['min_copper_edge_clearance'] = 0.29
-    # プラグ基板の縁のミシン目は、コネクターの占有範囲に掛かる。本体には当たらない。
+    # プラグ基板と口の基板の縁のミシン目は、電線の穴とコネクターの占有範囲に掛かる。本体には当たらない。
     settings['rule_severities']['npth_inside_courtyard'] = 'ignore'
     json.dump(data, open(path, 'w'), ensure_ascii=False, indent=2)
 
@@ -219,7 +224,7 @@ def build(target):
             s.SetWidth(MM(0.1))
             panel.Add(s)
     marks(panel, w, h)
-    text(panel, 'angelina68i portable rev 0.1', w / 2, 2.5, pcbnew.F_SilkS, 1.2)
+    text(panel, 'angelina68i portable rev 0.2', w / 2, 2.5, pcbnew.F_SilkS, 1.2)
     pcbnew.SaveBoard(panel.GetFileName(), panel, True)
     write_project(target, small=True)
     relax(target)

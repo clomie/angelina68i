@@ -8,7 +8,7 @@ from shapes import *  # noqa: F403
 
 CLICK_KEYS = [(14.29, -115), (-14.29, -115)]
 KEY_POSTS = [(34, -118), (-34, -118), (0, -100.4)]  # クリック基板を留める柱
-MAIN_POSTS = [(-7.8, -8.9), (22, -12.4), (21.6, -30.4)]  # 主基板を留める柱
+MAIN_POSTS = [(-22, -12.4), (22, -12.4), (21.6, -30.4)]  # 主基板を留める柱
 
 
 def both(shape):
@@ -63,7 +63,7 @@ def centre_case():
     click_block = rect(59.01 + 2 * well_wall, 20.9 + 2 * well_wall, (0, -115), corner=well_wall) + rect(62, 2.2, (0, -127.1))
     key_posts = copies(circle(4.8), KEY_POSTS) + both(rect(4, 3.2, (32, -118))) + rect(4.8, 3.2, (0, -102))
     hold_ribs = both(rect(14.524, 1.6, (21.462, -41.7)) + rect(14.524, 1.6, (21.462, -44.7)))  # プラグ基板が浮かないように上から押さえる板
-    rear_beam = rect(40, 1.8, (0, -33.5))  # 左右の梁を結ぶ。後ろの突起の根元との間の天井に、電池を貼る
+    rear_beam = rect(40, 1.8, (0, -33.5))  # 左右の梁を結ぶ
     # 側面の壁の上に沿う梁。ボールの穴で天板が細くなる所を補い、片手で持ち上げたときの曲げを受ける
     side_beams = both(rect(11.124, 49, (23.162, -68.5)) + rect(9.724, 38, (23.862, -27))) - circle(41.2, (0, ball_y))
 
@@ -97,14 +97,11 @@ def centre_case():
     part = cut(part, between(grow(key_posts, 0.3) & room, 9.7, click_pcb))  # 柱を基板の上面の高さで切りそろえる
 
     # ---- 口と窓
-    part = cut(part, between_y(rect(9.6, 3.9, (0, usb_z), corner=1.9), 0, 4))  # PC につなぐ USB-C の口
-    part = cut(part, between(rect(12, 1.6, (0, 0.95)), main_top - 1.5, main_top + 0.3))  # 主基板の後ろの張り出しが入るくぼみ
+    part = cut(part, between_y(rect(9.6, 3.9, (0, usb_z), corner=1.9), 0, 4))  # PC につなぐ、無線モジュールの USB-C の口
+    part = cut(part, between(rect(18.6, 1.4, (0, 1.2)), main_top - 0.2, main_top + 1.3))  # モジュールの板の縁が入るくぼみ
     # 左右の差し込み口へ入るプラグの窓。プラグ基板が上下左右へ約 0.4 mm 動けるように広げてある
     for s in (1, -1):
         part = cut(part, between_x(rect(13, 4.65, (port_y, port_z - 0.7), corner=0.3), s * 24.7, s * 29))
-    # 中央のモジュールの口。左手を外すと、ファームウェアを書き込むケーブルを差せる。
-    # 手前へ 3.1 mm 長い。主基板を手前へずらして入れ、最後に奥へ動かして、つまみと USB-C の口を後ろの壁へ通す
-    part = cut(part, between_x(rect(12.9, 4, (module_y - 1.55, module_z), corner=1.9), -29, -24.7))
     part = cut(part, *rear_openings(main_switch_x, main_reset_x, main_top))
 
     # ---- ねじの下穴。柱の下面から上へ開ける

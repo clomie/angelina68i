@@ -361,7 +361,7 @@
 				)
 			)
 		)
-		(symbol "portable:NCP563SQ18"
+		(symbol "portable:XC6206P182MR"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -373,7 +373,7 @@
 					)
 				)
 			)
-			(property "Value" "NCP563SQ18"
+			(property "Value" "XC6206P182MR"
 				(at 0 6.35 0)
 				(effects
 					(font
@@ -408,7 +408,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "NCP563SQ18_0_1"
+			(symbol "XC6206P182MR_0_1"
 				(rectangle
 					(start -10.16 5.08)
 					(end 10.16 -2.54)
@@ -421,7 +421,7 @@
 					)
 				)
 			)
-			(symbol "NCP563SQ18_1_1"
+			(symbol "XC6206P182MR_1_1"
 				(pin passive line
 					(at -12.7 2.54 0)
 					(length 2.54)
@@ -432,25 +432,7 @@
 							)
 						)
 					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 0 0)
-					(length 2.54)
-					(name "NC"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -468,7 +450,7 @@
 							)
 						)
 					)
-					(number "3"
+					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1353,7 +1335,7 @@
 		(uuid "57087626-d652-54f1-921a-5f7fd1ea7338")
 	)
 	(symbol
-		(lib_id "portable:NCP563SQ18")
+		(lib_id "portable:XC6206P182MR")
 		(at 50.8 81.28 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -1370,7 +1352,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "NCP563SQ18"
+		(property "Value" "XC6206P182MR"
 			(at 38.1 74.39 0)
 			(effects
 				(font
@@ -1379,7 +1361,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:SC-82AB_Long"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 50.8 81.28 0)
 			(effects
 				(font
@@ -1399,14 +1381,21 @@
 				(hide yes)
 			)
 		)
-		(pin "2"
-			(uuid "ecb62cc4-98dd-5d91-9000-ed254f97a0ee")
-		)
-		(pin "4"
-			(uuid "9b51a628-3454-562f-838e-c48eb8e09597")
+		(property "LCSC" "C21659"
+			(at 50.8 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
 		)
 		(pin "3"
 			(uuid "20005b09-e4cc-5ee7-aaac-750d4d53ed98")
+		)
+		(pin "2"
+			(uuid "ecb62cc4-98dd-5d91-9000-ed254f97a0ee")
 		)
 		(pin "1"
 			(uuid "9542c29b-4eff-5810-b30e-0bada55b7a4d")
@@ -1429,11 +1418,7 @@
 			)
 			(justify right)
 		)
-		(uuid "cb22ff46-2a3c-5728-9575-301a82ea8569")
-	)
-	(no_connect
-		(at 38.1 81.28)
-		(uuid "562ab5ab-2682-543c-b100-ae9ab1dd3f64")
+		(uuid "82d21cc2-7f78-53f1-8426-14e0836cefe7")
 	)
 	(global_label "1V8"
 		(shape bidirectional)
@@ -1444,7 +1429,7 @@
 			)
 			(justify left)
 		)
-		(uuid "82d21cc2-7f78-53f1-8426-14e0836cefe7")
+		(uuid "cb22ff46-2a3c-5728-9575-301a82ea8569")
 	)
 	(global_label "GND"
 		(shape bidirectional)
@@ -1484,7 +1469,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:C_0805_2012Metric_Long"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 50.8 101.6 0)
 			(effects
 				(font
@@ -1495,6 +1480,16 @@
 			)
 		)
 		(property "Datasheet" "~"
+			(at 50.8 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C1779"
 			(at 50.8 101.6 0)
 			(effects
 				(font
@@ -1568,7 +1563,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:C_0603_1608Metric_Long"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 50.8 127 0)
 			(effects
 				(font
@@ -1579,6 +1574,16 @@
 			)
 		)
 		(property "Datasheet" "~"
+			(at 50.8 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C14663"
 			(at 50.8 127 0)
 			(effects
 				(font
@@ -1652,7 +1657,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:C_0603_1608Metric_Long"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 50.8 147.32 0)
 			(effects
 				(font
@@ -1663,6 +1668,16 @@
 			)
 		)
 		(property "Datasheet" "~"
+			(at 50.8 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C14663"
 			(at 50.8 147.32 0)
 			(effects
 				(font
@@ -1736,7 +1751,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:C_0603_1608Metric_Long"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 50.8 172.72 0)
 			(effects
 				(font
@@ -1747,6 +1762,16 @@
 			)
 		)
 		(property "Datasheet" "~"
+			(at 50.8 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C14663"
 			(at 50.8 172.72 0)
 			(effects
 				(font
@@ -1820,7 +1845,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:C_0805_2012Metric_Long"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 50.8 193.04 0)
 			(effects
 				(font
@@ -1831,6 +1856,16 @@
 			)
 		)
 		(property "Datasheet" "~"
+			(at 50.8 193.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C57112"
 			(at 50.8 193.04 0)
 			(effects
 				(font
@@ -1904,7 +1939,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:C_0805_2012Metric_Long"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 50.8 218.44 0)
 			(effects
 				(font
@@ -1915,6 +1950,16 @@
 			)
 		)
 		(property "Datasheet" "~"
+			(at 50.8 218.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C95841"
 			(at 50.8 218.44 0)
 			(effects
 				(font
@@ -1988,7 +2033,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:C_0805_2012Metric_Long"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 50.8 241.3 0)
 			(effects
 				(font
@@ -1999,6 +2044,16 @@
 			)
 		)
 		(property "Datasheet" "~"
+			(at 50.8 241.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C57112"
 			(at 50.8 241.3 0)
 			(effects
 				(font
@@ -2072,7 +2127,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:C_0603_1608Metric_Long"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 121.92 50.8 0)
 			(effects
 				(font
@@ -2083,6 +2138,16 @@
 			)
 		)
 		(property "Datasheet" "~"
+			(at 121.92 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C15849"
 			(at 121.92 50.8 0)
 			(effects
 				(font
@@ -2156,7 +2221,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:C_0603_1608Metric_Long"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 121.92 71.12 0)
 			(effects
 				(font
@@ -2167,6 +2232,16 @@
 			)
 		)
 		(property "Datasheet" "~"
+			(at 121.92 71.12 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C15849"
 			(at 121.92 71.12 0)
 			(effects
 				(font
@@ -2240,7 +2315,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:R_0603_1608Metric_Long"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 121.92 96.52 0)
 			(effects
 				(font
@@ -2251,6 +2326,16 @@
 			)
 		)
 		(property "Datasheet" "~"
+			(at 121.92 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25804"
 			(at 121.92 96.52 0)
 			(effects
 				(font
@@ -2324,7 +2409,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "portable:C_0603_1608Metric_Long"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 121.92 116.84 0)
 			(effects
 				(font
@@ -2335,6 +2420,16 @@
 			)
 		)
 		(property "Datasheet" "~"
+			(at 121.92 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C14663"
 			(at 121.92 116.84 0)
 			(effects
 				(font

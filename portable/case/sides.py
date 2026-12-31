@@ -4,7 +4,7 @@ from build123d import chamfer
 from dims import *  # noqa: F403
 from keys import FILLS, LEFT_KEYS, RIGHT_KEYS, U
 from outlines import LEFT, RIGHT
-from rear import groove_sill, rear_openings
+from rear import groove_sill
 from shapes import *  # noqa: F403
 
 
@@ -60,13 +60,6 @@ def side_case(s):
 
     part = cut(part, magnets(s), ports(s))
 
-    # 電池は基板の表に貼る。基板をずらして入れるときに電池の上の角が当たらないように、天板の下面を 0.8 mm 削る
-    part = cut(part, between(rect(22.4, 32.2, (s * 41.1, -68.4)), pcb_top + 3.4, pcb_top + 4.3))
-
-    part = cut(part, *rear_openings(s * switch_x, s * reset_x, pcb_top))
-    # リセットボタンは天板の下面より 0.8 mm 高い。キーを囲う壁の下を削り、基板をずらして入れるときにも当たらないようにする
-    part = cut(part, between(rect(10.4, 8.5, (s * (reset_x + 1), -3.75)), pcb_top + 3.4, pcb_top + 4.5))
-
     # 柱の下面から上へ開ける、ねじの下穴
     part = cut(part, between(copies(circle(1.6), inner), pcb_top, plate_top - 1))
     part = cut(part, between(copies(circle(1.6), right_edge if s > 0 else left_edge), floor_t, plate_top - 1))
@@ -108,7 +101,7 @@ def magnets(s):
 
 
 def ports(s):
-    """内側の面に開ける、無線モジュールの USB-C の口の穴。"""
+    """内側の面に開ける、中央のプラグを差す USB-C の口の穴。"""
     x = [s * (joint_x + d) for d in (-1, 1.35, 3)]
     hole = between_x(rect(9.8, 4, (port_y, port_z), corner=1.9), x[0], x[2])
-    return hole + between_x(rect(18.8, 5.4, (port_y, port_z - 0.4)), x[1], x[2])  # モジュールの基板が当たらないための逃げ
+    return hole + between_x(rect(18.8, 5.4, (port_y, port_z - 0.4)), x[1], x[2])  # 口の基板が当たらないための逃げ

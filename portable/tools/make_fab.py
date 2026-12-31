@@ -1,6 +1,6 @@
 """JLCPCB に渡すデータと、手はんだに使う図と部品表を output/ に書き出す。KiCad 付属の Python で実行する。
 
-gerber/    基板ごとの製造データ。panel.zip は、主基板 1 枚とプラグ基板 2 枚を並べた板である
+gerber/    基板ごとの製造データ。panel.zip は、プラグ基板 2 枚、口の基板 2 枚、センサー基板 1 枚を並べた板である
 assembly/  panel の実装を頼むときの部品表 (bom) と配置の表 (cpl)
 hand/      手はんだのときに見る組み立て図と部品表
 """
@@ -23,20 +23,23 @@ from hands import ROOT  # noqa: E402
 
 OUT = os.path.join(ROOT, 'output')
 SHOPS = os.path.join(ROOT, 'tools', 'shops.csv')
-SINGLE = ['right', 'left', 'centre', 'plug', 'sensor', 'click']
+SINGLE = ['right', 'left', 'centre', 'plug', 'port', 'sensor', 'click']
 LAYERS = 'F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts'
 
 # JLCPCB が部品の向きを決めるときに使う EasyEDA のデータと、このリポジトリのフットプリントの違い。(回転, 中心の x, 中心の y)
 # EasyEDA の部品の中心は、端子の中心が広がる範囲の真ん中にある (プラグで確かめた)。
 # SOT-23 の回転は、Fabrication Toolkit (bennymeg/Fabrication-Toolkit) の補正表から取った。
 # USB-C の口 (TYPE-C-31-M-12) の回転は、JLCKicadTools (matthewlai/JLCKicadTools) の補正表から取った。部品のデータでは確かめていない。
-# ここに無い部品の回転は確かめていない。
+# ショットキーダイオードは、どちらの補正表にも載っていない。回転 0 度は確かめていない値である。
 MODEL = {
     'SOT-23': (180, 0, 0),
-    'SOT-23_Long': (180, 0, 0),
-    'SOT-23-6_Long': (180, 0, 0),
+    'SOT-23-6': (180, 0, 0),
+    'D_SOD-123': (0, 0, 0),
+    'USB_C_Plug_HRO_TYPE-C-31-G-10': (0, 0, 0),
     'USB_C_Receptacle_HRO_TYPE-C-31-M-12': (180, 0, -1.4975),
 }
+# 向きを間違えても動く部品。ほかの部品が MODEL に無ければ、書き出しを止める。
+EITHER_WAY = ('R', 'C')
 
 
 def run(*args):
@@ -116,6 +119,8 @@ def assembly(name):
         if not lcsc:
             continue
         groups[lcsc].append(fp)
+        name_of = str(fp.GetFPID().GetLibItemName())
+        assert name_of in MODEL or order(fp.GetReference())[0] in EITHER_WAY, f'{fp.GetReference()} ({name_of}) の向きの補正が MODEL に無い'
         side, x, y, angle = placement(fp)
         confirm(fp, side, x, y, angle)
         rows.append([fp.GetReference(), f'{x:.4f}', f'{-y:.4f}', side, f'{angle:.2f}'.rstrip('0').rstrip('.')])

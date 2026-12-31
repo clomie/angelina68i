@@ -1,13 +1,15 @@
-"""自作のフットプリントと XIAO のシンボルを lib/ に書き出す。
+"""自作のフットプリントとシンボルを lib/ に書き出す。lib/portable.pretty は、中身を消してから書き直す。
 
 手はんだする表面実装の部品は、こて先を当てられるように銅を外側へ伸ばす。
 はんだペーストを塗る範囲は元の寸法のまま残し、JLCPCB での実装にも使えるようにする。
 """
 import os
+import shutil
 
 import kicad
-from hands import ROOT, XIAO, XIAO_GPIO
+from hands import EXPANDER, ROOT
 from sexpr import Q, child, children, dump, parse
+from xiao import XIAO, XIAO_BACK, XIAO_GPIO
 
 LIB = os.path.join(ROOT, 'lib')
 PRETTY = os.path.join(LIB, 'portable.pretty')
@@ -90,14 +92,6 @@ def longer(lib, name, grow, silk=()):
 
 
 def longer_parts():
-    # KiCad 標準の HandSolder と同じ長さにする。
-    longer('Resistor_SMD', 'R_0603_1608Metric', 0.18)
-    longer('Capacitor_SMD', 'C_0603_1608Metric', 0.18)
-    longer('Capacitor_SMD', 'C_0805_2012Metric', 0.18)
-    longer('Fuse', 'Fuse_1206_3216Metric', 0.18)
-    longer('Package_TO_SOT_SMD', 'SOT-23', 0.4)
-    longer('Package_TO_SOT_SMD', 'SOT-23-6', 0.4)
-    longer('Package_TO_SOT_SMD', 'SC-82AB', 0.4)
     # カソードの側 (端子 1) に線を引く。元の線は、伸ばした端子に重なる。
     # これより長くすると、キーのソケットの角に近づきすぎる。
     longer('Diode_SMD', 'D_SOD-123', 0.35, [line((-2.7, -0.7), (-2.7, 0.7), 'F.SilkS', 0.2)] +
@@ -131,29 +125,19 @@ def switch():
 
 
 def xiao():
-    """USB-C の口は +x を向く。電池・リセット・書き込み用の端子はモジュールの裏にあるため、穴を通して基板の裏からはんだ付けする。"""
-    body = []
+    """USB-C の口は +x を向く。電池とリセットの端子はモジュールの裏にあるため、穴を通して基板の裏からはんだ付けする。"""
     front = ['D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6']
     back = ['D7', 'D8', 'D9', 'D10', '3V3', 'GND', 'VBUS']
-    # 穴付きの端子は、モジュールの裏に出ている穴の輪 (中心から半径 0.72 mm) を覆う長さにして、別の配線が輪の下を通らないようにする。
-    for i, name in enumerate(front):
-        body.append(pad(str(XIAO[name]), 'smd', 'roundrect', (7.62 - 2.54 * i, -8.225), (0.95, 2.65), SMD_F, ratio=0.2))
-    for i, name in enumerate(back):
-        body.append(pad(str(XIAO[name]), 'smd', 'roundrect', (-7.62 + 2.54 * i, 8.225), (0.95, 2.65), SMD_F, ratio=0.2))
-    for i, name in enumerate(['D11', 'D12', 'D13', 'D14', 'D15', 'D16']):
-        body.append(pad(str(XIAO[name]), 'smd', 'roundrect', (6.35 - 2.54 * i, -8.8), (0.95, 1.5), SMD_F, ratio=0.2))
-    for i, name in enumerate(['D17', 'D18', 'D19']):
-        body.append(pad(str(XIAO[name]), 'smd', 'roundrect', (-6.35 + 2.54 * i, 8.8), (0.95, 1.5), SMD_F, ratio=0.2))
-    for name, x, y in (('SWDIO', 8.5725, -1.27), ('SWDCLK', 8.5725, 1.27), ('RST', 6.0325, -1.27), ('GND2', 6.0325, 1.27)):
-        body.append(pad(str(XIAO[name]), 'thru_hole', 'circle', (x, y), (1.5, 1.5), HOLE, 0.9))
-    for name, y in (('BAT+', -1.0), ('BAT-', 1.0)):
-        body.append(pad(str(XIAO[name]), 'thru_hole', 'circle', (-5.518, y), (1.6, 1.6), HOLE, 1.0))
-    body += rect(-10.5, -8.9, 10.5, 8.9, 'F.Fab', 0.1) + rect(4.4, -4.5, 11.8, 4.5, 'F.Fab', 0.1)
-    body += rect(-10.75, -9.8, 11.9, 9.8, 'F.CrtYd', 0.05)
+    # 端子は、モジュールの裏に出ている穴の輪 (中心から半径 0.75 mm) を覆う長さにして、別の配線が輪の下を通らないようにする。
+    body = [pad(str(XIAO[name]), 'smd', 'roundrect', (7.62 - 2.54 * i, -8.225), (0.95, 2.65), SMD_F, ratio=0.2) for i, name in enumerate(front)]
+    body += [pad(str(XIAO[name]), 'smd', 'roundrect', (-7.62 + 2.54 * i, 8.225), (0.95, 2.65), SMD_F, ratio=0.2) for i, name in enumerate(back)]
+    body += [pad(str(XIAO[name]), 'thru_hole', 'circle', at, (1.6, 1.6), HOLE, 1.0) for name, at in XIAO_BACK.items()]
+    body += rect(-10.48, -8.9, 10.48, 8.9, 'F.Fab', 0.1) + rect(4.4, -4.5, 11.8, 4.5, 'F.Fab', 0.1)
+    # 横の端子の先は、電源スイッチの金具の端子と前後に互い違いになる。占有範囲は、モジュールの本体に合わせる。
+    body += rect(-10.6, -9.1, 11.9, 9.1, 'F.CrtYd', 0.05)
     body += [line((-10.6, -9), (-8.4, -9), 'F.SilkS', 0.12), line((-10.6, -9), (-10.6, 9), 'F.SilkS', 0.12),
              line((-10.6, 9), (-8.4, 9), 'F.SilkS', 0.12)]
-    footprint('XIAO_nRF52840_Plus', 'Seeed Studio XIAO nRF52840 Plus を基板の表に手ではんだ付けする', ['smd'], body,
-              (-3, 0), 'F.SilkS')
+    footprint('XIAO_nRF52840', 'Seeed Studio XIAO nRF52840 を基板の表に手ではんだ付けする', ['smd'], body, (-3, 0), 'F.SilkS')
 
 
 def wire_pads(count):
@@ -162,6 +146,13 @@ def wire_pads(count):
     body = [pad(str(i + 1), 'thru_hole', 'roundrect' if i == 0 else 'circle', (0, 2 * i - top), (1.5, 1.5), HOLE, 0.8, 0.2 if i == 0 else None) for i in range(count)]
     body += rect(-1, -top - 1, 1, top + 1, 'F.CrtYd', 0.05)
     footprint(f'WirePads_1x{count:02d}', f'電線を直接はんだ付けする {count} 個の穴', ['through_hole'], body, (0, -top - 1.8), 'F.SilkS')
+
+
+def pin_pair():
+    """口の基板と左右の基板を重ねて、2.54 mm ピッチのピンヘッダーを通す穴。原点は 1 番の穴で、2 番は +x にある。"""
+    body = [pad(str(i + 1), 'thru_hole', 'roundrect' if i == 0 else 'circle', (2.54 * i, 0), (1.7, 1.7), HOLE, 1.0, 0.2 if i == 0 else None) for i in range(2)]
+    body += rect(-1.2, -1.2, 3.74, 1.2, 'F.CrtYd', 0.05) + rect(-1.27, -1.27, 3.81, 1.27, 'F.Fab', 0.1)
+    footprint('PinPair_P2.54mm', '重ねた 2 枚の基板に通す、2 本のピンヘッダーの穴', ['through_hole'], body, (1.27, 0), 'F.Fab')
 
 
 def screw():
@@ -262,9 +253,12 @@ def box_symbol(name, reference, descr, left, right):
 
 
 def small_symbols():
+    side = lambda names: [(str(EXPANDER[n]), n) for n in names]  # noqa: E731
     return [
-        box_symbol('USBLC6-2SC6', 'U', 'USB の静電気保護', [('1', 'IO1'), ('2', 'GND'), ('3', 'IO2')], [('6', 'IO1'), ('5', 'VBUS'), ('4', 'IO2')]),
-        box_symbol('NCP563SQ18', 'U', '1.8 V の電源', [('2', 'VIN'), ('4', 'NC')], [('3', 'VOUT'), ('1', 'GND')]),
+        box_symbol('USBLC6-2SC6', 'U', '静電気の保護', [('1', 'IO1'), ('2', 'GND'), ('3', 'IO2')], [('6', 'IO1'), ('5', 'VBUS'), ('4', 'IO2')]),
+        box_symbol('XC6206P182MR', 'U', '1.8 V の電源', [('3', 'VIN')], [('2', 'VOUT'), ('1', 'GND')]),
+        box_symbol('MCP23017', 'U', 'I2C で読み書きする 16 本の端子', side(['VDD', 'RESET', 'SCL', 'SDA', 'INTA', 'INTB', 'A0', 'A1', 'A2', 'VSS']) + [('11', 'NC'), ('14', 'NC')],
+                   side([f'GP{b}{i}' for b in 'AB' for i in range(8)])),
         box_symbol('USB_C_Plug_12P', 'J', 'USB-C プラグ (12 端子)', [('A4', 'VBUS'), ('B9', 'VBUS'), ('A6', 'D+'), ('A7', 'D-'), ('A5', 'CC'), ('B5', 'VCONN')],
                    [('A1', 'GND'), ('B12', 'GND'), ('SH', 'SHIELD'), ('A10', 'RX2-'), ('A11', 'RX2+'), ('B2', 'TX2+'), ('B3', 'TX2-')]),
         box_symbol('PMW3610DM-SUDU', 'U', 'マウス用センサー', [(str(i + 1), n) for i, n in enumerate(['+VCSEL', 'SDIO', 'SCLK', 'NC', 'NCS', 'VDDIO', 'NRESET', 'MOTION'])],
@@ -280,11 +274,9 @@ def symbol():
             effects.append(['hide', 'yes'])
         return node + [effects]
 
-    kind = {'3V3': 'power_out', 'GND': 'power_in', 'GND2': 'power_in', 'BAT-': 'power_in', 'VBUS': 'passive',
-            'BAT+': 'passive', 'RST': 'input', 'SWDIO': 'bidirectional', 'SWDCLK': 'input'}
-    left = ['D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16']
-    right = ['VBUS', '3V3', 'BAT+', 'D7', 'D8', 'D9', 'D10', 'D17', 'D18', 'D19', 'RST', 'SWDIO', 'SWDCLK']
-    bottom = ['GND', 'GND2', 'BAT-']
+    kind = {'3V3': 'power_out', 'GND': 'power_in', 'VBUS': 'passive', 'BAT+': 'passive', 'RST': 'input'}
+    left = ['D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6']
+    right = ['VBUS', 'GND', '3V3', 'D10', 'D9', 'D8', 'D7', 'BAT+', 'RST']
     pins = []
 
     def pin(name, x, y, angle):
@@ -297,15 +289,13 @@ def symbol():
         pin(name, -17.78, 15.24 - 2.54 * i, 0)
     for i, name in enumerate(right):
         pin(name, 17.78, 15.24 - 2.54 * i, 180)
-    for i, name in enumerate(bottom):
-        pin(name, -2.54 + 2.54 * i, -20.32, 90)
-    box = ['rectangle', ['start', -15.24, 17.78], ['end', 15.24, -17.78], ['stroke', ['width', 0.254], ['type', 'default']],
+    box = ['rectangle', ['start', -15.24, 17.78], ['end', 15.24, -7.62], ['stroke', ['width', 0.254], ['type', 'default']],
            ['fill', ['type', 'background']]]
-    name = 'XIAO_nRF52840_Plus'
+    name = 'XIAO_nRF52840'
     sym = ['symbol', Q(name), ['exclude_from_sim', 'no'], ['in_bom', 'yes'], ['on_board', 'yes'],
            prop('Reference', 'U', -15.24, 19.05), prop('Value', name, 0, 19.05),
-           prop('Footprint', 'portable:XIAO_nRF52840_Plus', 0, 0, True),
-           prop('Datasheet', 'https://wiki.seeedstudio.com/XIAO_BLE/', 0, 0, True), prop('Description', 'Seeed Studio XIAO nRF52840 Plus', 0, 0, True),
+           prop('Footprint', 'portable:XIAO_nRF52840', 0, 0, True),
+           prop('Datasheet', 'https://wiki.seeedstudio.com/XIAO_BLE/', 0, 0, True), prop('Description', 'Seeed Studio XIAO nRF52840', 0, 0, True),
            ['symbol', Q(name + '_0_1'), box], ['symbol', Q(name + '_1_1'), *pins]]
     lib = ['kicad_symbol_lib', ['version', '20241209'], ['generator', Q('portable')], sym, *small_symbols()]
     with open(os.path.join(LIB, 'portable.kicad_sym'), 'w', encoding='utf-8') as f:
@@ -313,10 +303,11 @@ def symbol():
 
 
 def main():
-    os.makedirs(PRETTY, exist_ok=True)
-    for make in (switch, xiao, screw, usb_plug, slide, tact, zh, longer_parts, sensor, choc, symbol):
+    shutil.rmtree(PRETTY, ignore_errors=True)
+    os.makedirs(PRETTY)
+    for make in (switch, xiao, pin_pair, screw, usb_plug, slide, tact, zh, longer_parts, sensor, choc, symbol):
         make()
-    for count in (4, 6):
+    for count in (4, 5, 6):
         wire_pads(count)
 
 

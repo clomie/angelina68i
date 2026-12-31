@@ -1,4 +1,4 @@
-"""できた基板のキーの位置・スイッチの穴・モジュールの配線を、元のデータと比べる。KiCad 付属の Python で実行する。"""
+"""できた左右の基板のキーの位置・スイッチの穴・キーを読む IC の配線を、元のデータと比べる。KiCad 付属の Python で実行する。"""
 import math
 import os
 import sys
@@ -9,8 +9,7 @@ APP = kicad.start()
 
 import pcbnew  # noqa: E402
 
-from checks import under_module  # noqa: E402
-from hands import HANDS, LEFT_PINS, RIGHT_PINS, ROOT, XIAO, XIAO_GPIO, old_keys  # noqa: E402
+from hands import EXPANDER, HANDS, OUTPUT_ONLY, ROOT, old_keys  # noqa: E402
 
 # MX スイッチの足の位置。上から見て、キーの中心が原点、右が +x、手前が +y である。
 MX = {'1': (-3.81, -2.54), '2': (2.54, -5.08)}
@@ -69,7 +68,6 @@ def main():
                 hx, hy = x + dx * math.cos(a) + dy * math.sin(a), y - dx * math.sin(a) + dy * math.cos(a)
                 if min(math.hypot(hx - u, hy - v) for u, v in holes) > 0.02:
                     failed.append(f'{ref} の足の穴が ({dx}, {dy}) に無い')
-        failed += [f'{hand} {m}' for m in under_module(board, 'U1')]
         outline = pcbnew.SHAPE_POLY_SET()
         board.GetBoardPolygonOutlines(outline, False)
         for z in board.Zones():
@@ -89,11 +87,17 @@ def main():
                     failed.append(f'{hand} {key}: {nets[key]} (期待は {net})')
             if nets[(f'SW{n}', '1')] != nets[(f'D{n}', '2')]:
                 failed.append(f'SW{n} と D{n} がつながっていない')
-        pins = RIGHT_PINS if hand == 'right' else LEFT_PINS
-        for name in XIAO_GPIO:
-            got = nets.get(('U1', str(XIAO[name])), '')
-            if name in pins and got != pins[name] or name not in pins and not got.startswith('unconnected'):
-                failed.append(f'{hand} U1 {name}: {got} (期待は {pins.get(name)})')
+        pins = HANDS[hand]['pins']
+        # 住所の端子は、左右で違わないと、2 つの IC が同時に返事をする。
+        fixed = {'VDD': 'VDD', 'RESET': 'VDD', 'VSS': 'GND', 'A1': 'GND', 'A2': 'GND', 'SCL': 'SCL', 'SDA': 'SDA', 'INTA': 'INT', 'A0': HANDS[hand]['address']}
+        for name, number in EXPANDER.items():
+            got, want = nets.get(('U1', str(number)), ''), {**pins, **fixed}.get(name)
+            if want is None and not got.startswith('unconnected') or want and got != want:
+                failed.append(f'{hand} U1 {name}: {got} (期待は {want})')
+            if name in OUTPUT_ONLY and got.startswith('COL'):
+                failed.append(f'{hand} U1 {name}: 出力専用の端子に、読む側の {got} をつないでいる')
+    if len({h['address'] for h in HANDS.values()}) != len(HANDS):
+        failed.append('左右の IC の住所が同じである')
     if seen != set(keys):
         failed.append(f'キーの過不足: {sorted(seen ^ set(keys))}')
     print(f'キー {len(seen)} 個、位置の差は最大 {worst:.4f} mm、不一致 {len(failed)} 件')

@@ -5,7 +5,7 @@ import uuid
 
 import kicad
 import sexpr
-from hands import HANDS, ROOT, XIAO, XIAO_GPIO, old_keys
+from hands import EXPANDER, HANDS, LINKS, ROOT, old_keys
 from sexpr import Q
 
 NS = uuid.UUID('6f0b3c52-5d0e-4f7c-9a53-68a1b2c3d4e5')
@@ -126,9 +126,9 @@ def build(hand):
     def part(ref, lib_id, value, footprint, at, nets, rot=0, text_at=None):
         s.add(lib_id, ref, value, at, rot, footprint, nets, text_at=text_at)
 
-    # キーの行列。電流は列からスイッチとダイオードを通って行へ流れる (RMK の既定の col2row)。
+    # キーの行列。行を 1 本ずつ L にすると、押したキーの列が、スイッチとダイオードを通って L になる。
     x0, y0, dx, dy = 25.4, 30.48, 45.72, 17.78
-    s.note('キーの行列: 列 → スイッチ → ダイオード → 行 (RMK の col2row)', (x0 - 10, y0 - 13))
+    s.note('キーの行列: 電流は 列 → スイッチ → ダイオード → 行 と流れる。行を L にして、列をプルアップで読む', (x0 - 10, y0 - 13))
     for k in keys:
         x = x0 + dx * cols.index(k['col'])
         y = y0 + dy * k['row']
@@ -138,29 +138,24 @@ def build(hand):
         part(f'D{k["num"]}', 'Device:D', '1N4148W', 'portable:D_SOD-123_Long', (x + 16.51, y), {'2': mid, '1': f'ROW{k["row"]}'},
              rot=180, text_at=(x + 14, y - 5.5))
 
-    # 無線モジュール。
+    # キーを読む IC。中央の MCU が、I2C で読み書きする。
     ux, uy = 60.96, 160.02
-    nets = {str(XIAO[n]): spec['pins'].get(n) for n in XIAO_GPIO}
-    nets.update({str(XIAO['3V3']): None, str(XIAO['GND']): 'GND', str(XIAO['GND2']): 'GND', str(XIAO['BAT-']): 'GND',
-                 str(XIAO['VBUS']): None, str(XIAO['BAT+']): 'VBAT', str(XIAO['RST']): 'RST',
-                 str(XIAO['SWDIO']): None, str(XIAO['SWDCLK']): None})
-    part('U1', 'portable:XIAO_nRF52840_Plus', 'XIAO nRF52840 Plus', 'portable:XIAO_nRF52840_Plus', (ux, uy), nets, text_at=(ux - 15, uy - 21))
-    s.note('D16 はモジュールの中で電池電圧の測定に使うため、つながない。\nD14 と D15 は NFC の端子で、ファームウェアの nfc-pins-as-gpio で普通の端子に切り替える。', (ux - 40, uy + 30), 1.5)
-
-    # 電池と電源スイッチ。
+    nets = {str(n): spec['pins'].get(name) for name, n in EXPANDER.items()}
+    nets.update({str(EXPANDER[n]): net for n, net in (('VDD', 'VDD'), ('RESET', 'VDD'), ('VSS', 'GND'), ('A1', 'GND'), ('A2', 'GND'), ('SCL', 'SCL'), ('SDA', 'SDA'),
+                                                     ('INTA', 'INT'), ('INTB', None), ('A0', spec['address']))})
+    nets.update({'11': None, '14': None})
+    part('U1', 'portable:MCP23017', 'MCP23017-E/SP', 'Package_DIP:DIP-28_W7.62mm', (ux, uy), nets, text_at=(ux - 10, uy - 17))
+    s.note('A0 で I2C の住所を変える。左手は GND で 0x20、右手は VDD で 0x21 になる。\nGPA7 と GPB7 は出力専用なので、読む側の列をつながない。\nINTA だけを使う。両方の側の変化が INTA に出るように、ファームウェアで IOCON の MIRROR を 1 にする。', (ux - 40, uy + 30), 1.5)
     bx, by = 144.78, 139.7
-    part('J2', 'Connector_Generic:Conn_01x02', 'BATTERY', 'Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical', (bx, by),
-         {'1': 'BATT', '2': 'GND'}, rot=180, text_at=(bx - 4, by - 7))
-    # 電池の電流は Q1 が通す。スイッチは Q1 のゲートを GND へつなぐだけで、数 uA しか流れない。
-    part('Q1', 'Transistor_FET:Q_PMOS_GSD', 'IRLML6402', 'portable:SOT-23_Long', (bx + 38.1, by), {'1': 'PWR_ON', '2': 'BATT', '3': 'VBAT'},
-         text_at=(bx + 43.18, by - 1))
-    part('R1', 'Device:R', '1M', 'portable:R_0603_1608Metric_Long', (bx + 58.42, by), {'1': 'BATT', '2': 'PWR_ON'}, text_at=(bx + 60.96, by - 1))
-    # つまみを外側へ寄せると、電源が入る。左右で足の並びが逆になる。
-    part('SW101', 'Switch:SW_SPDT', 'POWER', 'portable:SW_Slide_SK-12D11VG3', (bx + 83.82, by), {'2': 'PWR_ON', '1': 'GND' if right else None, '3': None if right else 'GND'},
-         text_at=(bx + 78, by - 8))
-    part('SW102', 'Switch:SW_Push', 'RESET', 'portable:SW_Tact_THBP07-043', (bx + 119.38, by), {'1': 'RST', '2': 'GND'}, text_at=(bx + 114, by - 6))
-    s.note('電池の極性はメーカーごとに違う。つなぐ前に、基板の + と - の表示に合うかを確かめる。\n電源スイッチを切ったまま USB-C につなぐと、Q1 の中のダイオードを通って充電される。\nその分だけ電圧が下がるため、満充電にするには電源スイッチを入れる。', (bx - 12, by + 19), 1.5)
+    part('C1', 'Device:C', '100nF', 'Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm', (bx, by), {'1': 'VDD', '2': 'GND'}, text_at=(bx + 2.54, by - 1))
 
+    # 中央とつなぐ口は、重ねて付ける口の基板にある。
+    for i, (ref, (link, _)) in enumerate(LINKS.items()):
+        part(ref, 'Connector_Generic:Conn_01x02', 'TO PORT', 'portable:PinPair_P2.54mm', (bx + 38.1 + 30.48 * i, by),
+             {str(n + 1): net for n, net in enumerate(link)}, text_at=(bx + 36 + 30.48 * i, by - 5))
+    s.note('口の基板を重ね、ピンヘッダーの足を両方の基板に通してはんだ付けする。', (bx - 12, by + 19), 1.5)
+
+    s.flag('VDD', (bx + 25.4, by + 45.72))
     s.flag('GND', (bx, by + 45.72))
     os.makedirs(os.path.join(ROOT, hand), exist_ok=True)
     s.write(os.path.join(ROOT, hand, hand + '.kicad_sch'))

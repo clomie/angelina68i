@@ -17,7 +17,7 @@ def build(name):
     board.GetDesignSettings().SetBoardThickness(MM(THICKNESS))
     # KiCad 標準の小さな部品は、値の文字が隣の部品に重なって組み立て図を読めなくする。値は部品表にある。
     for fp in board.GetFootprints():
-        if str(fp.GetFPID().GetLibNickname()) in ('Resistor_SMD', 'Capacitor_SMD', 'Package_TO_SOT_SMD'):
+        if str(fp.GetFPID().GetLibNickname()) in ('Resistor_SMD', 'Capacitor_SMD', 'Package_TO_SOT_SMD', 'Diode_SMD'):
             fp.Value().SetVisible(False)
     if 'module' in spec:
         keep_clear(board, board.FindFootprintByReference(spec['module']))

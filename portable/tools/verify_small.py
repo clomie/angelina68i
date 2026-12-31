@@ -1,4 +1,4 @@
-"""中央の基板を、左右の基板やケースと組み合わせたときの信号の対応・部品の位置・穴の周りを調べる。KiCad 付属の Python で実行する。
+"""小さな基板を、左右の基板やケースと組み合わせたときの信号の対応・部品の位置・穴の周りを調べる。KiCad 付属の Python で実行する。
 
 KiCad の設計チェックは基板を 1 枚ずつ調べるため、基板の間の取り違えを見つけられない。
 このスクリプトは、できた基板から端子の位置とネット名を読み、ケースの座標に直して比べる。
@@ -17,9 +17,13 @@ import hands  # noqa: E402
 from checks import under_module  # noqa: E402
 from hands import ROOT, dims  # noqa: E402
 from small import BOARDS, CASE, ORIGIN, THICKNESS  # noqa: E402
+from xiao import XIAO  # noqa: E402
 
 MIN_WEB = 0.6
-MOUTH = (0, 2.7)  # 中央の後ろの USB-C の口の先端 (x と y)
+MOUTH = (0, 2.7)  # 中央の後ろの面を向く、モジュールの USB-C の口の先端 (x と y)
+# プラグを口に差したときに向き合う接点。口は表裏が無いので、裏返した組み合わせも調べる。
+FACES = [{n: n for n in ('A1', 'A4', 'A5', 'A6', 'A7', 'B5', 'B9', 'B12')},
+         {'A1': 'B1', 'A4': 'B4', 'A5': 'B5', 'A6': 'B6', 'A7': 'B7', 'B5': 'A5', 'B9': 'A9', 'B12': 'A12'}]
 
 failed = []
 
@@ -59,57 +63,83 @@ def near(got, want, what):
     check(abs(got - want) < 0.05, f'{what}: {got:.3f} (期待は {want:.3f})')
 
 
+def named(board, ref):
+    """端子の名前ごとのネット名を返す。"""
+    return {p.GetNumber(): p.GetNetname().lstrip('/') for p in board.FindFootprintByReference(ref).Pads() if p.GetNumber()}
+
+
 def leads():
-    """電線とケーブルでつなぐ端子の、番号ごとのネットを比べる。"""
-    centre = load('centre')
-    for ref, name, other, dropped in (('J3', 'sensor', 'J1', ()), ('J4', 'plug', 'J2', ()), ('J5', 'plug', 'J2', ('USB_DM', 'USB_DP')), ('J6', 'click', 'J1', ())):
+    """電線とプラグでつなぐ端子の、番号ごとのネットを比べる。"""
+    centre, plug, port = load('centre'), load('plug'), load('port')
+    for ref, name, other in (('J1', 'sensor', 'J1'), ('J2', 'plug', 'J2'), ('J3', 'plug', 'J2'), ('J4', 'click', 'J1')):
         a, b = pins(centre, ref), pins(load(name), other)
-        # 左手へは電気だけを送るため、USB の信号の端子は中央の側で開けておく。
-        want = {n: None if net in dropped else net for n, net in b.items()}
-        check(a == want, f'centre {ref} は {a}、{name} {other} は {b}')
+        # 割り込みの線は、中央の側だけ左右で名前を分けてある。
+        plain = {n: 'INT' if net in ('INT_L', 'INT_R') else net for n, net in a.items()}
+        check(plain == b, f'centre {ref} は {a}、{name} {other} は {b}')
         print(f'centre {ref} – {name} {other}: ' + '、'.join(f'{n} {net}' for n, net in sorted(a.items()) if net))
-    plug, port = load('plug'), {}
-    for p in plug.FindFootprintByReference('J1').Pads():
-        port[p.GetNumber()] = p.GetNetname().lstrip('/')
-    want = {'A1': 'GND', 'B12': 'GND', 'A4': 'VBUS_PLUG', 'B9': 'VBUS_PLUG', 'A5': 'CC', 'A6': 'USB_DP', 'A7': 'USB_DM'}
-    check({n: port[n] for n in want} == want, f'プラグの端子が違う: {port}')
-    # プラグの 5 V は、Q1 を通してだけ出る。端子 1 がゲート、2 がソース、3 がドレインである。
-    check(pins(plug, 'Q1') == {'1': 'CC', '2': 'VBUS', '3': 'VBUS_PLUG'}, 'プラグの 5 V を止める Q1 の向きが違う')
-    for ref, ends in (('R1', {'VBUS', 'CC'}), ('C1', {'VBUS', 'CC'}), ('R2', {'VBUS_PLUG', 'GND'})):
-        check(set(pins(plug, ref).values()) == ends, f'プラグの {ref} が {ends} をつないでいない')
-    # 中央のモジュールの 5 V は、ダイオードを通してだけ入る。
-    module = pins(centre, 'U2')
-    check(module['14'] == 'VBUS_MODULE' and pins(centre, 'D1') == {'1': 'VBUS_MODULE', '2': 'VBUS'}, '中央のモジュールの 5 V が、ダイオードを通っていない')
+    check((pins(centre, 'J2')['3'], pins(centre, 'J3')['3']) == ('INT_R', 'INT_L'), '割り込みの線が、左右で分かれていない')
+
+    # プラグと口。電源だけは、プラグの側と口の側でネットの名前が違う。
+    tip, mouth = named(plug, 'J1'), named(port, 'J1')
+    for face in FACES:
+        pairs = {n: (tip[n], mouth[m]) for n, m in face.items()}
+        for n, (a, b) in pairs.items():
+            same = {a, b} == {'VPLUG', 'VDD'} or {a, b} <= {'CC1', 'CC2'} or a == b
+            check(same, f'プラグの {n} ({a}) が、口の {face[n]} ({b}) に当たる')
+    # プラグの 3.3 V は、逆流を止めるダイオードと、短絡の電流を抑える抵抗を順に通ってだけ出る。ダイオードは端子 2 から 1 へ流れる。
+    check(pins(plug, 'D1') == {'1': 'FEED', '2': '3V3'}, 'プラグ基板の D1 の向きが違う')
+    for board, ref, ends in ((plug, 'R1', {'FEED', 'VPLUG'}), (plug, 'R2', {'SDA', '3V3'}), (plug, 'R3', {'SCL', '3V3'}), (plug, 'R4', {'INT', 'CC1'}), (plug, 'R5', {'INT', 'CC2'}),
+                             (port, 'R1', {'INT', 'CC1'}), (port, 'R2', {'INT', 'CC2'})):
+        check(set(pins(board, ref).values()) == ends, f'{board.GetFileName()} の {ref} が {ends} をつないでいない')
+    # 口の CC は、割り込みの抵抗のほかにつながない。5.1 kΩ で GND へつなぐと、充電器や PC が 5 V を出す。
+    ends = [(fp.GetReference(), p.GetNumber()) for fp in port.GetFootprints() for p in fp.Pads() if p.GetNetname().lstrip('/') in ('CC1', 'CC2')]
+    check(sorted(ends) == [('J1', 'A5'), ('J1', 'B5'), ('R1', '2'), ('R2', '2')], f'口の CC に、ほかの部品がつながっている: {ends}')
+    # 電池は、電源スイッチを通ってだけモジュールに届く。
+    module = pins(centre, 'U1')
+    check(module[str(XIAO['BAT+'])] == 'BATT' and set(pins(centre, 'SW1').values()) == {'CELL', 'BATT', None}, '電池が、電源スイッチを通っていない')
+    check(module[str(XIAO['VBUS'])] is None, 'モジュールの 5 V が、どこかにつながっている')
+
+
+def stacked():
+    """口の基板と左右の基板を重ねたときに、ピンヘッダーを通す穴の位置とネットが合うかを調べる。"""
+    port = load('port')
+    refs = dict(zip(('J2', 'J3', 'J4'), hands.LINKS))
+    for name in ('right', 'left'):
+        board, worst = load(name), 0
+        for mine, other in refs.items():
+            a = {p.GetNumber(): p for p in port.FindFootprintByReference(mine).Pads()}
+            b = {p.GetNumber(): p for p in board.FindFootprintByReference(other).Pads()}
+            for n, p in a.items():
+                x, y, _ = small('port@' + name)(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y))
+                u, v, _ = hand(pcbnew.ToMM(b[n].GetPosition().x), pcbnew.ToMM(b[n].GetPosition().y))
+                worst = max(worst, math.hypot(x - u, y - v))
+                check(p.GetNetname().lstrip('/') == b[n].GetNetname().lstrip('/'), f'{name} の {other} {n} と、口の基板の {mine} {n} のネットが違う')
+        check(worst < 0.01, f'{name} の基板と口の基板の穴が {worst:.3f} mm ずれている')
+        print(f'{name}: 口の基板との穴の位置の差は最大 {worst:.4f} mm')
 
 
 def fits():
     """差し込み口・プラグ・つまみ・ボタンの位置を、ケースの穴に合わせて決めた値と比べる。"""
-    centre = load('centre')
-    x0, x1, _, y1 = body(centre, 'J1', small('centre'))
+    centre, plug, port = load('centre'), load('plug'), load('port')
+    x0, x1, _, y1 = body(centre, 'U1', small('centre'))
     near((x0 + x1) / 2, MOUTH[0], '後ろの USB-C の口の中心の x')
     near(y1, MOUTH[1], '後ろの USB-C の口の先端の y')
-    x0, _, y0, y1 = body(centre, 'U2', small('centre'))
-    near((y0 + y1) / 2, dims.module_y, '中央のモジュールの口の中心の y')
-    check(-dims.centre_x + 0.5 < x0 < -dims.centre_x + 1.5, f'中央のモジュールの口の先端が、左の面から {x0 + dims.centre_x:.2f} mm の所にある')
     for name, side in (('right', 1), ('left', -1)):
-        board = load(name)
-        ends = [side * v for v in body(board, 'U1', hand)[:2]]
-        _, _, y0, y1 = body(board, 'U1', hand)
-        tip = max(side * v for v in body(load('plug'), 'J1', small('plug@' + name))[:2])
-        _, _, p0, p1 = body(load('plug'), 'J1', small('plug@' + name))
-        near((p0 + p1) / 2, (y0 + y1) / 2, f'{name} のプラグと口の中心の y')
+        x0, x1, y0, y1 = body(port, 'J1', small('port@' + name))
+        ends = [side * v for v in (x0, x1)]
+        p = body(plug, 'J1', small('plug@' + name))
+        tip = max(side * v for v in p[:2])
+        near((p[2] + p[3]) / 2, (y0 + y1) / 2, f'{name} のプラグと口の中心の y')
+        near(min(ends), dims.joint_x + 0.326, f'{name} の口の先端の x')
         check(5.5 < tip - min(ends) < 6.5, f'{name} のプラグが口に {tip - min(ends):.2f} mm 入る')
         print(f'{name}: プラグは口に {tip - min(ends):.2f} mm 入る')
-    for name, to_case, power, button, power_y, button_y in (('centre', small('centre'), 'SW1', 'SW2', dims.switch_y, dims.main_reset_y),
-                                                            ('right', hand, 'SW101', 'SW102', dims.switch_y, dims.reset_y), ('left', hand, 'SW101', 'SW102', dims.switch_y, dims.reset_y)):
-        board = load(name)
-        near(body(board, power, to_case)[3], power_y + 5.15, f'{name} の電源のつまみの先端の y')
-        near(body(board, button, to_case)[3], button_y + 3.15, f'{name} のリセットボタンの先端の y')
-        # 中央と右手は右、左手は左へつまみを寄せると、電源が入る。
-        fp = board.FindFootprintByReference(power)
-        ground = [p.GetPosition().x for p in fp.Pads() if p.GetNetname().lstrip('/') == 'GND']
-        check(len(ground) == 1 and (ground[0] > fp.GetPosition().x) == (name != 'left'), f'{name} の電源スイッチの向きが逆である')
-    failed.extend(f'centre {m}' for m in under_module(centre, 'U2'))
+    near(body(centre, 'SW1', small('centre'))[3], dims.switch_y + 5.15, '電源のつまみの先端の y')
+    near(body(centre, 'SW2', small('centre'))[3], dims.main_reset_y + 3.15, 'リセットボタンの先端の y')
+    # つまみを右へ寄せると、電源が入る。
+    fp = centre.FindFootprintByReference('SW1')
+    live = [p.GetPosition().x for p in fp.Pads() if p.GetNetname().lstrip('/') == 'BATT']
+    check(len(live) == 1 and live[0] > fp.GetPosition().x, '電源スイッチの向きが逆である')
+    failed.extend(f'centre {m}' for m in under_module(centre, 'U1'))
 
 
 def lands():
@@ -153,6 +183,7 @@ def holes():
 
 
 leads()
+stacked()
 fits()
 lands()
 holes()

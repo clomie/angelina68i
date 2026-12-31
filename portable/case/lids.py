@@ -45,10 +45,10 @@ def centre_lid():
     # プラグ基板を下から支える台。基板から 0.4 mm 離し、基板ごと少し動けるようにする。
     # 基板の裏には x 23.8 と 26.05 にはんだ付けの穴があるため、盛り上がったはんだに当たらないように x 22 で終える
     for s in (1, -1):
-        part += between(copies(rect(3.2, 2.9), [(s * 21, port_y - 7.95), (s * 21, port_y + 7.95)]), floor_t, port_z - 0.7)
+        part += between(copies(rect(3.2, 2.4), [(s * 21, port_y - 8.2), (s * 21, port_y + 8.2)]), floor_t, port_z - 0.7)
         part += between(rect(8, 5, (s * 18, port_y)), floor_t, port_z - 2.95)
-    # 主基板を下から支える。モジュールと電源スイッチのそばには、ねじの柱を置けない
-    part += between(copies(circle(4), [(-22.3, -31), (8.5, -8.6)]), floor_t, main_top - small_t - 0.1)
+    # 主基板を下から支える。後ろの 2 つは、ケーブルを差した口が上下に押されたときに基板がしなるのを防ぐ
+    part += between(copies(circle(4), [(-22.3, -31), (8.5, -8.6), (-8.5, -8.6)]), floor_t, main_top - small_t - 0.1)
     part -= between(rect(37.8, 3, (-0.55, -82.9), corner=0.5), floor_t - 0.9, floor_t)  # 傾けたセンサー基板の下の縁を逃がすくぼみ
     part -= between(circle(15, (0, ball_y)), floor_t - 0.7, floor_t)  # ボールの下の端を逃がすくぼみ
     return part - openings(centre_screws, centre_pads, centre_feet)

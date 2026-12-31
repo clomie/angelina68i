@@ -32,11 +32,11 @@ def module(fp, data):
         p = fp.FindPadByNumber(str(number))
         x, y = pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
         y += math.copysign(abs(pcbnew.ToMM(p.GetFPRelativePosition().y)) - 7.62, pcbnew.ToMM(fp.GetPosition().y) - y)
-        ring = [[x + 0.72 * math.cos(k * math.pi / 12), y + 0.72 * math.sin(k * math.pi / 12)] for k in range(24)]
+        ring = [[x + 0.75 * math.cos(k * math.pi / 12), y + 0.75 * math.sin(k * math.pi / 12)] for k in range(24)]
         data['metal'].append({'ref': fp.GetReference(), 'num': str(number), 'net': p.GetNetname(), 'layers': [0], 'poly': ring})
-    # モジュールの裏にある金属の下には、貫通ビアを置かない。金属は、両側の端子、USB の側の端子と殻の足、電池の端子にある。
-    # 中央には金属が無く、レジストで覆われている (Seeed の裏面の図 XIAO_nRF52840_Plus_back_pinout.png で確かめた)。
-    for x0, x1, y0, y1 in ((4, 10.4, -7, 7), (-10.5, -4.3, -7, 7), (-4.3, 4, -7, -6.7), (-4.3, 4, 6.7, 7)):
+    # モジュールの裏にある金属の下には、貫通ビアを置かない。金属は、両側の端子、USB の側の端子と殻の足、電池の端子、アンテナの側の端子にある。
+    # ほかの所はレジストで覆われている (Seeed の基板データで確かめた)。
+    for x0, x1, y0, y1 in ((4, 10.5, -7, 7), (-10.5, -7.8, -7, 7), (-0.7, 3.3, -6, -2.9), (-7.8, 4, -7, -6.4), (-7.8, 4, 6.4, 7)):
         data['noVia'].append([list(p) for p in on_module(fp, x0, y0, x1, y1)])
 
 
@@ -71,9 +71,8 @@ def main(hand, out):
         if z.GetIsRuleArea():
             layers = [i for i, l in enumerate((pcbnew.F_Cu, pcbnew.B_Cu)) if z.IsOnLayer(l)]
             data['keepouts'].append({'poly': points(z.Outline())[0], 'layers': layers})
-    name = 'U1' if hand in HANDS else spec.get('module')
-    if name:
-        module(board.FindFootprintByReference(name), data)
+    if 'module' in spec:
+        module(board.FindFootprintByReference(spec['module']), data)
     # 基板を作り直すと部品の並ぶ順番が変わる。順番で配線が変わらないように並べ替える。
     for items in (data['pads'], data['holes'], data['keepouts']):
         items.sort(key=str)

@@ -16,7 +16,8 @@ APP = kicad.start()
 import pcbnew  # noqa: E402
 
 import sexpr  # noqa: E402
-from hands import HANDS, ROOT, XIAO_SHELL, dims, old_keys, to_board  # noqa: E402
+from hands import HANDS, LINKS, PORT_X, ROOT, dims, old_keys, to_board  # noqa: E402
+from xiao import XIAO_METAL  # noqa: E402
 
 MM = pcbnew.FromMM
 
@@ -110,11 +111,14 @@ def placements(hand, spec):
     return out
 
 
-# J2・SW101・SW102 は表に、ほかの小さな部品は裏に付ける。SW101 と SW102 は、つまみとボタンを後ろの縁へ向ける。
-COMMON = {'Q1': (47.6, -7.3, 0, True), 'R1': (51.5, -11.8, 0, True),
-          'SW101': (dims.switch_x, dims.switch_y, 180, False), 'SW102': (dims.reset_x, dims.reset_y, 180, False)}
-HANDS['right']['parts'] = {**COMMON, 'U1': (40, dims.port_y, 180, False), 'J2': (32.9, -19.05, 90, False)}
-HANDS['left']['parts'] = {**COMMON, 'U1': (40, dims.port_y, 0, False), 'J2': (32.9, -17.05, 270, False)}
+# ダイオードとソケットは裏に、ほかの部品は表に付ける。
+# IC の本体は口の基板のすぐ外側にある。基板は 2 mm 外側へずらして入れるため、そのときにも、キーを囲う壁に当たらない所を選んだ。
+# 左右の口の基板は同じ設計で、左手では 180 度回して使う。そのため、穴の並びも 180 度回る。
+DIP_X, DIP_Y = 41.5, dims.port_y - 20
+for turn, spec in ((0, HANDS['right']), (180, HANDS['left'])):
+    way = 1 if turn == 0 else -1
+    spec['parts'] = {'U1': (DIP_X - 3.81, DIP_Y + 16.51 * way, turn, False), 'C1': (32.2, -62.5, turn, False),
+                     **{ref: (PORT_X + x, dims.port_y + y * way, turn, False) for ref, (_, (x, y)) in LINKS.items()}}
 
 
 def place(board, fp, x, y, rot, back):
@@ -175,10 +179,10 @@ def on_module(module, x0, y0, x1, y1):
 
 
 def keep_clear(board, module):
-    """モジュールのアンテナのまわりと、裏に露出した USB コネクターの足 (0.3 mm 広げた範囲) に、銅を置かないようにする。"""
+    """モジュールのアンテナのまわりと、裏に露出した、つながない金属 (0.3 mm 広げた範囲) に、銅を置かないようにする。"""
     zone(board, poly(on_module(module, -16, -6.7, -6.6, 6.7)), (pcbnew.F_Cu, pcbnew.B_Cu), keepout=True, name='antenna')
-    for x, y, w, h in XIAO_SHELL:
-        zone(board, poly(on_module(module, x - w / 2 - 0.3, y - h / 2 - 0.3, x + w / 2 + 0.3, y + h / 2 + 0.3)), (pcbnew.F_Cu,), keepout=True, name='usb-shell')
+    for x, y, w, h in XIAO_METAL:
+        zone(board, poly(on_module(module, x - w / 2 - 0.3, y - h / 2 - 0.3, x + w / 2 + 0.3, y + h / 2 + 0.3)), (pcbnew.F_Cu,), keepout=True, name='module-metal')
 
 
 def write_project(hand, small=False):
@@ -262,15 +266,9 @@ def assemble(name, where, screws, shape, hide, small=False):
 def build(hand):
     spec = HANDS[hand]
     board = assemble(hand, placements(hand, spec), [to_board(x, y) for x, y in spec['screws']], board_shape(spec),
-                     lambda ref: ref[0] == 'D' or ref in ('J2', 'Q1', 'R1', 'SW101', 'SW102'))
-    keep_clear(board, board.FindFootprintByReference('U1'))
+                     lambda ref: ref[0] == 'D' or ref in ('C1', *LINKS))
     side = spec['side']
-    text(board, f'angelina68i portable {spec["mark"]} rev 0.1', *to_board(side * 47.5, -69), pcbnew.F_SilkS, 1.2, 90)
-    text(board, 'BATTERY 20x30x4 mm max', *to_board(side * 36, -69), pcbnew.F_SilkS, 1.2, 90)
-    battery = board.FindFootprintByReference('J2')
-    for number, mark in (('1', '+'), ('2', '-')):
-        at = battery.FindPadByNumber(number).GetPosition()
-        text(board, mark, pcbnew.ToMM(at.x) + side * 4.1, pcbnew.ToMM(at.y), pcbnew.F_SilkS, 1.2)
+    text(board, f'angelina68i portable {spec["mark"]} rev 0.2', *to_board(side * 48.6, -57), pcbnew.F_SilkS, 1.2, 90)
     pcbnew.SaveBoard(board.GetFileName(), board, True)
     write_project(hand)
     return board

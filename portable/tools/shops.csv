@@ -2,34 +2,33 @@ LCSC,フットプリント,値,部品,型番,店,URL,注意
 C165948,,,USB-C の口,TYPE-C-31-M-12,JLCPCB,,付いて届く
 C5370430,,,USB-C プラグ,TYPE-C-31-G-10,JLCPCB,,付いて届く
 C7519,,,静電気の保護 (SOT-23-6),USBLC6-2SC6,JLCPCB,,付いて届く
-C15127,,,トランジスター (SOT-23),AO3401A,JLCPCB,,付いて届く
 C8598,,,ショットキーダイオード,B5819W,JLCPCB,,付いて届く
-C23186,,,抵抗 5.1 kΩ 0603,0603WAF5101T5E,JLCPCB,,付いて届く
-C22935,,,抵抗 1 MΩ 0603,0603WAF1004T5E,JLCPCB,,付いて届く
-C23206,,,抵抗 56 kΩ 0603,0603WAF5602T5E,JLCPCB,,付いて届く
-C14663,,,コンデンサー 0.1 µF 0603,CC0603KRX7R9BB104,JLCPCB,,付いて届く
+C22775,,,抵抗 100 Ω 0603,0603WAF1000T5E,JLCPCB,,付いて届く
+C22808,,,抵抗 150 Ω 0603,0603WAF1500T5E,JLCPCB,,付いて届く
+C21190,,,抵抗 1 kΩ 0603,0603WAF1001T5E,JLCPCB,,付いて届く
+C23162,,,抵抗 4.7 kΩ 0603,0603WAF4701T5E,JLCPCB,,付いて届く
+C25804,,,抵抗 10 kΩ 0603,0603WAF1002T5E,JLCPCB,,付いて届く
+C21659,,,1.8 V の電源 (SOT-23),XC6206P182MR,JLCPCB,,付いて届く
+C1779,,,コンデンサー 4.7 µF 0805,CL21A475KAQNNNE,JLCPCB,,付いて届く
+C57112,,,コンデンサー 10 nF 0603,0603B103K500NT,JLCPCB,,付いて届く
+C95841,,,コンデンサー 10 µF 0805,CL21B106KOQNNNE,JLCPCB,,付いて届く。センサーの仕様書が X7R の品を求めている
+C14663,,,コンデンサー 0.1 µF 0603,CC0603KRX7R9BB104,JLCPCB,,付いて届く。センサーの仕様書が X7R の品を求めている
+C15849,,,コンデンサー 1 µF 0603,CL10A105KB8NNNC,JLCPCB,,付いて届く
 ,SW_MX_Hotswap,,MX スイッチ用ソケット,CPG151101S11-16,TALP KEYBOARD,https://shop.talpkeyboard.com/products/mx-kailh-pcbsocket-10,10 個入り
 ,D_SOD-123_Long,1N4148W,ダイオード (SOD-123),1N4148W,秋月電子,https://akizukidenshi.com/catalog/g/g116985/,40 個入り。基板の線のある側に、本体の線を合わせる
-,SOT-23_Long,IRLML6402,トランジスター (SOT-23),IRLML6402TRPBF,秋月電子,https://akizukidenshi.com/catalog/g/g102553/,10 個入り
-,R_0603_1608Metric_Long,1M,抵抗 1 MΩ 0603,RK73B1JTTD105J,秋月電子,https://akizukidenshi.com/catalog/g/g130359/,100 個入り
-,R_0603_1608Metric_Long,10k,抵抗 10 kΩ 0603,RK73B1JTTD103J,秋月電子,https://akizukidenshi.com/catalog/g/g130355/,100 個入り
-,Fuse_1206_3216Metric_Long,500mA,リセッタブルヒューズ 0.5 A,MF-NSMF050-2,秋月電子,https://akizukidenshi.com/catalog/g/g115300/,4 個入り
-,SC-82AB_Long,NCP563SQ18,1.8 V の電源 (SC-82AB),NCP563SQ18T1G,秋月電子,https://akizukidenshi.com/catalog/g/g109525/,5 個入り。足が 4 本で、1 本だけ太い。基板の広い端子に合わせる
-,C_0805_2012Metric_Long,4.7uF,コンデンサー 4.7 µF 0805,GRM21BR71C475KE51,秋月電子,https://akizukidenshi.com/catalog/g/g131147/,20 個入り
-,C_0805_2012Metric_Long,10nF,コンデンサー 10 nF 0805,GRM21B5C2E103FWAA,秋月電子,https://akizukidenshi.com/catalog/g/g115631/,5 個入り。センサーの仕様書は X7R の品を求めていて、これはそれより値が安定した C0G の品である
-,C_0805_2012Metric_Long,10uF,コンデンサー 10 µF 0805,GRM21BR71A106KE51,秋月電子,https://akizukidenshi.com/catalog/g/g117593/,10 個入り。センサーの仕様書が X7R の品を求めている
-,C_0603_1608Metric_Long,100nF,コンデンサー 0.1 µF 0603,GRM188R72A104KA35D,秋月電子,https://akizukidenshi.com/catalog/g/g114559/,20 個入り。センサーの仕様書が X7R の品を求めている
-,C_0603_1608Metric_Long,1uF,コンデンサー 1 µF 0603,GRM188B31H105KAAL,秋月電子,https://akizukidenshi.com/catalog/g/g116994/,20 個入り
+,DIP-28_W7.62mm,MCP23017-E/SP,キーを読む IC (DIP 28 ピン),MCP23017-E/SP,秋月電子,https://akizukidenshi.com/catalog/g/g109486/,切り欠きのある側を、基板の印に合わせる。ソケットを使うと天井に当たるため、直接はんだ付けする
+,C_Disc_D3.0mm_W1.6mm_P2.50mm,100nF,コンデンサー 0.1 µF (足の間隔 2.5 mm),積層セラミックコンデンサー 0.1 µF 50 V X7R 2.54 mm ピッチ,秋月電子,https://akizukidenshi.com/catalog/g/g112670/,
+,PinPair_P2.54mm,,ピンヘッダー 2 ピン,ピンヘッダー 1×40,秋月電子,https://akizukidenshi.com/catalog/g/g100167/,口の基板と左右の基板に通す。1 本 (40 ピン) を 2 ピンずつに切る
+,XIAO_nRF52840,,無線モジュール,Seeed Studio XIAO nRF52840,秋月電子,https://akizukidenshi.com/catalog/g/g117341/,付ける前に、単体で動くことを確かめる
 ,SW_Slide_SK-12D11VG3,,電源スイッチ,SK-12D11VG3,秋月電子,https://akizukidenshi.com/catalog/g/g115703/,裏に出た足は 1 mm に切る
 ,SW_Tact_THBP07-043,,リセットボタン,THBP07-043CW,秋月電子,https://akizukidenshi.com/catalog/g/g114890/,5 個入り。裏に出た足は 1 mm に切る
-,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,,電池用コネクター JST PH 2 極 (縦型),B2B-PH-K-S,秋月電子,https://akizukidenshi.com/catalog/g/g112802/,裏に出た足は 1 mm に切る
 ,JST_ZH_S6B-ZR-3.4_1x06_Horizontal,,センサー用コネクター JST ZH 6 極,S6B-ZR-3.4,秋月電子,https://akizukidenshi.com/catalog/g/g114164/,裏に出た足は 1 mm に切る
-,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,,JST SH 4 極,A1001WR-S-04P,秋月電子,https://akizukidenshi.com/catalog/g/g116800/,5 個入り。SM04B-SRSS-TB の互換品
-,WirePads_1x04,,電線をはんだ付けする穴,,,,SH 4 極のプラグが付いた電線を使う。黒が 1 番 (四角い端子) である
-,WirePads_1x06,,電線をはんだ付けする穴,,,,ZH 6 極のプラグが付いた電線を使う
-,XIAO_nRF52840_Plus,,無線モジュール,Seeed Studio XIAO nRF52840 Plus,TALP KEYBOARD,https://shop.talpkeyboard.com/products/seeed-studio-xiao-nrf52840-plus,付ける前に、単体で動くことを確かめる
+,JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal,,電池用コネクター JST PH 2 極 (横型),S2B-PH-K-S,秋月電子,https://akizukidenshi.com/catalog/g/g112633/,
+,WirePads_1x04,,電線をはんだ付けする穴,,,,四角い穴が 1 番
+,WirePads_1x05,,電線をはんだ付けする穴,,,,四角い穴が 1 番
+,WirePads_1x06,,電線をはんだ付けする穴,,,,ZH 6 極のプラグが付いた電線を使う。四角い穴が 1 番
 ,PMW3610DM-SUDU,,トラックボールのセンサーとレンズ,PMW3610DM-SUDU + LM18-LSI,TALP KEYBOARD,https://shop.talpkeyboard.com/products/pmw3610dm-sudu-lm18-lsi,
 ,SW_ChocV2_Hotswap,,Choc 用ソケット,CPG135001S30,TALP KEYBOARD,https://shop.talpkeyboard.com/products/choc-kailh-pcbsocket-10,10 個入り
-,-,3,SH 4 極のプラグが付いた電線 150 mm,DG01032-0056-01,秋月電子,https://akizukidenshi.com/catalog/g/g115885/,左右のプラグ基板とクリック基板に 1 本ずつ使う。長さに合わせて切る
+,-,1,電線 (AWG28、10 色 x 1 m),耐熱電子ワイヤ 1 m x 10 色,秋月電子,https://akizukidenshi.com/catalog/g/g111640/,主基板とプラグ基板 2 枚、クリック基板をつなぐ
 ,-,1,ZH 6 極のプラグが付いた電線 200 mm,コネクター付コード ZH 6P,秋月電子,https://akizukidenshi.com/catalog/g/g105719/,センサー基板に使う。長さに合わせて切る
-,-,3,保護回路付き LiPo 電池 402030 (約 200 mAh),,,,20 x 30 x 4 mm 以内。左右と中央に 1 個ずつ使う。中央は無くても、USB-C をつなげば動く
+,-,1,保護回路付き LiPo 電池 (3.7 V)、PH 2 極のコネクター付き,,,,40 x 26 x 6 mm 以内。国内で在庫のある店はまだ見つけていない。無くても、USB-C をつなげば動く
