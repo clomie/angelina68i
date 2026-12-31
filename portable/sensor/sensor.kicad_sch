@@ -2423,15 +2423,15 @@
 		(uuid "9f5ad1b0-e590-5981-8849-7cfb0698aa51")
 	)
 	(symbol
-		(lib_id "Connector_Generic_MountingPin:Conn_01x06_MountingPin")
-		(at 121.92 119.38 0)
+		(lib_id "Device:C")
+		(at 121.92 116.84 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1c2da2be-5729-510e-8209-e18b8776ffb7")
-		(property "Reference" "J1"
+		(uuid "dd79fb6a-2479-5190-b00f-fcaa4d2ba28c")
+		(property "Reference" "C10"
 			(at 109.22 107.95 0)
 			(effects
 				(font
@@ -2440,7 +2440,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TO CENTRE"
+		(property "Value" "100nF"
 			(at 109.22 109.95 0)
 			(effects
 				(font
@@ -2449,8 +2449,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal"
-			(at 121.92 119.38 0)
+		(property "Footprint" "portable:C_0603_1608Metric_Long"
+			(at 121.92 116.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2460,7 +2460,101 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 121.92 119.38 0)
+			(at 121.92 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C14663"
+			(at 121.92 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "98a5a9c7-0fe5-5644-ad92-2dc880ddc54d")
+		)
+		(pin "2"
+			(uuid "5ba4d166-31a2-5a2d-881c-0f3f4fd7aeb7")
+		)
+		(instances
+			(project "sensor"
+				(path "/26f78d81-d6db-575b-a155-da118ac0ef4f"
+					(reference "C10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "NRESET"
+		(shape bidirectional)
+		(at 121.92 113.03 90)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+			(justify left)
+		)
+		(uuid "75691d1d-022c-56ea-964b-5e1ce63a4aa0")
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 121.92 120.65 270)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+			(justify right)
+		)
+		(uuid "e6148fd0-bd89-56dc-846b-b632c2a766a4")
+	)
+	(symbol
+		(lib_id "Connector_Generic_MountingPin:Conn_01x06_MountingPin")
+		(at 121.92 142.24 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1c2da2be-5729-510e-8209-e18b8776ffb7")
+		(property "Reference" "J1"
+			(at 109.22 130.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "TO CENTRE"
+			(at 109.22 132.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_JST:JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal"
+			(at 121.92 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 121.92 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2470,7 +2564,7 @@
 			)
 		)
 		(property "LCSC" "C160405"
-			(at 121.92 119.38 0)
+			(at 121.92 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2511,7 +2605,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 116.84 114.3 180)
+		(at 116.84 137.16 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -2522,7 +2616,7 @@
 	)
 	(global_label "3V3_EXT"
 		(shape bidirectional)
-		(at 116.84 116.84 180)
+		(at 116.84 139.7 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -2533,7 +2627,7 @@
 	)
 	(global_label "SCLK"
 		(shape bidirectional)
-		(at 116.84 119.38 180)
+		(at 116.84 142.24 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -2544,7 +2638,7 @@
 	)
 	(global_label "SDIO"
 		(shape bidirectional)
-		(at 116.84 121.92 180)
+		(at 116.84 144.78 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -2555,7 +2649,7 @@
 	)
 	(global_label "CS"
 		(shape bidirectional)
-		(at 116.84 124.46 180)
+		(at 116.84 147.32 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -2566,7 +2660,7 @@
 	)
 	(global_label "MOTION"
 		(shape bidirectional)
-		(at 116.84 127 180)
+		(at 116.84 149.86 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -2577,7 +2671,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 121.92 132.08 270)
+		(at 121.92 154.94 270)
 		(effects
 			(font
 				(size 1.1 1.1)
