@@ -1,0 +1,74 @@
+partdown 3
+part "右手ケース" {
+  // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
+  material "PA12"
+  color "#8f9190"
+  made by print(process: "MJF")
+  or made by print(process: "SLS")
+  or made by injection_mold, material "ABS"
+  let plate_t = 1.5 mm
+  let wall = 2 mm
+  let floor_t = 2 mm
+  let pcb_gap = 2.8 mm
+  let pcb_t = 1.6 mm
+  let small_t = 1.2 mm
+  let plate_rise = 5 mm
+  let rim_h = 8 mm
+  let deck_t = 1.8 mm
+  let well_wall = 1.6 mm
+  let key_gap = 1.4 mm
+  let soft_edge = 1.2 mm
+  let rebate = 1.2 mm
+  let pcb_z = 4.8 mm
+  let pcb_top = 6.4 mm
+  let plate_top = 11.4 mm
+  let body_h = 19.4 mm
+  let deck_z = 17.6 mm
+  let port_z = 9 mm
+  let main_top = 5.2 mm
+  let usb_z = 7.08 mm
+  let left_contact_y = -19.2 mm
+  let left_contact_z = 7.2 mm
+  let contact_z = 15.4 mm
+  let joint_x = 27.874 mm
+  let centre_x = 27.724 mm
+  let slide = 0.25 mm
+  let rear_len = 10 mm
+  let front_len = 5 mm
+  let rear_y = -2.9 mm
+  let front_y = -89.2 mm
+  let rear_low = 5.6 mm
+  let front_low = 4.5 mm
+  let key_high = 16.2 mm
+  let magnet_d = 5 mm
+  let magnet_t = 3 mm
+  let magnet_hole = 5.25 mm
+  let rear_magnet_z = 9.6 mm
+  let front_magnet_z = 8 mm
+  let ball_y = -65 mm
+  let ball_hole = 42.6 mm
+  let click_z = 14.35 mm
+  let switch_cutout = 14 mm
+  let switch_plate_t = 1.2 mm
+  let switch_plate_rise = 2.2 mm
+  let click_low = 12.75 mm
+  let click_pcb = 12.15 mm
+  let ball_d = 34 mm
+  let ball_z = 19.4 mm
+  let bearing_d = 3 mm
+  let sensor_gap = 2.4 mm
+  let lens_h = 3.8 mm
+  let sensor_tilt = 28 mm
+  let ring_h = 5.7 mm
+  let lens_seat_r = 19.4 mm
+  let mount = 23.2 mm
+  let lift = 15 mm
+  let foot_pad_t = 1.5 mm
+  let slope = 0.108696 mm
+  body = import("right_case.step")
+  frame base = place(origin: [0 mm, 0 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame dock = place(origin: [0 mm, 0 mm, 0 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame rear_magnet_seat = place(origin: [38.274 mm, -2.9 mm, 9.6 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame front_magnet_seat = place(origin: [33.274 mm, -89.2 mm, 8 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame contact_seat = place(origin: [32.374 mm, -25.4 mm, 15.4 mm], z: [-1, 0, 0], x: [0, -1, 0])
+}

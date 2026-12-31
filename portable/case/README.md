@@ -1,15 +1,36 @@
-# ケースの 3D モデル
+# ケースの設計
 
-ケースの 3D モデルの控えである。
-正本は Claude の 3D Builds にあり、ここのファイルは直接直さない。
+印刷する部品の形は、Python の CAD ライブラリ [build123d](https://build123d.readthedocs.io/) で書いている。ここのコードが正本である。
 
-| 場所 | 内容 |
+| ファイル | 内容 |
 |---|---|
-| `source/` | 3D Builds の設計ファイル。寸法の変更を差分で追える |
-| `stl/` | 印刷する部品。GitHub の画面で回して見られる |
-| `step/` | 印刷する部品。ほかの CAD で編集を続けるときに使う |
+| `dims.py` | 部品が共有する寸法と、ねじ・足の位置 |
+| `keys.py` | スイッチの穴の位置・幅・向き |
+| `outlines.py` | 左右と中央の外形 |
+| `sides.py` | 左右のケース |
+| `centre.py` | 中央のケース |
+| `lids.py` | 底板 |
+| `ball.py` | ボール受けと、ボール押さえ輪 |
+| `small.py` | 接点基板の押さえと、足 |
+| `shapes.py` | 図形の補助関数 |
+| `build.py` | STEP と STL を書き出す |
+| `builds3d.py`・`parts.py`・`seats.py` | 3D Builds に渡すファイルを作る |
+| `3d-builds/` | 3D Builds の設計ファイルの控え |
 
-表示用の形 (`*.mesh.txt`) と強度試験の計算結果 (`*.stress.txt`) は、3D Builds で計算し直せるため写していない。
+## 書き出し
+
+STEP と STL は、GitHub Actions の「[portable のケース](https://github.com/clomie/angelina68i/actions/workflows/portable-case.yml)」で作る。
+コードを変えた PR と、master への push で自動で動く。実行結果のページの Artifacts に `portable-case` ができる。
+
+手元では、Python 3.13 で次のように実行する。`portable/output/case/` に書き出す。
+
+```
+python3.13 -m venv portable/.venv
+portable/.venv/bin/pip install -r portable/case/requirements.txt
+portable/.venv/bin/python portable/case/build.py
+```
+
+`build.py` は、スイッチの穴が基板のスイッチと同じ位置・向き・幅かも確かめる。
 
 ## 印刷する部品
 
@@ -24,13 +45,21 @@ STL と STEP の単位は mm である。材料は PA12 (ナイロン) の MJF �
 | `foot-inner`・`foot-outer`・`foot-front` | 左右の足 (後ろの内側・後ろの外側・手前) | 各 2 |
 | `foot-centre` | 中央の足 | 2 |
 
+後ろの足 3 種類は、長さが 0.1 – 0.3 mm だけ違う。長い順に `foot-centre`・`foot-outer`・`foot-inner` である。
+
 試作はまだしていない。接点・USB-C の口・モジュールの高さを実物で測るまで、大きいケースを注文しない。
 
-## 更新
+## 3D Builds
 
-3D Builds の設計を変えたら、必ずここも同じ内容にそろえる。
-設計ファイルを手元に取り出し、次のコマンドを実行する。変わったファイルだけを書き換える。
+Claude の 3D Builds には、このケースに基板・スイッチ・ねじなどを組み合わせた 3D モデルがある。部品どうしの当たり、強度、組み立ての手順を確かめるために使う。
+STEP と STL を作るだけなら、3D Builds は要らない。
 
-```
-python3 portable/tools/sync_case.py <3D Builds のコマンド> <設計ファイルのフォルダー>
-```
+基板や購入する部品の形、組み立ての手順、強度試験の条件は、3D Builds が正本である。その控えを `3d-builds/` に置いている。
+印刷する部品は STEP で渡しているので、3D Builds の中で寸法を変えられない。
+計算し直せる表示用の形 (`*.mesh.txt`)・強度試験の結果 (`*.stress.txt`)・渡した STEP (`*.step.txt`) は、控えに入れていない。
+
+形を変えたら、次の順に両方をそろえる。
+
+1. `build.py` で STEP を書き出す。
+2. `python3 portable/case/builds3d.py put <3D Builds のコマンド> <設計ファイルのフォルダー>` で渡し、3D Builds で検査して保存する。
+3. `python3 portable/case/builds3d.py copy <設計ファイルのフォルダー>` で控えを更新する。

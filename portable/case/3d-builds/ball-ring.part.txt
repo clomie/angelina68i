@@ -1,0 +1,11 @@
+partdown 3
+part "ボール押さえ輪" {
+  // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
+  material "PA12"
+  color "#a5a7a4"
+  made by print(process: "MJF")
+  or made by print(process: "SLS")
+  or made by turn, material "6061-T6"
+  body = import("ball_ring.step")
+  frame base = place(origin: [0 mm, 0 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
+}
