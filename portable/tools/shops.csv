@@ -6,6 +6,8 @@ C15127,,,トランジスター (SOT-23),AO3401A,JLCPCB,,付いて届く
 C8598,,,ショットキーダイオード,B5819W,JLCPCB,,付いて届く
 C23186,,,抵抗 5.1 kΩ 0603,0603WAF5101T5E,JLCPCB,,付いて届く
 C22935,,,抵抗 1 MΩ 0603,0603WAF1004T5E,JLCPCB,,付いて届く
+C23206,,,抵抗 56 kΩ 0603,0603WAF5602T5E,JLCPCB,,付いて届く
+C14663,,,コンデンサー 0.1 µF 0603,CC0603KRX7R9BB104,JLCPCB,,付いて届く
 ,SW_MX_Hotswap,,MX スイッチ用ソケット,CPG151101S11-16,TALP KEYBOARD,https://shop.talpkeyboard.com/products/mx-kailh-pcbsocket-10,10 個入り
 ,D_SOD-123_Long,1N4148W,ダイオード (SOD-123),1N4148W,秋月電子,https://akizukidenshi.com/catalog/g/g116985/,40 個入り。基板の線のある側に、本体の線を合わせる
 ,SOT-23_Long,IRLML6402,トランジスター (SOT-23),IRLML6402TRPBF,秋月電子,https://akizukidenshi.com/catalog/g/g102553/,10 個入り

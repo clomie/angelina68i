@@ -71,8 +71,12 @@ def leads():
     plug, port = load('plug'), {}
     for p in plug.FindFootprintByReference('J1').Pads():
         port[p.GetNumber()] = p.GetNetname().lstrip('/')
-    want = {'A1': 'GND', 'B12': 'GND', 'A4': 'VBUS', 'B9': 'VBUS', 'A6': 'USB_DP', 'A7': 'USB_DM'}
+    want = {'A1': 'GND', 'B12': 'GND', 'A4': 'VBUS_PLUG', 'B9': 'VBUS_PLUG', 'A5': 'CC', 'A6': 'USB_DP', 'A7': 'USB_DM'}
     check({n: port[n] for n in want} == want, f'プラグの端子が違う: {port}')
+    # プラグの 5 V は、Q1 を通してだけ出る。端子 1 がゲート、2 がソース、3 がドレインである。
+    check(pins(plug, 'Q1') == {'1': 'CC', '2': 'VBUS', '3': 'VBUS_PLUG'}, 'プラグの 5 V を止める Q1 の向きが違う')
+    for ref, ends in (('R1', {'VBUS', 'CC'}), ('C1', {'VBUS', 'CC'}), ('R2', {'VBUS_PLUG', 'GND'})):
+        check(set(pins(plug, ref).values()) == ends, f'プラグの {ref} が {ends} をつないでいない')
     # 中央のモジュールの 5 V は、ダイオードを通してだけ入る。
     module = pins(centre, 'U2')
     check(module['14'] == 'VBUS_MODULE' and pins(centre, 'D1') == {'1': 'VBUS_MODULE', '2': 'VBUS'}, '中央のモジュールの 5 V が、ダイオードを通っていない')

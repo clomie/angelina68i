@@ -32,6 +32,7 @@ LAYERS = 'F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts'
 # USB-C の口 (TYPE-C-31-M-12) の回転は、JLCKicadTools (matthewlai/JLCKicadTools) の補正表から取った。部品のデータでは確かめていない。
 # ここに無い部品の回転は確かめていない。
 MODEL = {
+    'SOT-23': (180, 0, 0),
     'SOT-23_Long': (180, 0, 0),
     'SOT-23-6_Long': (180, 0, 0),
     'USB_C_Receptacle_HRO_TYPE-C-31-M-12': (180, 0, -1.4975),
@@ -114,14 +115,14 @@ def assembly(name):
         lcsc = fp.GetFieldText('LCSC') if fp.HasField('LCSC') else ''
         if not lcsc:
             continue
-        groups[(lcsc, str(fp.GetFPID().GetLibItemName()))].append(fp)
+        groups[lcsc].append(fp)
         side, x, y, angle = placement(fp)
         confirm(fp, side, x, y, angle)
         rows.append([fp.GetReference(), f'{x:.4f}', f'{-y:.4f}', side, f'{angle:.2f}'.rstrip('0').rstrip('.')])
     with open(os.path.join(OUT, 'assembly', name + '-bom.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['Comment', 'Designator', 'Footprint', 'JLCPCB Part #'])
-        w.writerows([names[lcsc], ','.join(f.GetReference() for f in fps), footprint, lcsc] for (lcsc, footprint), fps in groups.items())
+        w.writerows([names[lcsc], ','.join(f.GetReference() for f in fps), str(fps[0].GetFPID().GetLibItemName()), lcsc] for lcsc, fps in groups.items())
     with open(os.path.join(OUT, 'assembly', name + '-cpl.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
