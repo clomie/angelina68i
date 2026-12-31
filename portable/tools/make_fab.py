@@ -162,8 +162,9 @@ def hand():
             found = [row for row in shops() if lcsc and row['LCSC'] == lcsc or row['フットプリント'] == footprint]
             assert found, (lcsc, footprint)
             for row in found:
-                rows.append([name, ' '.join(sorted(refs, key=order)), row['部品'], row['型番'], len(refs), row['店'], row['URL'], row['注意'],
-                             '付いて届く' if name in FINE_BOARDS and fine(lcsc, footprint) else ''])
+                # 店で買う品は、JLCPCB が付ける品と型番が違うことがある。
+                rows.append([name, ' '.join(sorted(refs, key=order)), row['部品'], row['手はんだの型番'] or row['型番'], len(refs), row['店'], row['URL'],
+                             row['注意'], f'付いて届く ({row["型番"]})' if name in FINE_BOARDS and fine(lcsc, footprint) else ''])
     with open(os.path.join(OUT, 'hand', 'parts.csv'), 'w', newline='', encoding='utf-8-sig') as f:
         w = csv.writer(f)
         w.writerow(['基板', '記号', '部品', '型番', '個数', '店', 'URL', '注意', '細かい部品だけの実装を頼んだとき'])
