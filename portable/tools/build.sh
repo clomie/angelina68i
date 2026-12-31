@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 kpy=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3
+[ -x "$kpy" ] || kpy=python3  # KiCad の公式コンテナーでは、標準の Python から pcbnew を使える
 tmp=$(mktemp -d)
 python3 make_lib.py
 python3 make_sch.py

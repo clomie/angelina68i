@@ -3,11 +3,11 @@ import math
 import os
 import uuid
 
+import kicad
 import sexpr
 from hands import HANDS, ROOT, XIAO, XIAO_GPIO, old_keys
 from sexpr import Q
 
-SYMBOLS = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols'
 NS = uuid.UUID('6f0b3c52-5d0e-4f7c-9a53-68a1b2c3d4e5')
 G = 1.27
 
@@ -23,7 +23,7 @@ class Library:
     def get(self, lib_id):
         if lib_id not in self.used:
             lib, name = lib_id.split(':')
-            path = os.path.join(ROOT, 'lib', 'portable.kicad_sym') if lib == 'portable' else os.path.join(SYMBOLS, lib + '.kicad_sym')
+            path = os.path.join(ROOT, 'lib', 'portable.kicad_sym') if lib == 'portable' else os.path.join(kicad.SYMBOLS, lib + '.kicad_sym')
             if lib not in self.files:
                 self.files[lib] = sexpr.parse(open(path, encoding='utf-8').read())
             sym = [s for s in sexpr.children(self.files[lib], 'symbol') if s[1] == name][0]

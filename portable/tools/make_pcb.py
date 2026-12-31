@@ -1,6 +1,6 @@
 """回路図の接続とケースの寸法から、部品を置いた基板を作る。KiCad 付属の Python で実行する。
 
-/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 make_pcb.py
+macOS では /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 make_pcb.py と打つ。
 """
 import json
 import math
@@ -9,16 +9,15 @@ import subprocess
 import sys
 import tempfile
 
-import wx
+import kicad
 
-APP = wx.App(False)  # pcbnew は保存するときに wx を使う
+APP = kicad.start()
 
 import pcbnew  # noqa: E402
 
 import sexpr  # noqa: E402
 from hands import HANDS, ROOT, XIAO_SHELL, old_keys, to_board  # noqa: E402
 
-FOOTPRINTS = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 MM = pcbnew.FromMM
 
 RULES = {'clearance': 0.2, 'track': 0.25, 'via': 0.6, 'via_drill': 0.3, 'edge': 0.4}
@@ -229,7 +228,7 @@ def assemble(name, where, screws, shape, hide, small=False):
     assert set(where) == set(parts), set(where) ^ set(parts)
     for ref, part in parts.items():
         lib, fp_name = part['fp'].split(':')
-        folder = os.path.join(ROOT, 'lib', 'portable.pretty') if lib == 'portable' else os.path.join(FOOTPRINTS, lib + '.pretty')
+        folder = os.path.join(ROOT, 'lib', 'portable.pretty') if lib == 'portable' else os.path.join(kicad.FOOTPRINTS, lib + '.pretty')
         fp = pcbnew.FootprintLoad(folder, fp_name)
         fp.SetFPID(pcbnew.LIB_ID(lib, fp_name))
         place(board, fp, *where[ref])

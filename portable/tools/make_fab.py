@@ -13,9 +13,9 @@ import subprocess
 import tempfile
 import zipfile
 
-import wx
+import kicad
 
-APP = wx.App(False)
+APP = kicad.start()
 
 import pcbnew  # noqa: E402
 

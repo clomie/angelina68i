@@ -5,11 +5,11 @@
 """
 import os
 
+import kicad
 from hands import ROOT, XIAO, XIAO_GPIO
 from sexpr import Q, child, children, dump, parse
 
 LIB = os.path.join(ROOT, 'lib')
-KICAD = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 PRETTY = os.path.join(LIB, 'portable.pretty')
 
 
@@ -69,7 +69,7 @@ def long_pads(number, at, size, grow, shape='rect', ratio=None):
 
 def longer(lib, name, grow, silk=()):
     """KiCad 標準のフットプリントから、端子を x の方向に grow だけ伸ばしたものを作る。silk は代わりに印刷する線である。"""
-    source = parse(open(os.path.join(KICAD, lib + '.pretty', name + '.kicad_mod'), encoding='utf-8').read())
+    source = parse(open(os.path.join(kicad.FOOTPRINTS, lib + '.pretty', name + '.kicad_mod'), encoding='utf-8').read())
     body, reach = [], 0
     for p in children(source, 'pad'):
         at, size = ([float(v) for v in child(p, key)[1:3]] for key in ('at', 'size'))
