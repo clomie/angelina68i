@@ -16,6 +16,9 @@ from small import BOARDS  # noqa: E402
 
 MM = pcbnew.FromMM
 
+# 太くする線と基板の縁の間。センサー基板の VCP を 0.6 mm にするため、配線プログラムの 0.4 mm より狭くする。設計ルールの最小値は 0.3 mm である。
+WIDE_EDGE = 0.35
+
 
 def widen(board, nets):
     """指定したネットの線を、他のネットの銅と基板の縁に近づきすぎない範囲で 0.8 mm まで太くする。"""
@@ -35,7 +38,7 @@ def widen(board, nets):
             near = any(o.IsOnLayer(t.GetLayer()) and o.GetNetCode() != t.GetNetCode() and
                        shape.Collide(o.GetEffectiveShape(t.GetLayer()), MM(gap)) for o, gap in others)
             line = pcbnew.SEG(t.GetStart(), t.GetEnd())
-            if not near and all(line.Distance(e) >= MM(RULES['edge'] + width / 2) for e in edges):
+            if not near and all(line.Distance(e) >= MM(WIDE_EDGE + width / 2) for e in edges):
                 break
         else:
             t.SetWidth(MM(RULES['track']))
