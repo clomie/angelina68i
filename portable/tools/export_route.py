@@ -57,8 +57,10 @@ def main(hand, out):
                                       'screw': fp.GetFPIDAsString().endswith('ScrewHole_2.4mm')})
                 continue
             layers = [i for i, l in enumerate((pcbnew.F_Cu, pcbnew.B_Cu)) if p.IsOnLayer(l)]
+            if not layers:  # はんだペーストやレジストだけの範囲
+                continue
             poly = pcbnew.SHAPE_POLY_SET()
-            p.TransformShapeToPolygon(poly, (pcbnew.F_Cu, pcbnew.B_Cu)[layers[0]], 0, MM(0.005), pcbnew.ERROR_INSIDE)
+            p.TransformShapeToPolygon(poly, (pcbnew.F_Cu, pcbnew.B_Cu)[layers[0]], 0, MM(0.005), pcbnew.ERROR_OUTSIDE)
             data['pads'].append({'ref': fp.GetReference(), 'num': p.GetNumber(), 'net': p.GetNetname(), 'layers': layers,
                                  'poly': points(poly)[0], 'through': hole})
     for z in board.Zones():

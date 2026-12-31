@@ -1401,7 +1401,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "portable:SOT-23_Long"
 			(at 50.8 81.28 0)
 			(effects
 				(font
@@ -1509,7 +1509,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "portable:C_0805_2012Metric_Long"
 			(at 50.8 101.6 0)
 			(effects
 				(font
@@ -1603,7 +1603,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "portable:C_0603_1608Metric_Long"
 			(at 50.8 127 0)
 			(effects
 				(font
@@ -1697,7 +1697,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "portable:C_0603_1608Metric_Long"
 			(at 50.8 147.32 0)
 			(effects
 				(font
@@ -1791,7 +1791,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "portable:C_0603_1608Metric_Long"
 			(at 50.8 172.72 0)
 			(effects
 				(font
@@ -1885,7 +1885,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "portable:C_0603_1608Metric_Long"
 			(at 50.8 193.04 0)
 			(effects
 				(font
@@ -1979,7 +1979,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "portable:C_0805_2012Metric_Long"
 			(at 50.8 218.44 0)
 			(effects
 				(font
@@ -2073,7 +2073,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "portable:C_0603_1608Metric_Long"
 			(at 50.8 241.3 0)
 			(effects
 				(font
@@ -2167,7 +2167,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "portable:C_0603_1608Metric_Long"
 			(at 121.92 50.8 0)
 			(effects
 				(font
@@ -2261,7 +2261,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "portable:C_0603_1608Metric_Long"
 			(at 121.92 71.12 0)
 			(effects
 				(font
@@ -2355,7 +2355,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "portable:R_0603_1608Metric_Long"
 			(at 121.92 96.52 0)
 			(effects
 				(font

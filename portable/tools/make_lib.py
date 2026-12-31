@@ -1,10 +1,15 @@
-"""自作のフットプリントと XIAO のシンボルを lib/ に書き出す。"""
+"""自作のフットプリントと XIAO のシンボルを lib/ に書き出す。
+
+表面実装の部品は、JLCPCB での実装と手はんだの両方に使えるようにする。
+こて先を当てられるように銅を外側へ伸ばし、はんだペーストを塗る範囲は元の寸法のまま残す。
+"""
 import os
 
 from hands import ROOT, XIAO, XIAO_GPIO
-from sexpr import Q, dump
+from sexpr import Q, child, children, dump, parse
 
 LIB = os.path.join(ROOT, 'lib')
+KICAD = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 PRETTY = os.path.join(LIB, 'portable.pretty')
 
 
@@ -50,6 +55,52 @@ def footprint(name, descr, attr, body, reference_at, reference_layer):
     path = os.path.join(PRETTY, name + '.kicad_mod')
     with open(path, 'w', encoding='utf-8') as f:
         f.write(dump(head + body) + '\n')
+
+
+def long_pads(number, at, size, grow, shape='rect', ratio=None):
+    """grow は (x, y) の伸ばす長さで、原点から遠い側へだけ伸ばす。はんだペーストの範囲は伸ばさない。"""
+    (x, y), (w, h), (gx, gy) = at, size, grow
+    moved = (x + (gx / 2 if x > 0 else -gx / 2), y + (gy / 2 if y > 0 else -gy / 2))
+    paste = pad('', 'smd', shape, at, size, ('F.Paste',), ratio=ratio)
+    # 角の丸みは、伸ばす前と同じ半径にする。
+    wide = (w + gx, h + gy)
+    return [pad(number, 'smd', shape, moved, wide, ('F.Cu', 'F.Mask'), ratio=ratio and ratio * min(w, h) / min(wide)), paste]
+
+
+def longer(lib, name, grow, silk=()):
+    """KiCad 標準のフットプリントから、端子を x の方向に grow だけ伸ばしたものを作る。silk は代わりに印刷する線である。"""
+    source = parse(open(os.path.join(KICAD, lib + '.pretty', name + '.kicad_mod'), encoding='utf-8').read())
+    body, reach = [], 0
+    for p in children(source, 'pad'):
+        at, size = ([float(v) for v in child(p, key)[1:3]] for key in ('at', 'size'))
+        reach = max(reach, abs(at[0]) + size[0] / 2 + grow)
+        body += long_pads(str(p[1]), at, size, (grow, 0), 'roundrect', float(child(p, 'roundrect_rratio')[1]))
+    tall = 0
+    for key in ('fp_line', 'fp_rect', 'fp_poly'):
+        for g in children(source, key):
+            layer = child(g, 'layer')[1]
+            if layer == 'F.CrtYd':
+                tall = max(tall, *(abs(float(child(g, end)[2])) for end in ('start', 'end')))
+            elif layer == 'F.Fab' or not silk:
+                body.append([x for x in g if x[0] != 'uuid'])
+    reach = round(reach + 0.25, 2)
+    body += list(silk) + rect(-reach, -tall, reach, tall, 'F.CrtYd', 0.05)
+    body += [[x for x in m if x[0] != 'uuid'] for m in children(source, 'model')]
+    footprint(name + '_Long', f'KiCad 標準の {name} の銅を、手はんだのために外側へ {grow} mm 伸ばしたもの', ['smd'], body, (0, -tall - 0.7), 'F.SilkS')
+
+
+def longer_parts():
+    # KiCad 標準の HandSolder と同じ長さにする。
+    longer('Resistor_SMD', 'R_0603_1608Metric', 0.18)
+    longer('Capacitor_SMD', 'C_0603_1608Metric', 0.18)
+    longer('Capacitor_SMD', 'C_0805_2012Metric', 0.18)
+    longer('Fuse', 'Fuse_0603_1608Metric', 0.18)
+    longer('Package_TO_SOT_SMD', 'SOT-23', 0.4)
+    longer('Package_TO_SOT_SMD', 'SOT-23-6', 0.4)
+    # カソードの側 (端子 1) に線を引く。元の線は、伸ばした端子に重なる。
+    # これより長くすると、キーのソケットの角に近づきすぎる。
+    longer('Diode_SMD', 'D_SOD-123', 0.35, [line((-2.7, -0.7), (-2.7, 0.7), 'F.SilkS', 0.2)] +
+           [line((-1.0, y), (1.0, y), 'F.SilkS', 0.12) for y in (-1.02, 1.02)])
 
 
 SMD_B = ('B.Cu', 'B.Paste', 'B.Mask')
@@ -106,9 +157,9 @@ def xiao():
 
 def fpc():
     """端子の寸法は XUNPU の図面 (FPC-05F-NPH20) から取った。ケーブルは +y 側から入る。"""
-    body = [pad(str(i + 1), 'smd', 'rect', (-1.75 + 0.5 * i, -2.0), (0.3, 1.25), SMD_F) for i in range(8)]
-    body += [pad('MP', 'smd', 'rect', (x, 0.575), (2, 2.5), SMD_F) for x in (-3.44, 3.44)]
-    body += rect(-4.2, -1.6, 4.2, 3.52, 'F.Fab', 0.1) + rect(-4.7, -2.9, 4.7, 3.8, 'F.CrtYd', 0.05)
+    body = [p for i in range(8) for p in long_pads(str(i + 1), (-1.75 + 0.5 * i, -2.0), (0.3, 1.25), (0, 0.3))]
+    body += [p for x in (-3.44, 3.44) for p in long_pads('MP', (x, 0.575), (2, 2.5), (0.4, 0))]
+    body += rect(-4.2, -1.6, 4.2, 3.52, 'F.Fab', 0.1) + rect(-5.1, -3.2, 5.1, 3.8, 'F.CrtYd', 0.05)
     body += [line((-4.35, 2.1), (-4.35, 3.65), 'F.SilkS', 0.12), line((-4.35, 3.65), (4.35, 3.65), 'F.SilkS', 0.12),
              line((4.35, 3.65), (4.35, 2.1), 'F.SilkS', 0.12), line((-2.3, -2.6), (-2.3, -1.4), 'F.SilkS', 0.12)]
     footprint('FPC_XUNPU_05F-8PH20', '0.5 mm ピッチ 8 極の FFC コネクター、下接点、高さ 2 mm (LCSC C2856797)', ['smd'], body, (0, 4.6), 'F.SilkS')
@@ -146,6 +197,7 @@ def pogo(count, right_angle):
 
 def fpc_low():
     """XUNPU の図面 (FPC-05F-NPH15) から取った。ケーブルは +y 側から入り、接点は基板の側にある。"""
+    # 接点基板では接点の本体がすぐ隣にあるため、端子を伸ばさない。端子は本体から 0.8 mm 出ている。
     body = [pad(str(i + 1), 'smd', 'rect', (-1.75 + 0.5 * i, -1.35), (0.3, 0.9), SMD_F) for i in range(8)]
     body += [pad('MP', 'smd', 'rect', (x, 1.35), (1.1, 1.8), SMD_F) for x in (-3.9, 3.9)]
     body += rect(-4.05, -1.0, 4.05, 3.4, 'F.Fab', 0.1) + rect(-4.7, -2.05, 4.7, 3.65, 'F.CrtYd', 0.05)
@@ -155,9 +207,9 @@ def fpc_low():
 
 def fpc_both():
     """XUNPU の図面 (FPC-05FB-NPH20) から取った。ケーブルは +y 側から入り、接点は上下の両方にある。"""
-    body = [pad(str(i + 1), 'smd', 'rect', (-1.75 + 0.5 * i, -1.625), (0.3, 1.2), SMD_F) for i in range(8)]
+    body = [p for i in range(8) for p in long_pads(str(i + 1), (-1.75 + 0.5 * i, -1.625), (0.3, 1.2), (0, 0.4))]
     body += [pad('MP', 'smd', 'rect', (x, 1.625), (2, 1.8), SMD_F) for x in (-3.3, 3.3)]
-    body += rect(-3.75, -1.425, 3.75, 3.475, 'F.Fab', 0.1) + rect(-4.55, -2.5, 4.55, 3.75, 'F.CrtYd', 0.05)
+    body += rect(-3.75, -1.425, 3.75, 3.475, 'F.Fab', 0.1) + rect(-4.55, -2.9, 4.55, 3.75, 'F.CrtYd', 0.05)
     body += [line((-2.3, -2.2), (-2.3, -1.6), 'F.SilkS', 0.12)]
     footprint('FPC_XUNPU_05FB-8PH20', '0.5 mm ピッチ 8 極の FFC コネクター、上下接点、高さ 2 mm (LCSC C2856828)', ['smd'], body, (0, 4.4), 'F.SilkS')
 
@@ -165,12 +217,57 @@ def fpc_both():
 def usb_plug():
     """HRO の図面 (TYPE-C-31-G-10) から取った。プラグは +y を向き、先端は y = 10.75、基板の縁は y = 3.45 にある。"""
     names = ['B2', 'A11', 'A10', 'B3', 'B5', 'A7', 'A6', 'A5', 'A4', 'B9', 'B12', 'A1']
-    body = [pad(name, 'smd', 'rect', (-2.75 + 0.5 * i, -2.25), (0.3, 1.8), SMD_F) for i, name in enumerate(names)]
-    body += [pad('SH', 'smd', 'rect', (x, -2.15), (0.5, 2), SMD_F) for x in (-3.4, 3.4)]
+    body = [p for i, name in enumerate(names) for p in long_pads(name, (-2.75 + 0.5 * i, -2.25), (0.3, 1.8), (0, 0.5))]
+    body += [p for x in (-3.4, 3.4) for p in long_pads('SH', (x, -2.15), (0.5, 2), (0, 0.5))]
     body += [pad('SH', 'smd', 'rect', (x, y), (1.5, 1.2), SMD_F) for x in (-4.55, 4.55) for y in (-0.35, 2.25)]
-    body += [pad('SH', 'smd', 'rect', (x, y), (1.2, 1.2), SMD_F) for x, y in ((-1.8, 2.25), (1.8, 2.25), (-1.5, 0.5), (1.5, 0.5))]
-    body += rect(-4.125, -2.43, 4.125, 10.75, 'F.Fab', 0.1) + rect(-5.55, -3.4, 5.55, 11, 'F.CrtYd', 0.05)
-    footprint('USB_C_Plug_HRO_TYPE-C-31-G-10', '基板の面に載せる USB-C プラグ (LCSC C5370430)', ['smd'], body, (0, -4), 'F.SilkS')
+    # 図面では (±1.5, 0.5) と (±1.8, 2.25) に 1.2 mm 角の端子がある。どれも本体の下に隠れ、こて先が届かない。
+    # 手はんだでは基板の裏から溶かし込めるように、それぞれの範囲の中に穴を開ける。
+    # ペーストは 2 つの穴の間に塗る。溶けたはんだが穴へ流れないように、間にレジストを 0.15 mm 残す。
+    for side in (-1, 1):
+        body.append(pad('SH', 'smd', 'rect', (1.65 * side, 1.375), (1.2, 1.25), SMD_F))
+        body.append(pad('SH', 'smd', 'rect', (1.65 * side, 1.375), (0.9, 2.25), ('F.Cu',)))
+        for x, y in ((1.5, 0.25), (1.8, 2.5)):
+            body.append(pad('SH', 'thru_hole', 'circle', (x * side, y), (1, 1), ('*.Cu', 'B.Mask'), 0.5))
+            body.append(pad('', 'smd', 'circle', (x * side, y), (0.7, 0.7), ('F.Mask',)))
+    body += rect(-4.125, -2.43, 4.125, 10.75, 'F.Fab', 0.1) + rect(-5.55, -3.9, 5.55, 11, 'F.CrtYd', 0.05)
+    footprint('USB_C_Plug_HRO_TYPE-C-31-G-10', '基板の面に載せる USB-C プラグ (LCSC C5370430)', ['smd'], body, (0, -4.5), 'F.SilkS')
+
+
+def usb_receptacle():
+    """GCT の図面 (USB4085) から取った。口は +y を向き、先端は y = 3.65 にある。原点から口までの距離は TYPE-C-31-M-12 と同じにした。"""
+    front, rows = 3.65, (8.61, 7.26)
+    body = []
+    for y, sign, names in ((rows[0], -1, ['A1', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A12']), (rows[1], 1, ['B12', 'B9', 'B8', 'B7', 'B6', 'B5', 'B4', 'B1'])):
+        for i, name in enumerate(names):
+            # 端子の間隔が 0.85 mm しか無いため、銅の幅を 0.7 mm にとどめ、隣の端子が無い側へ 0.25 mm 伸ばす。
+            body.append(['pad', Q(name), 'thru_hole', 'oval', ['at', -2.975 + 0.85 * i, front - y], ['size', 0.7, 0.95],
+                         ['drill', 0.4, ['offset', 0, 0.125 * sign]], ['layers', *[Q(x) for x in HOLE]]])
+    for x in (-4.325, 4.325):
+        for y, slot in ((7.63, 2.1), (4.25, 1.4)):
+            body.append(['pad', Q('SH'), 'thru_hole', 'oval', ['at', x, front - y], ['size', 1, slot + 0.4], ['drill', 'oval', 0.6, slot],
+                         ['layers', *[Q(v) for v in HOLE]]])
+    y0 = front - 9.17
+    body += rect(-4.47, y0, 4.47, front, 'F.Fab', 0.1) + rect(-5.1, y0 - 0.25, 5.1, front + 0.25, 'F.CrtYd', 0.05)
+    # 裏に出る足の範囲。
+    body += rect(-5.1, front - 9.17, 5.1, front - 3.15, 'B.CrtYd', 0.05)
+    body += [line((-4.6, y0 - 0.12), (4.6, y0 - 0.12), 'F.SilkS', 0.12)]
+    footprint('USB_C_Receptacle_GCT_USB4085', '穴に足を通す USB-C コネクター USB4085-GF-A (LCSC C7095263)', ['through_hole'], body, (0, y0 - 1), 'F.SilkS')
+
+
+def reset():
+    """表面実装の 3 x 4 x 2 mm のボタンか、穴に足を通す 3.5 x 6 x 4.3 mm のボタン (TS-1136-4.3) の、どちらか 1 個を付ける。
+
+    2 種類の中心は同じである。穴に通す型は 90 度回して、表面実装の端子と足が重ならないようにした。
+    """
+    body = [pad(n, 'smd', 'roundrect', (x, 0), (1.05, 2), SMD_F, ratio=0.24) for n, x in (('1', -2.225), ('2', 2.225))]
+    # TS-1136-4.3 の図面は手に入らなかった。足の間隔 6.5 mm は、同じ大きさの他社品の値である。誤差を吸収できるように穴を 1.2 mm にした。
+    body += [pad(n, 'thru_hole', 'circle', (0, y), (1.9, 1.9), HOLE, 1.2) for n, y in (('1', -3.25), ('2', 3.25))]
+    body += rect(-1.95, -1.5, 1.95, 1.5, 'F.Fab', 0.1) + rect(-1.75, -3, 1.75, 3, 'F.Fab', 0.1)
+    body += loop([(-3, -1.5), (-2, -1.5), (-2, -4.45), (2, -4.45), (2, -1.5), (3, -1.5), (3, 1.5), (2, 1.5), (2, 4.45), (-2, 4.45), (-2, 1.5), (-3, 1.5)], 'F.CrtYd', 0.05)
+    for y in (-3.25, 3.25):
+        body += rect(-1.2, y - 1.2, 1.2, y + 1.2, 'B.CrtYd', 0.05)
+    body += [line((x, -3.1), (x, -1.3), 'F.SilkS', 0.12) for x in (-1.87, 1.87)] + [line((x, 1.3), (x, 3.1), 'F.SilkS', 0.12) for x in (-1.87, 1.87)]
+    footprint('SW_Reset_SMD_or_THT', 'リセットボタン。表面実装の C49234124 か、穴に通す TS-1136-4.3 を付ける', ['smd'], body, (0, -5.2), 'F.SilkS')
 
 
 def sensor():
@@ -269,7 +366,7 @@ def symbol():
 
 def main():
     os.makedirs(PRETTY, exist_ok=True)
-    for make in (switch, xiao, fpc, wire_pads, screw, fpc_low, fpc_both, usb_plug, sensor, choc, symbol):
+    for make in (switch, xiao, fpc, wire_pads, screw, fpc_low, fpc_both, usb_plug, usb_receptacle, reset, longer_parts, sensor, choc, symbol):
         make()
     pogo(3, True)
     pogo(8, False)

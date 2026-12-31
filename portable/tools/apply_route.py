@@ -41,6 +41,18 @@ def widen(board, nets):
             t.SetWidth(MM(RULES['track']))
 
 
+def drop_loose_vias(board):
+    """片面でベタに触れていないビアを取り除く。線の途中にあるビアは残す。"""
+    tracks = [t for t in board.GetTracks() if t.Type() != pcbnew.PCB_VIA_T]
+    pours = [z for z in board.Zones() if not z.GetIsRuleArea()]
+    for v in [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T]:
+        at = v.GetPosition()
+        if any(at in (t.GetStart(), t.GetEnd()) for t in tracks):
+            continue
+        if not all(any(z.IsOnLayer(layer) and z.HitTestFilledArea(layer, at) for z in pours) for layer in (pcbnew.F_Cu, pcbnew.B_Cu)):
+            board.Delete(v)
+
+
 def main(hand, routed):
     path = os.path.join(ROOT, hand, hand + '.kicad_pcb')
     board = pcbnew.LoadBoard(path)
@@ -74,6 +86,8 @@ def main(hand, routed):
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         if board.FindNet('GND'):
             zone(board, shape, (layer,), board.FindNet('GND'), name='GND')
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    drop_loose_vias(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(path, board, True)
     write_project(hand, small=hand in BOARDS)

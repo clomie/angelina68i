@@ -111,7 +111,7 @@ def placements(hand, spec):
     return out
 
 
-COMMON = {'Q1': (47.6, -7.3, 0, True), 'R1': (51.5, -11.8, 0, True), 'SW101': (52.5, -1.3, 0, True), 'SW102': (57, -8, 0, True)}
+COMMON = {'Q1': (47.6, -7.3, 0, True), 'R1': (51.5, -11.8, 0, True), 'SW101': (52.5, -1.3, 0, True), 'SW102': (57, -8.7, 0, True)}
 # J1 の y は、0.5 mm 間隔の端子が配線の格子 (0.25 mm) に乗る値にする。外れると、端子の間から線を出せない。
 HANDS['right']['parts'] = {**COMMON, 'U1': (40, -43, 180, False), 'J1': (38.6, -29.265, 90, True), 'J2': (51.3, -5.5, 0, False),
                            'F1': (43.6, -31, 0, True)}
@@ -191,12 +191,12 @@ def write_project(hand, small=False):
     ds.setdefault('rules', {}).update({
         'min_clearance': 0.15, 'min_track_width': 0.15, 'min_via_diameter': 0.5, 'min_via_annular_width': 0.13,
         'min_through_hole_diameter': 0.3, 'min_hole_to_hole': 0.25, 'min_hole_clearance': 0.25, 'min_copper_edge_clearance': 0.3,
-        'min_text_height': 0.7, 'min_text_thickness': 0.1})
+        'min_text_height': 0.7, 'min_text_thickness': 0.1,
+        # 線がベタを横切って、端子とベタをつなぐ所が 1 本になることがある。端子は線でもつないでいるため、1 本を許す。
+        'min_resolved_spokes': 1})
     if small:
         # 部品の印刷のうち基板の外に出る部分は、製造時に切り落とされるため、警告しない。
         ds.setdefault('rule_severities', {})['silk_edge_clearance'] = 'ignore'
-        # 細い基板では、線がベタを横切って端子の接続が 1 本になる。端子は線でもつないでいるため、1 本を許す。
-        ds['rules']['min_resolved_spokes'] = 1
     data['net_settings'] = {'classes': [{'name': 'Default', 'clearance': RULES['clearance'], 'track_width': RULES['track'],
                                          'via_diameter': RULES['via'], 'via_drill': RULES['via_drill'], 'priority': 2147483647,
                                          'pcb_color': 'rgba(0, 0, 0, 0.000)', 'schematic_color': 'rgba(0, 0, 0, 0.000)', 'wire_width': 6, 'bus_width': 12, 'line_style': 0,
@@ -205,8 +205,19 @@ def write_project(hand, small=False):
     json.dump(data, open(path, 'w'), ensure_ascii=False, indent=2)
 
 
+def write_rules(name, ref, gap):
+    """部品 ref の端子どうしに限って、銅の間隔を gap mm まで狭くする規則を書き出す。"""
+    with open(os.path.join(ROOT, name, name + '.kicad_dru'), 'w', encoding='utf-8') as f:
+        f.write(f"""(version 1)
+(rule "{ref} の端子どうしの間隔"
+\t(condition "A.memberOfFootprint('{ref}') && B.memberOfFootprint('{ref}')")
+\t(constraint clearance (min {gap}mm))
+)
+""")
+
+
 def assemble(name, where, screws, shape, hide, small=False):
-    """回路図の部品を where の位置に置き、ねじ穴と外形を付けた基板を返す。hide は、部品の番号を印刷しない部品を選ぶ関数である。"""
+    """回路図の部品を where の位置に置き、ねじ穴と外形を付けた基板を返す。hide は、部品の番号を基板に印刷しない部品を選ぶ関数である。"""
     write_project(name, small)
     parts, pins = netlist(name)
     board = pcbnew.BOARD()
@@ -230,7 +241,13 @@ def assemble(name, where, screws, shape, hide, small=False):
                 fp.SetField('LCSC', val)
                 fp.GetField('LCSC').SetVisible(False)
         if hide(ref):
-            fp.Reference().SetVisible(False)
+            # 基板には印刷せず、手はんだのときに見る組み立て図 (F.Fab と B.Fab) にだけ番号を書く。
+            name_text = fp.Reference()
+            name_text.SetLayer(pcbnew.B_Fab if where[ref][3] else pcbnew.F_Fab)
+            name_text.SetTextSize(pcbnew.VECTOR2I(MM(0.7), MM(0.7)))
+            name_text.SetTextThickness(MM(0.1))
+            name_text.SetPosition(fp.GetBoundingBox(False).GetCenter())
+            name_text.SetKeepUpright(True)
         for p in fp.Pads():
             net = pins.get((ref, p.GetNumber()))
             if net:

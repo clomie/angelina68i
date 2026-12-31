@@ -125,7 +125,7 @@ LCSC = {
     'power': 'C431540',  # MSK12C02、DC 12 V 50 mA
     'mosfet': 'C15127',  # AO3401A、ゲート電圧 -2.5 V で 85 mΩ
     'pullup': 'C22935',  # 1 MΩ 0603
-    'reset': 'C49234124',  # 3 x 4 x 2 mm
+    'reset': 'C49234124',  # 3 x 4 x 2 mm。手はんだでは、代わりに穴に通す TS-1136-4.3 を使える
     'fpc': 'C2856797',  # FPC-05F-8PH20
 }
 
@@ -150,7 +150,7 @@ def build(hand):
         mid = f'/K{k["num"]}'
         part(f'SW{k["num"]}', 'Switch:SW_Push', f'MX {k["unit"]}', 'portable:SW_MX_Hotswap', (x, y), {'2': f'COL{k["col"]}', '1': mid},
              rot=180, lcsc='socket', text_at=(x - 5, y - 5.5))
-        part(f'D{k["num"]}', 'Device:D', '1N4148W', 'Diode_SMD:D_SOD-123', (x + 16.51, y), {'2': mid, '1': f'ROW{k["row"]}'},
+        part(f'D{k["num"]}', 'Device:D', '1N4148W', 'portable:D_SOD-123_Long', (x + 16.51, y), {'2': mid, '1': f'ROW{k["row"]}'},
              rot=180, lcsc='diode', text_at=(x + 14, y - 5.5))
 
     # 無線モジュール。
@@ -167,12 +167,12 @@ def build(hand):
     part('J2', 'Connector_Generic:Conn_01x02', 'BATTERY', 'Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical', (bx, by),
          {'1': 'BATT', '2': 'GND'}, rot=180, text_at=(bx - 4, by - 7))
     # 電池の電流は Q1 が通す。スイッチは Q1 のゲートを GND へつなぐだけで、数 uA しか流れない。
-    part('Q1', 'Transistor_FET:Q_PMOS_GSD', 'AO3401A', 'Package_TO_SOT_SMD:SOT-23', (bx + 38.1, by), {'1': 'PWR_ON', '2': 'BATT', '3': 'VBAT'}, lcsc='mosfet',
+    part('Q1', 'Transistor_FET:Q_PMOS_GSD', 'AO3401A', 'portable:SOT-23_Long', (bx + 38.1, by), {'1': 'PWR_ON', '2': 'BATT', '3': 'VBAT'}, lcsc='mosfet',
          text_at=(bx + 43.18, by - 1))
-    part('R1', 'Device:R', '1M', 'Resistor_SMD:R_0603_1608Metric', (bx + 58.42, by), {'1': 'BATT', '2': 'PWR_ON'}, lcsc='pullup', text_at=(bx + 60.96, by - 1))
+    part('R1', 'Device:R', '1M', 'portable:R_0603_1608Metric_Long', (bx + 58.42, by), {'1': 'BATT', '2': 'PWR_ON'}, lcsc='pullup', text_at=(bx + 60.96, by - 1))
     part('SW101', 'Switch:SW_SPDT', 'POWER', 'Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02', (bx + 83.82, by), {'2': 'PWR_ON', '1': 'GND', '3': None},
          lcsc='power', text_at=(bx + 78, by - 8))
-    part('SW102', 'Switch:SW_Push', 'RESET', 'Button_Switch_SMD:SW_SPST_TS-1088-xR020', (bx + 119.38, by), {'1': 'RST', '2': 'GND'}, lcsc='reset',
+    part('SW102', 'Switch:SW_Push', 'RESET', 'portable:SW_Reset_SMD_or_THT', (bx + 119.38, by), {'1': 'RST', '2': 'GND'}, lcsc='reset',
          text_at=(bx + 114, by - 6))
     s.note('電池の極性はメーカーごとに違う。つなぐ前に、基板の + と - の表示に合うかを確かめる。\n電源スイッチを切ったまま USB-C につなぐと、Q1 の中のダイオードを通って充電される。\nその分だけ電圧が下がるため、満充電にするには電源スイッチを入れる。', (bx - 12, by + 19), 1.5)
 
@@ -182,14 +182,14 @@ def build(hand):
         part('J1', 'Connector_Generic_MountingPin:Conn_01x08_MountingPin', 'TO CONTACT BOARD', 'portable:FPC_XUNPU_05F-8PH20', (cx, cy),
              {'1': 'GND', '2': '3V3_EXT', '3': 'SCLK', '4': 'SDIO', '5': 'CS', '6': 'MOTION', '7': 'CLICK_L', '8': 'CLICK_R', 'MP': 'GND'},
              lcsc='fpc', text_at=(cx + 4, cy - 10))
-        part('F1', 'Device:Polyfuse_Small', '100mA', 'Fuse:Fuse_0603_1608Metric', (cx + 53.34, cy), {'1': '+3V3', '2': '3V3_EXT'}, lcsc='fuse',
+        part('F1', 'Device:Polyfuse_Small', '100mA', 'portable:Fuse_0603_1608Metric_Long', (cx + 53.34, cy), {'1': '+3V3', '2': '3V3_EXT'}, lcsc='fuse',
              text_at=(cx + 57, cy - 2))
         s.note('接点の基板へ行く FFC。接点の 3.3 V は、短絡したときに F1 が切れるようにする。', (cx - 12, cy + 22), 1.5)
         s.flag('3V3_EXT', (cx + 78.74, cy - 5.08))
     else:
         part('J3', 'Connector_Generic:Conn_01x02', 'CONTACT 5V', 'portable:WirePads_1x02', (cx, cy), {'1': '5V_IN', '2': 'GND'}, rot=180,
              text_at=(cx - 4, cy - 7), bom=False)
-        part('D101', 'Device:D_Schottky', 'B5819W', 'Diode_SMD:D_SOD-123', (cx + 53.34, cy), {'2': '5V_IN', '1': 'VBUS'}, rot=180, lcsc='schottky',
+        part('D101', 'Device:D_Schottky', 'B5819W', 'portable:D_SOD-123_Long', (cx + 53.34, cy), {'2': '5V_IN', '1': 'VBUS'}, rot=180, lcsc='schottky',
              text_at=(cx + 50, cy - 6))
         s.note('中央から来る 5 V。左手の USB-C に差したとき、接点へ 5 V が出ないように D101 で止める。', (cx - 12, cy + 12), 1.5)
     s.flag('GND', (cx + 101.6, cy - 5.08))

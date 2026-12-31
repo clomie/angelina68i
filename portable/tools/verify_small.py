@@ -21,6 +21,7 @@ MIN_WEB = 0.6
 # 0.5 mm 間隔の FFC は、両端のコネクターが幅の方向にずれると斜めに入る。ずれの上限を 1 mm とする。
 MAX_SHIFT = 1.0
 RIGHT_TOP = 6.4  # 右手の基板の上面の高さ
+MOUTH = (0, 2.7)  # 中央の USB-C の口の先端 (x と y)
 
 failed = []
 
@@ -38,6 +39,8 @@ def pads(board, ref, to_case):
     """端子番号ごとの (ケースの座標, ネット名) と、固定用の端子の座標を返す。"""
     signal, fixed = {}, []
     for p in board.FindFootprintByReference(ref).Pads():
+        if not p.GetNumber():  # はんだペーストだけの範囲
+            continue
         at = to_case(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y))
         if p.GetNumber() == 'MP':
             fixed.append(at)
@@ -147,6 +150,33 @@ def leads():
             check(p == q, f'centre {ref}-{n} は {p}、{name} {other}-{n} は {q}')
 
 
+def mouth():
+    """中央の USB-C の口の位置を、ケースの窓に合わせて決めた値と比べる。"""
+    fp = load('centre').FindFootprintByReference('J1')
+    fab = [g for g in fp.GraphicalItems() if g.GetLayer() == pcbnew.F_Fab and g.Type() == pcbnew.PCB_SHAPE_T]
+    ends = [small('centre')(pcbnew.ToMM(p.x), pcbnew.ToMM(p.y)) for g in fab for p in (g.GetStart(), g.GetEnd())]
+    x, y = (min(e[0] for e in ends) + max(e[0] for e in ends)) / 2, max(e[1] for e in ends)
+    print(f'中央の USB-C の口: 中心の x {x:.3f}、先端の y {y:.3f}')
+    check(abs(x - MOUTH[0]) < 0.05 and abs(y - MOUTH[1]) < 0.05, 'USB-C の口が、ケースの窓からずれている')
+
+
+def lands():
+    """手はんだのために伸ばした端子が、はんだペーストを塗る範囲を残らず覆っていることを調べる。"""
+    for name in list(BOARDS) + ['right', 'left']:
+        for fp in load(name).GetFootprints():
+            for copper, paste in ((pcbnew.F_Cu, pcbnew.F_Paste), (pcbnew.B_Cu, pcbnew.B_Paste)):
+                metal = pcbnew.SHAPE_POLY_SET()
+                for p in fp.Pads():
+                    if p.IsOnLayer(copper):
+                        p.TransformShapeToPolygon(metal, copper, 0, pcbnew.FromMM(0.002), pcbnew.ERROR_OUTSIDE)
+                for p in fp.Pads():
+                    if p.IsOnLayer(paste) and not p.IsOnLayer(copper):
+                        left = pcbnew.SHAPE_POLY_SET()
+                        p.TransformShapeToPolygon(left, paste, 0, pcbnew.FromMM(0.002), pcbnew.ERROR_INSIDE)
+                        left.BooleanSubtract(metal)
+                        check(left.Area() / 1e12 < 0.002, f'{name} {fp.GetReference()} で、ペーストが端子の外に {left.Area() / 1e12:.3f} mm2 出ている')
+
+
 def holes():
     """穴と基板の縁 (中の四角い穴も含む) の間に残る材料を調べる。"""
     for name in BOARDS:
@@ -172,6 +202,8 @@ def holes():
 
 chain()
 leads()
+mouth()
+lands()
 holes()
 print(f'小さな基板の不一致 {len(failed)} 件')
 print('\n'.join(failed))

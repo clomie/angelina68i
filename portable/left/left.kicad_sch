@@ -2189,7 +2189,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 41.91 30.48 0)
 			(effects
 				(font
@@ -2375,7 +2375,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 87.63 30.48 0)
 			(effects
 				(font
@@ -2561,7 +2561,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 133.35 30.48 0)
 			(effects
 				(font
@@ -2747,7 +2747,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 179.07 30.48 0)
 			(effects
 				(font
@@ -2933,7 +2933,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 224.79 30.48 0)
 			(effects
 				(font
@@ -3119,7 +3119,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 270.51 30.48 0)
 			(effects
 				(font
@@ -3305,7 +3305,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 316.23 30.48 0)
 			(effects
 				(font
@@ -3491,7 +3491,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 41.91 48.26 0)
 			(effects
 				(font
@@ -3677,7 +3677,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 87.63 48.26 0)
 			(effects
 				(font
@@ -3863,7 +3863,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 133.35 48.26 0)
 			(effects
 				(font
@@ -4049,7 +4049,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 179.07 48.26 0)
 			(effects
 				(font
@@ -4235,7 +4235,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 224.79 48.26 0)
 			(effects
 				(font
@@ -4421,7 +4421,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 270.51 48.26 0)
 			(effects
 				(font
@@ -4607,7 +4607,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 41.91 66.04 0)
 			(effects
 				(font
@@ -4793,7 +4793,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 87.63 66.04 0)
 			(effects
 				(font
@@ -4979,7 +4979,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 133.35 66.04 0)
 			(effects
 				(font
@@ -5165,7 +5165,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 179.07 66.04 0)
 			(effects
 				(font
@@ -5351,7 +5351,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 224.79 66.04 0)
 			(effects
 				(font
@@ -5537,7 +5537,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 270.51 66.04 0)
 			(effects
 				(font
@@ -5723,7 +5723,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 41.91 83.82 0)
 			(effects
 				(font
@@ -5909,7 +5909,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 87.63 83.82 0)
 			(effects
 				(font
@@ -6095,7 +6095,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 133.35 83.82 0)
 			(effects
 				(font
@@ -6281,7 +6281,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 179.07 83.82 0)
 			(effects
 				(font
@@ -6467,7 +6467,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 224.79 83.82 0)
 			(effects
 				(font
@@ -6653,7 +6653,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 270.51 83.82 0)
 			(effects
 				(font
@@ -6839,7 +6839,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 316.23 83.82 0)
 			(effects
 				(font
@@ -7025,7 +7025,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 41.91 101.6 0)
 			(effects
 				(font
@@ -7211,7 +7211,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 87.63 101.6 0)
 			(effects
 				(font
@@ -7397,7 +7397,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 133.35 101.6 0)
 			(effects
 				(font
@@ -7583,7 +7583,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 179.07 101.6 0)
 			(effects
 				(font
@@ -7769,7 +7769,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 270.51 101.6 0)
 			(effects
 				(font
@@ -7955,7 +7955,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 316.23 101.6 0)
 			(effects
 				(font
@@ -8528,7 +8528,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "portable:SOT-23_Long"
 			(at 182.88 139.7 0)
 			(effects
 				(font
@@ -8636,7 +8636,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "portable:R_0603_1608Metric_Long"
 			(at 203.2 139.7 0)
 			(effects
 				(font
@@ -8831,7 +8831,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPST_TS-1088-xR020"
+		(property "Footprint" "portable:SW_Reset_SMD_or_THT"
 			(at 264.16 139.7 0)
 			(effects
 				(font
@@ -9020,7 +9020,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "portable:D_SOD-123_Long"
 			(at 198.12 190.5 0)
 			(effects
 				(font

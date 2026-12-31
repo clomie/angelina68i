@@ -2,7 +2,7 @@
 import sys
 
 import pcbnew
-from make_pcb import APP, MM, assemble, poly, rounded, smooth, text, write_project  # noqa: F401
+from make_pcb import APP, MM, assemble, poly, rounded, smooth, text, write_project, write_rules  # noqa: F401
 from small import BOARDS, THICKNESS, to_board
 
 
@@ -21,6 +21,8 @@ def build(name):
         text(board, value, *to_board(x, y), pcbnew.F_SilkS, 0.9, rot)
     pcbnew.SaveBoard(board.GetFileName(), board, True)
     write_project(name, small=True)
+    if 'tight' in spec:
+        write_rules(name, *spec['tight'])
 
 
 if __name__ == '__main__':
