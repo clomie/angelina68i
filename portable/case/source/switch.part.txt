@@ -1,0 +1,19 @@
+partdown 3
+part "キースイッチ" {
+  material "PC" (density: 1150 kg/m3)
+  color "#d9d6cc"
+  bought
+  designation "MX 互換スイッチ"
+  // 原点は基板の上面。天板の上面は 5 mm 上。
+  sketch low_plan on xy { outline = rect(13.8 mm, 13.8 mm, corner: 0.5 mm) }
+  low = extrude(low_plan, 5 mm)
+  sketch collar_plan on xy(5 mm) { outline = rect(15.6 mm, 15.6 mm, corner: 0.6 mm) }
+  collar = extrude(collar_plan, 1 mm)
+  sketch upper_plan on xy(6 mm) { outline = rect(14 mm, 14 mm, corner: 2 mm) }
+  upper = extrude(upper_plan, 5.4 mm, draft: 12 deg)
+  sketch stem_plan on xy(11 mm) { outline = circle(d: 5.4 mm) }
+  stem = extrude(stem_plan, 4 mm)
+  sketch post_plan on xy { outline = circle(d: 3.9 mm) }
+  post = extrude(post_plan, 3.3 mm, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

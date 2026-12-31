@@ -1,0 +1,25 @@
+partdown 3
+part "クリック用スイッチ" {
+  material "PC" (density: 1150 kg/m3)
+  color "#d9d6cc"
+  bought
+  designation "Kailh Choc V2 スイッチ (MX 互換の軸、低い種類)"
+  // why: ユーザーの希望で、クリック用の 2 個だけ低い Choc V2 にする。左右のキーは MX のままである。
+  // rough: 寸法は Kailh の図面 (PG1353、2019 年の暫定版) から取った。つめの形は省いてある。
+  let plate_rise = 2.2 mm
+  let plate_t = 1.2 mm
+  let cutout = 14 mm
+  param travel = 3.2 mm in 2.8..3.5 mm "押し切るまでの距離"
+  // 原点は基板の上面。板の上面は 2.2 mm 上にある。
+  sketch low_plan on xy { outline = rect(13.95 mm, 13.95 mm, corner: 0.4 mm) }
+  low = extrude(low_plan, plate_rise)
+  sketch flange_plan on xy(plate_rise) { outline = rect(15 mm, 15 mm, corner: 0.6 mm) }
+  flange = extrude(flange_plan, 0.8 mm)
+  sketch upper_plan on xy(plate_rise + 0.8 mm) { outline = rect(13.8 mm, 13.8 mm, corner: 1 mm) }
+  upper = extrude(upper_plan, 2.3 mm)
+  sketch stem_plan on xy(plate_rise + 3 mm) { outline = circle(d: 6.5 mm) }
+  stem = extrude(stem_plan, 3.4 mm)
+  sketch post_plan on xy { outline = circle(d: 4.8 mm) }
+  post = extrude(post_plan, 3.3 mm, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

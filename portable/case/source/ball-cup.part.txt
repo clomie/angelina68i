@@ -1,0 +1,96 @@
+partdown 3
+part "ボール受け" {
+  material "PA12"
+  color "#a5a7a4"
+  made by print(process: "MJF")
+  or made by print(process: "SLS")
+  or made by print(process: "SLA"), material "Tough resin" (density: 1180 kg/m3)
+  // why: ボールとセンサーの距離は試作で直すことが多いので、この部品だけ刷り直せるように分けてある。
+  // why: ユーザーの希望で球を 34 mm にし、上端をキーキャップより 8 mm 高くした。
+  param ball_d = 34 mm in 34..34.4 mm "ボールの直径"
+  param ball_z = 19.4 mm in 19.2..20 mm "ボールの中心の高さ"
+  param bearing_d = 3 mm in 2..3 mm "支えの小さな球の直径"
+  // why: レンズの底からボールまでは、仕様書で 2.4 mm (2.2〜2.6 mm)。印刷の誤差で外れたら、この値を直して受けだけ刷り直す。
+  param sensor_gap = 2.4 mm in 2.2..2.6 mm "レンズの底からボールまで"
+  // why: 仕様書では、基板の部品面からボールまでが 7.40 mm。基板は 1.2 mm 厚なので、裏面からレンズの底までは 3.8 mm になる。
+  param lens_h = 3.8 mm in 3.6..4 mm "基板の裏面からレンズの底まで"
+  // why: 傾きが大きいほど左右の動きを読みやすい。底板のくぼみとケースの切り欠きは 28 度に合わせてある。
+  param sensor_tilt = 28 deg in 27.5..28.5 deg "センサーの傾き (水平から下へ)"
+  let lens_seat_r = ball_d / 2 + sensor_gap
+  let mount = lens_seat_r + lens_h
+  // 外側は、下が球に沿った殻、上が円筒。why: 下を細くして、右のプラグ基板を避ける。
+  let shell_r = 19.4 mm
+  let low_z = 2.4 mm - ball_z
+  sketch cup_plan on xz { half = path([0, 2.4 mm], line([sqrt(shell_r * shell_r - low_z * low_z), 2.4 mm]), arc([sqrt(shell_r * shell_r - (10.2 mm - ball_z) * (10.2 mm - ball_z)), 10.2 mm], center: [0, ball_z], way: ccw), line([20 mm, 13.1 mm]), line([20 mm, 17.6 mm]), line([0, 17.6 mm])) }
+  cup = revolve(cup_plan, axis: y)
+  sketch ear_plan on xy(3.8 mm) { ears = slot(from: [13.516 mm, 4.03 mm], to: [21.8 mm, 6.5 mm], width: 6.2 mm) + slot(from: [-13.516 mm, 4.03 mm], to: [-21.8 mm, 6.5 mm], width: 6.2 mm) + slot(from: [13.33 mm, -6.82 mm], to: [21.5 mm, -11 mm], width: 6.2 mm) + slot(from: [-13.33 mm, -6.82 mm], to: [-21.5 mm, -11 mm], width: 6.2 mm) }
+  ears = extrude(ear_plan, 2.6 mm)
+  // センサー基板を留める平らな面。why: 後ろにはプラグ基板があるので、センサーは手前に付ける。
+  frame sensor_axis = place(origin: [0, 0, ball_z], z: [0, -cos(sensor_tilt), -sin(sensor_tilt)], x: [1, 0, 0])
+  // レンズの底が当たる平らな台。
+  sketch lens_pad_plan on sensor_axis { outline = rect(15.4 mm, 10 mm, center: [1.2 mm, 0], corner: 1 mm) }
+  lens_pad = extrude(lens_pad_plan, lens_seat_r - 13 mm, from: 13 mm)
+  // 基板を留める 2 本の柱と、柱を受けに結ぶ腕。
+  sketch mount_plan on sensor_axis { outline = circle(d: 5.6 mm, center: [-9.6 mm, 0]) + circle(d: 5.6 mm, center: [15.1 mm, 0.6 mm]) }
+  mount_posts = extrude(mount_plan, mount - 10 mm, from: 10 mm)
+  sketch arm_plan on sensor_axis { outline = slot(from: [6 mm, 0.2 mm], to: [15.1 mm, 0.6 mm], width: 5.4 mm) + slot(from: [-3 mm, 0], to: [-9.6 mm, 0], width: 5.4 mm) }
+  mount_arms = extrude(arm_plan, lens_seat_r - 10 mm, from: 10 mm)
+  frame boss_0 = place(origin: [0, 11.82 mm, ball_z - 9.235 mm], z: [0.000000, 0.788011, -0.615661])
+  sketch boss_plan_0 on boss_0 { outline = circle(d: 6 mm) }
+  bearing_boss_0 = extrude(boss_plan_0, ball_d / 2 + bearing_d + 1.6 mm - 15 mm)
+  frame boss_1 = place(origin: [-10.237 mm, -5.91 mm, ball_z - 9.235 mm], z: [-0.682437, -0.394005, -0.615661])
+  sketch boss_plan_1 on boss_1 { outline = circle(d: 6 mm) }
+  bearing_boss_1 = extrude(boss_plan_1, ball_d / 2 + bearing_d + 1.6 mm - 15 mm)
+  frame boss_2 = place(origin: [10.237 mm, -5.91 mm, ball_z - 9.235 mm], z: [0.682437, -0.394005, -0.615661])
+  sketch boss_plan_2 on boss_2 { outline = circle(d: 6 mm) }
+  bearing_boss_2 = extrude(boss_plan_2, ball_d / 2 + bearing_d + 1.6 mm - 15 mm)
+  // why: 柱の根元が押さえ輪の溝にかかると薄い破片が残るので、円筒の外側は溝より低くそろえる。
+  sketch collar_plan on xy(20 mm) { outline = circle(d: 70 mm) - circle(d: 40 mm) }
+  collar = cut(collar_plan, depth: 5.8 mm)
+  // ボールが入るくぼみ。
+  sketch bowl_plan on xz { half = path([0, ball_z - ball_d / 2 - 0.8 mm], arc([ball_d / 2 + 0.8 mm, ball_z], center: [0, ball_z], way: ccw), line([ball_d / 2 + 0.8 mm, 30 mm]), line([0, 30 mm])) }
+  bowl = cut(bowl_plan, axis: y)
+  sketch ring_seat_plan on xy(20 mm) { outline = circle(d: 37.5 mm) }
+  ring_seat = cut(ring_seat_plan, depth: 5.4 mm)
+  // 押さえ輪の爪が入る溝。上から入れて 30 度回すと抜けなくなる。
+  // why: 溝を 45 度回し、手前のレンズの真上を避ける。重なると、間の壁が 0.4 mm より薄くなる。
+  let sector = formula(a, is: polygon([[0, 0], [27 mm * cos(a), -27 mm * sin(a)], [29 mm, 0], [27 mm * cos(a), 27 mm * sin(a)]]))
+  let band = formula(is: circle(d: 48 mm) - circle(d: 36 mm))
+  sketch entry_plan on xy(20 mm) { outline = spin(turn(sector(15 deg) & band(), -45 deg), count: 3) }
+  entry = cut(entry_plan, depth: 5.4 mm)
+  sketch lock_plan on xy(16.2 mm) { outline = spin(turn(sector(30 deg) & band(), -30 deg), count: 3) }
+  lock = cut(lock_plan, depth: 1.6 mm)
+  // 支えの小さな球を押し込む穴 3 か所。
+  frame bearing_axes = spin(place(origin: [0, (ball_d / 2 + bearing_d / 2) * 0.788011, ball_z - (ball_d / 2 + bearing_d / 2) * 0.615661], z: [0, -0.788011, 0.615661], x: [1, 0, 0]), count: 3, about: z)
+  frame pocket_0 = place(origin: [0, 7.092 mm, ball_z - 5.541 mm], z: [-0.000000, -0.788011, 0.615661])
+  sketch pocket_plan_0 on pocket_0 { outline = circle(d: bearing_d + 0.15 mm) }
+  bearing_pocket_0 = cut(pocket_plan_0, depth: ball_d / 2 + bearing_d - 9 mm)
+  frame pocket_1 = place(origin: [-6.142 mm, -3.546 mm, ball_z - 5.541 mm], z: [0.682437, 0.394005, 0.615661])
+  sketch pocket_plan_1 on pocket_1 { outline = circle(d: bearing_d + 0.15 mm) }
+  bearing_pocket_1 = cut(pocket_plan_1, depth: ball_d / 2 + bearing_d - 9 mm)
+  frame pocket_2 = place(origin: [6.142 mm, -3.546 mm, ball_z - 5.541 mm], z: [-0.682437, 0.394005, 0.615661])
+  sketch pocket_plan_2 on pocket_2 { outline = circle(d: bearing_d + 0.15 mm) }
+  bearing_pocket_2 = cut(pocket_plan_2, depth: ball_d / 2 + bearing_d - 9 mm)
+
+  // センサーがボールを見る窓と、基板を留めるねじの下穴。
+  // why: レンズの底の縁だけを台で受けるため、窓は光の通る範囲 (約 8.7 x 5.9 mm) より少しだけ大きくする。
+  sketch window_plan on sensor_axis { outline = rect(9 mm, 6 mm, center: [0.2 mm, 0], corner: 1 mm) }
+  sensor_window = cut(window_plan, depth: 14 mm, from: -(mount + 1 mm))
+  // レンズの底が当たる面をそろえ、レンズが入る場所を空ける。
+  sketch lens_room_plan on sensor_axis { outline = rect(13.7 mm, 8.8 mm, center: [1.2 mm, 0], corner: 0.5 mm) }
+  lens_room = cut(lens_room_plan, depth: mount + 3 mm - lens_seat_r, from: -(mount + 3 mm))
+  // レンズの上の天井を平らにし、薄い縁を残さない。
+  sketch lens_top_plan on xy(14.2 mm) { outline = rect(13.7 mm, 5 mm, center: [1.2 mm, -21.65 mm]) }
+  lens_top = cut(lens_top_plan, depth: 1.6 mm)
+  // 底は開けて、ほこりを落とす。
+  drain = hole(cup.bottom, at: [0, 0], d: 16 mm, depth: 4 mm)
+  frame sensor_face = place(origin: [0, -mount * cos(sensor_tilt), ball_z - mount * sin(sensor_tilt)], z: [0, -cos(sensor_tilt), -sin(sensor_tilt)], x: [1, 0, 0])
+  sensor_pilots = hole(sensor_face, at: [[-9.6 mm, 0], [15.1 mm, 0.6 mm]], d: 1.6 mm, depth: 4.4 mm)
+  screw_holes = hole(ears.bottom, at: [[21.8 mm, -6.5 mm], [-21.8 mm, -6.5 mm], [21.5 mm, 11 mm], [-21.5 mm, 11 mm]], d: 2.4 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame lens_seat = place(origin: [0, -lens_seat_r * cos(sensor_tilt), ball_z - lens_seat_r * sin(sensor_tilt)], z: [0, -cos(sensor_tilt), -sin(sensor_tilt)], x: [1, 0, 0])
+  frame ring_base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(45 deg), -sin(45 deg), 0])
+  frame ball_seat = place(origin: [0, 0, ball_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seats = axis(screw_holes, at: ears.bottom)
+}

@@ -1,0 +1,27 @@
+partdown 3
+part "ボール押さえ輪" {
+  material "PA12"
+  color "#a5a7a4"
+  made by print(process: "MJF")
+  or made by print(process: "SLS")
+  or made by turn, material "6061-T6"
+  use cup = part("ball-cup.part")
+  // why: 球の中心がケースの上面と同じ高さなので、球を留めるには輪を上面より 5 mm 以上高くする必要がある。
+  param ring_h = 5.7 mm in 5.2..6.4 mm "縁の高さ (ケースの上面から)"
+  let deck = 17.8 mm
+  let top_z = 19.4 mm + ring_h
+  let lip_r = cup.ball_d / 2 + 0.35 mm
+  let lip_top = top_z - cup.ball_z
+  // 外側はケースの面から斜めに立ち上がり、指が球の横へ届きやすい。
+  sketch rim_plan on xz { half = polygon([[0, deck], [20.9 mm, deck], [20.9 mm, 19.9 mm], [sqrt(lip_r * lip_r - lip_top * lip_top) + 1.6 mm, top_z], [0, top_z]], corner: [0, 0, 1.5 mm, 0.7 mm, 0]) }
+  rim = revolve(rim_plan, axis: y)
+  sketch skirt_plan on xy(14.9 mm) { outline = circle(d: 37.1 mm) }
+  skirt = extrude(skirt_plan, deck - 14.9 mm)
+  let sector = formula(a, is: polygon([[0, 0], [27 mm * cos(a), -27 mm * sin(a)], [29 mm, 0], [27 mm * cos(a), 27 mm * sin(a)]]))
+  sketch lug_plan on xy(14.9 mm) { outline = spin(turn(sector(13 deg) & (circle(d: 39.6 mm) - circle(d: 36.4 mm)), 30 deg), count: 3) }
+  lugs = extrude(lug_plan, 1.1 mm)
+  // why: 上の口はボールより約 1.2 mm 小さい。逆さにしてもボールが落ちないようにするため。
+  sketch inside_plan on xz { half = path([0, 14 mm], line([lip_r, 14 mm]), line([lip_r, cup.ball_z]), arc([sqrt(lip_r * lip_r - lip_top * lip_top), top_z], center: [0, cup.ball_z], way: ccw), line([sqrt(lip_r * lip_r - lip_top * lip_top), top_z + 2 mm]), line([0, top_z + 2 mm])) }
+  inside = cut(inside_plan, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

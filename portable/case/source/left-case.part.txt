@@ -1,0 +1,120 @@
+partdown 3
+part "左手ケース" {
+  material "PA12"
+  color "#8f9190"
+  made by print(process: "MJF")
+  or made by print(process: "SLS")
+  or made by injection_mold, material "ABS"
+  use main_case = part("right-case.part")
+  let plate_t = main_case.plate_t
+  let wall = main_case.wall
+  let floor_t = main_case.floor_t
+  let pcb_t = main_case.pcb_t
+  let pcb_z = main_case.pcb_z
+  let pcb_top = main_case.pcb_top
+  let plate_top = main_case.plate_top
+  let body_h = main_case.body_h
+  let deck_z = main_case.deck_z
+  let port_z = main_case.port_z
+  let left_contact_y = main_case.left_contact_y
+  let left_contact_z = main_case.left_contact_z
+  let rear_low = main_case.rear_low
+  let front_low = main_case.front_low
+  let key_high = main_case.key_high
+  let rear_magnet_z = main_case.rear_magnet_z
+  let front_magnet_z = main_case.front_magnet_z
+  let key_gap = main_case.key_gap
+  let well_wall = main_case.well_wall
+  let slide = main_case.slide
+  let rear_len = main_case.rear_len
+  let front_len = main_case.front_len
+  let magnet_d = main_case.magnet_d
+  let magnet_t = main_case.magnet_t
+  let soft_edge = main_case.soft_edge
+
+  // 外形はキーの外周から 3 mm 外側。内側の辺は中央と平行に合わさる。
+  sketch body_plan on xy { outline = polygon([[-27.874 mm, 3 mm], [-190.226 mm, 3 mm], [-190.226 mm, -99.143 mm], [-130.832 mm, -99.143 mm], [-54.462 mm, -129.692 mm], [-27.874 mm, -98.006 mm]], corner: [0, 5 mm, 5 mm, 12 mm, 3.5 mm, 4 mm]) }
+  body = extrude(body_plan, body_h)
+
+  // 連結の突起を受けるかたまりは、天板から底板まで残す。
+  let rear_block = formula(is: rect(17 mm, 13.2 mm, center: [-34.5 mm, -2.6 mm]) + rect(3.2 mm, 8.2 mm, center: [-41.6 mm, -0.1 mm]))
+  let front_block = formula(is: rect(11.3 mm, 9.7 mm, center: [-31.65 mm, -89.15 mm]))
+  // ねじ穴の柱。縁の柱は底板まで届き、内側の柱は基板を上から押さえる。
+  let edge_posts = formula(is: slot(from: [-43.2 mm, -1.8 mm], to: [-43.2 mm, 2.2 mm], width: 4.8 mm) + slot(from: [-64.2 mm, -1.8 mm], to: [-64.2 mm, 2.2 mm], width: 4.8 mm) + slot(from: [-116.7 mm, -1.8 mm], to: [-116.7 mm, 2.2 mm], width: 4.8 mm) + slot(from: [-185.4 mm, -31 mm], to: [-189.4 mm, -31 mm], width: 4.8 mm) + slot(from: [-185.4 mm, -73.5 mm], to: [-189.4 mm, -73.5 mm], width: 4.8 mm) + slot(from: [-98.2 mm, -107.2 mm], to: [-99.684 mm, -110.912 mm], width: 4.8 mm) + slot(from: [-73.2 mm, -117.2 mm], to: [-74.684 mm, -120.912 mm], width: 4.8 mm))
+  let inner_posts = formula(is: repeat(circle(d: 4.8 mm), at: [[-39.2 mm, -27 mm], [-154.7 mm, -20.5 mm], [-157.2 mm, -52.5 mm], [-93.7 mm, -44 mm], [-56.2 mm, -65.5 mm], [-131.2 mm, -91.5 mm]]))
+  let room = formula(is: offset(polygon([[-27.874 mm, 3 mm], [-190.226 mm, 3 mm], [-190.226 mm, -99.143 mm], [-130.832 mm, -99.143 mm], [-54.462 mm, -129.692 mm], [-27.874 mm, -98.006 mm]], corner: [0, 5 mm, 5 mm, 12 mm, 3.5 mm, 4 mm]), -wall))
+  sketch lower_plan on xy(pcb_top) { outline = room() - rear_block() - front_block() - edge_posts() }
+  lower_room = cut(lower_plan, depth: pcb_top)
+  sketch upper_plan on xy(plate_top - plate_t) { outline = room() - rear_block() - front_block() - edge_posts() - inner_posts() }
+  upper_room = cut(upper_plan, depth: plate_top - plate_t)
+  // キーを囲う部分だけを、上から天板まで掘り下げる。細い隙間に残る島は、円で埋めるか、2 mm 広げて戻して消す。
+  let wells = formula(is: round(offset(offset(repeat(rect(19.05 mm, 19.05 mm, turn: -40 deg), at: [[-44.293 mm, -98.088 mm], [-56.555 mm, -112.514 mm], [-71.132 mm, -100.436 mm]]) + repeat(rect(19.05 mm, 19.05 mm, turn: -10 deg), at: [[-80.032 mm, -75.983 mm], [-98.793 mm, -72.675 mm], [-86.104 mm, -55.568 mm], [-64.036 mm, -40.116 mm], [-51.347 mm, -23.009 mm], [-120.317 mm, -30.192 mm], [-61.271 mm, -79.291 mm], [-117.553 mm, -69.367 mm], [-67.344 mm, -58.876 mm], [-104.865 mm, -52.26 mm], [-123.625 mm, -48.952 mm], [-82.796 mm, -36.808 mm], [-101.557 mm, -33.5 mm], [-70.108 mm, -19.701 mm], [-88.869 mm, -16.393 mm], [-107.629 mm, -13.085 mm]]) + repeat(rect(23.812 mm, 19.05 mm, turn: -10 deg), at: [[-95.065 mm, -92.676 mm], [-118.516 mm, -88.541 mm]]) + repeat(rect(19.05 mm, 19.05 mm, turn: 0 deg), at: [[-141.089 mm, -29.468 mm], [-166.092 mm, -10.418 mm], [-142.875 mm, -86.618 mm], [-138.112 mm, -67.568 mm], [-144.363 mm, -48.518 mm], [-127.992 mm, -9.525 mm], [-147.042 mm, -10.418 mm]]) + rect(23.812 mm, 19.05 mm, center: [-164.306 mm, -86.618 mm], turn: 0 deg) + rect(28.575 mm, 19.05 mm, center: [-164.901 mm, -29.468 mm], turn: 0 deg) + repeat(rect(33.337 mm, 19.05 mm, turn: 0 deg), at: [[-164.306 mm, -67.568 mm], [-170.557 mm, -48.518 mm]]) + circle(d: 11 mm, center: [-59.3 mm, -93.3 mm]) + circle(d: 8.4 mm, center: [-78.7 mm, -90 mm]), key_gap + 1.525 mm), -2 mm), 2.2 mm))
+  sketch well_plan on xy(body_h) { outline = wells() }
+  well = cut(well_plan, depth: body_h - plate_top)
+  // why: 縁の中は空洞にして、重さと造形費を抑える。下が開いているので、造形の粉も抜ける。
+  sketch hollow_plan on xy(deck_z) { outline = offset(offset(room() - offset(wells(), well_wall) - rear_block() - front_block() - offset(edge_posts(), 0.4 mm) - inner_posts(), -0.7 mm), 0.7 mm) }
+  hollow = cut(hollow_plan, depth: deck_z - plate_top + plate_t + 0.1 mm)
+  // 底板は壁の内側に落とし込み、横から継ぎ目を見せない。
+  sketch rebate_plan on xy(floor_t) { outline = offset(polygon([[-27.874 mm, 3 mm], [-190.226 mm, 3 mm], [-190.226 mm, -99.143 mm], [-130.832 mm, -99.143 mm], [-54.462 mm, -129.692 mm], [-27.874 mm, -98.006 mm]], corner: [0, 5 mm, 5 mm, 12 mm, 3.5 mm, 4 mm]), -1.2 mm) }
+  rebate = cut(rebate_plan, depth: floor_t)
+
+  // スイッチの穴。位置と角度は angelina68i と同じ。
+  sketch key_plan on well.floor {
+    keys_n40 = repeat(rect(14 mm, 14 mm, turn: -40 deg), at: [[-44.293 mm, -98.088 mm], [-56.555 mm, -112.514 mm], [-71.132 mm, -100.436 mm]])
+    keys_n10 = repeat(rect(14 mm, 14 mm, turn: -10 deg), at: [[-80.032 mm, -75.983 mm], [-98.793 mm, -72.675 mm], [-86.104 mm, -55.568 mm], [-64.036 mm, -40.116 mm], [-51.347 mm, -23.009 mm], [-120.317 mm, -30.192 mm], [-61.271 mm, -79.291 mm], [-117.553 mm, -69.367 mm], [-67.344 mm, -58.876 mm], [-104.865 mm, -52.26 mm], [-123.625 mm, -48.952 mm], [-82.796 mm, -36.808 mm], [-101.557 mm, -33.5 mm], [-70.108 mm, -19.701 mm], [-88.869 mm, -16.393 mm], [-107.629 mm, -13.085 mm], [-95.065 mm, -92.676 mm], [-118.516 mm, -88.541 mm]])
+    keys_s0 = repeat(rect(14 mm, 14 mm, turn: 0 deg), at: [[-141.089 mm, -29.468 mm], [-166.092 mm, -10.418 mm], [-142.875 mm, -86.618 mm], [-138.112 mm, -67.568 mm], [-144.363 mm, -48.518 mm], [-127.992 mm, -9.525 mm], [-147.042 mm, -10.418 mm], [-164.306 mm, -86.618 mm], [-164.901 mm, -29.468 mm], [-164.306 mm, -67.568 mm], [-170.557 mm, -48.518 mm]])
+  }
+  key_holes = cut(key_plan, depth: plate_t + 0.2 mm)
+
+  // 中央との連結: 突起を受ける溝と、その奥の磁石。
+  sketch rear_socket_plan on yz(-27.874 mm - (-1 mm)) { outline = rect(8 mm + 2 * slide, key_high - rear_low + 2 * slide, center: [-2.9 mm, (rear_low + key_high) / 2], corner: 1.6 mm) }
+  rear_socket = cut(rear_socket_plan, depth: rear_len + 0.3 mm - (-1 mm))
+  sketch front_socket_plan on yz(-27.874 mm - (-1 mm)) { outline = rect(7 mm + 2 * slide, 6.6 mm + 2 * slide, center: [-89.2 mm, front_low + 3.3 mm], corner: 1 mm) }
+  front_socket = cut(front_socket_plan, depth: front_len + 0.3 mm - (-1 mm))
+  // why: 溝の上半分は手前の奥の角を斜めに落とし、親指キーを囲う壁を約 2 mm 残す。
+  sketch front_socket_top on xy(key_high + slide) { outline = polygon([[-26.874 mm, -89.2 mm - 3.5 mm - slide], [-1 * (27.874 mm + front_len - 1.8 mm), -89.2 mm - 3.5 mm - slide], [-1 * (27.874 mm + front_len + 0.3 mm), -89.2 mm - 1.4 mm - slide], [-1 * (27.874 mm + front_len + 0.3 mm), -89.2 mm + 3.5 mm + slide], [-26.874 mm, -89.2 mm + 3.5 mm + slide]]) }
+  front_socket_high = cut(front_socket_top, depth: key_high - front_low)
+  sketch rear_magnet_plan on yz(-27.874 mm - (rear_len)) { outline = circle(d: magnet_d + 0.25 mm, center: [-2.9 mm, rear_magnet_z]) }
+  rear_magnet = cut(rear_magnet_plan, depth: rear_len + 0.4 mm + magnet_t - (rear_len))
+  sketch front_magnet_plan on yz(-27.874 mm - (front_len)) { outline = circle(d: magnet_d + 0.25 mm, center: [-89.2 mm, front_magnet_z]) }
+  front_magnet = cut(front_magnet_plan, depth: front_len + 0.4 mm + magnet_t - (front_len))
+  // why: 溝の口を広げ、突起の根元の丸みを逃がす。
+  mouth = chamfer(edges(rear_socket + front_socket + front_socket_high, body.side(edge[5])), 0.8 mm)
+
+  // 無線モジュールの USB-C の口と、基板が当たらないための逃げ。
+  sketch port_plan on yz(-27.874 mm - (-1 mm)) { outline = rect(9.8 mm, 4 mm, center: [-43 mm, port_z], corner: 1.9 mm) }
+  port = cut(port_plan, depth: 3 mm - (-1 mm))
+  sketch port_relief_plan on yz(-27.874 mm - (1.35 mm)) { outline = rect(18.8 mm, 5.4 mm, center: [-43 mm, port_z - 0.4 mm]) }
+  port_relief = cut(port_relief_plan, depth: 3 mm - (1.35 mm))
+  // why: 接点は面から 0.5 mm 引っ込め、単体で使うときに金属が触れて短絡しないようにする。
+  sketch contact_window_plan on yz(-27.874 mm - (-1 mm)) { outline = rect(17.4 mm, 4.5 mm, center: [left_contact_y, left_contact_z]) }
+  contact_window = cut(contact_window_plan, depth: 3 mm - (-1 mm))
+
+  // why: 電池は基板の表に貼る。基板をずらして入れるときに電池の上の角が当たらないように、天板の下面を 0.8 mm 削る。
+  sketch battery_room_plan on xy(pcb_top + 4.3 mm) { outline = rect(22.4 mm, 31.6 mm, center: [-41.1 mm, -68.1 mm]) }
+  battery_room = cut(battery_room_plan, depth: 0.9 mm)
+
+  // 電源スイッチのつまみの穴と、指先が入る浅いくぼみ。
+  sketch power_plan on xz { outline = rect(6.8 mm, 2.2 mm, center: [-52.5 mm, pcb_z - 0.6 mm], corner: 0.8 mm) }
+  power_slot = cut(power_plan, depth: 4 mm)
+  // why: つまみは基板の縁から約 1 mm しか出ない。指先が届くように、くぼみの底の壁を 0.8 mm まで薄くする。
+  sketch scoop_plan on xz(-1.8 mm) { outline = rect(12 mm, 3.6 mm, center: [-52.5 mm, pcb_z - 0.1 mm], corner: 1.7 mm) }
+  power_scoop = cut(scoop_plan, depth: 2 mm)
+
+  // 柱の下面から上へ開ける下穴。
+  frame inner_face = place(origin: [0, 0, pcb_top], z: [0, 0, -1], x: [1, 0, 0])
+  frame edge_face = place(origin: [0, 0, floor_t], z: [0, 0, -1], x: [1, 0, 0])
+  inner_pilots = hole(inner_face, at: [[-39.2 mm, 27 mm], [-154.7 mm, 20.5 mm], [-157.2 mm, 52.5 mm], [-93.7 mm, 44 mm], [-56.2 mm, 65.5 mm], [-131.2 mm, 91.5 mm]], d: 1.6 mm, depth: plate_top - pcb_top - 1 mm)
+  edge_pilots = hole(edge_face, at: [[-43.2 mm, 1.8 mm], [-64.2 mm, 1.8 mm], [-116.7 mm, 1.8 mm], [-185.4 mm, 31 mm], [-185.4 mm, 73.5 mm], [-98.2 mm, 107.2 mm], [-73.2 mm, 117.2 mm]], d: 1.6 mm, depth: plate_top - floor_t - 1 mm)
+
+  soft_rim = fillet(edges(body.top, body.side(edge[0]) + body.side(edge[1]) + body.side(edge[2]) + body.side(edge[3]) + body.side(corner[1]) + body.side(corner[2]) + body.side(corner[3]) + body.side(corner[4])), soft_edge, run_on: false)
+  joint_rim = fillet(edges(body.top, body.side(edge[4]) + body.side(edge[5]) + body.side(corner[5])), 0.4 mm, run_on: false)
+  foot_rim = chamfer(edges(body.bottom, body.sides), 0.3 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame dock = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame rear_magnet_seat = place(origin: [-27.874 mm - (rear_len + 0.4 mm), -2.9 mm, rear_magnet_z], z: [-1, 0, 0], x: [0, 1, 0])
+  frame front_magnet_seat = place(origin: [-27.874 mm - (front_len + 0.4 mm), -89.2 mm, front_magnet_z], z: [-1, 0, 0], x: [0, 1, 0])
+  // 接点の面。壁の面から 0.5 mm 引っ込む。
+  frame contact_seat = place(origin: [-27.874 mm - 0.5 mm, left_contact_y, left_contact_z], z: [1, 0, 0], x: [0, 1, 0])
+}

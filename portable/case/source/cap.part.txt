@@ -1,0 +1,17 @@
+partdown 3
+part "キーキャップ" {
+  material "PBT" (density: 1380 kg/m3)
+  color "#e9e6de"
+  bought
+  designation "MX 用キーキャップ {units}u"
+  param units: ratio = 1 in 1..2 "幅 (u)"
+  let w = units * 19.05 mm - 0.95 mm
+  sketch skirt_plan on xy(11.4 mm) { outline = rect(w, 18.1 mm, corner: 1.2 mm) }
+  sketch crown_plan on xy(22 mm) { outline = rect(w - 5.4 mm, 13.6 mm, center: [0, 0.6 mm], corner: 2.4 mm) }
+  body = loft([skirt_plan, crown_plan])
+  sketch inside_plan on xy(11.4 mm) { outline = rect(w - 3 mm, 15.1 mm, corner: 0.8 mm) }
+  sketch inside_top on xy(15 mm) { outline = rect(w - 4.6 mm, 13.6 mm, corner: 0.8 mm) }
+  inside = cut(loft: [inside_plan, inside_top])
+  soft = fillet(edges(body.end, body.sides), 0.8 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

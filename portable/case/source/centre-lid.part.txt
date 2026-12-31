@@ -1,0 +1,54 @@
+partdown 3
+part "中央底板" {
+  material "PA12"
+  color "#8f9190"
+  made by print(process: "MJF")
+  or made by print(process: "SLS")
+  or made by laser, material "ABS"
+  use case = part("centre-case.part")
+  param gap = 0.15 mm in 0.1..0.3 mm "ケースとのすき間"
+  let floor_t = case.floor_t
+  use main_case = part("right-case.part")
+  let case_small_t = main_case.small_t
+  sketch lid_plan on xy { outline = offset(polygon([[-27.724 mm, 3 mm], [27.724 mm, 3 mm], [27.724 mm, -98.006 mm], [54.312 mm, -129.692 mm], [-54.312 mm, -129.692 mm], [-27.724 mm, -98.006 mm]], corner: [0, 0, 4 mm, 3.5 mm, 3.5 mm, 4 mm]), -1.2 mm - gap) }
+  lid = extrude(lid_plan, floor_t)
+  // プラグ基板を後ろから支える柱。右手を押し付ける力を受ける。
+  sketch cage_plan on lid.top { cage = rect(3.2 mm, 2.9 mm, center: [21 mm, -50.95 mm]) + rect(3.2 mm, 3.6 mm, center: [21 mm, -34.7 mm]) }
+  plug_cage = extrude(cage_plan, case.port_z - 0.7 mm - floor_t)
+  // プラグ基板を下から支える台。why: 基板から 0.4 mm 離し、基板ごと少し動けるようにする。
+  // why: 基板の裏には x 23.8 と 26.05 にはんだ付けの穴がある。盛り上がったはんだに当たらないように、台は x 22 で終える。
+  sketch rest_plan on lid.top { rest = rect(8 mm, 5 mm, center: [18 mm, -43 mm]) }
+  plug_rest = extrude(rest_plan, case.port_z - 2.95 mm - floor_t)
+  // 右の接点基板を溝で挟む柱。後ろの板が、ばねのピンに押される力を太い梁へ渡す。
+  let board_back = 27.724 mm - 4 mm - case_small_t
+  param slot_gap = 0.15 mm in 0.1..0.3 mm "接点基板との片側のすき間"
+  sketch contact_post_plan on lid.top { posts = rect(5.95 mm, 5.6 mm, center: [22.475 mm, -30.1 mm]) + rect(5.95 mm, 6.2 mm, center: [22.475 mm, -13.9 mm]) }
+  contact_posts = extrude(contact_post_plan, case.contact_z - 5.1 mm - floor_t)
+  sketch back_plan on contact_posts.top { backs = polygon([[19.5 mm, -32.9 mm], [board_back - slot_gap, -32.9 mm], [board_back - slot_gap, -27.3 mm], [19.5 mm, -27.3 mm]]) + polygon([[19.5 mm, -17 mm], [board_back - slot_gap, -17 mm], [board_back - slot_gap, -10.8 mm], [19.5 mm, -10.8 mm]]) }
+  contact_backs = extrude(back_plan, 3.9 mm)
+  sketch front_plan on contact_posts.top { fronts = polygon([[board_back + case_small_t + slot_gap, -32.9 mm], [25.45 mm, -32.9 mm], [25.45 mm, -27.3 mm], [board_back + case_small_t + slot_gap, -27.3 mm]]) + polygon([[board_back + case_small_t + slot_gap, -17 mm], [25.45 mm, -17 mm], [25.45 mm, -10.8 mm], [board_back + case_small_t + slot_gap, -10.8 mm]]) }
+  contact_fronts = extrude(front_plan, 2.8 mm)
+  // 溝の口を広げ、底板を閉じるときに基板が入りやすくする。
+  slot_lead = chamfer(edges(contact_backs.top, contact_backs.right) + edges(contact_fronts.top, contact_fronts.left), 0.5 mm)
+  // 傾けたセンサー基板の下の縁を逃がすくぼみ。
+  sketch sensor_relief_plan on lid.top { outline = rect(37.8 mm, 3 mm, center: [-0.55 mm, -82.9 mm], corner: 0.5 mm) }
+  sensor_relief = cut(sensor_relief_plan, depth: 0.9 mm)
+  // ボールの下の端を逃がすくぼみ。
+  sketch ball_relief_plan on lid.top { outline = circle(d: 15 mm, center: [0, case.ball_y]) }
+  ball_relief = cut(ball_relief_plan, depth: 0.7 mm)
+
+  screw_holes = hole(lid.bottom, at: [[22.9 mm, 1.8 mm], [-22.9 mm, 1.8 mm], [22.9 mm, 89.2 mm], [-23.3 mm, 82 mm], [22.9 mm, 68 mm], [-22.9 mm, 68 mm], [43.5 mm, 124.9 mm], [-43.5 mm, 124.9 mm]], d: 2.3 mm, countersink_d: 4.2 mm)
+  let keyhole = formula(is: circle(d: 8 mm, center: [7 mm, 0]) + rect(9.3 mm, 4.6 mm, center: [2.35 mm, 0]) - circle(d: 1.2 mm, center: [2.8 mm, 2.35 mm]) + rect(9.7 mm, 0.8 mm, center: [2.15 mm, 3.9 mm]) + rect(1.8 mm, 3.2 mm, center: [5.1 mm, 2.7 mm]))
+  sketch foot_plan on xy {
+    key_0 = move(turn(keyhole(), 180 deg), by: [14 mm, -17.5 mm])
+    key_1 = move(keyhole(), by: [-14 mm, -17.5 mm])
+  }
+  foot_slots = cut(foot_plan)
+  pad_seats = hole(lid.bottom, at: [[36 mm, 119.5 mm], [-36 mm, 119.5 mm], [8 mm, 36 mm], [-8 mm, 36 mm]], d: 8.4 mm, depth: 0.5 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seats = axis(screw_holes, at: lid.bottom)
+  frame pad_places = axis(pad_seats, at: lid.bottom)
+  frame foot_right = place(origin: [14 mm, -17.5 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot_left = place(origin: [-14 mm, -17.5 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

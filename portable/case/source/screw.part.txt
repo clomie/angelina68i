@@ -1,0 +1,13 @@
+partdown 3
+part "皿タッピンねじ M2" {
+  material "304 stainless"
+  color "#b9bcbe"
+  bought
+  designation "皿タッピンねじ M2 x {length:mm} (樹脂用)"
+  param length = 10 mm in 5..10 mm "長さ"
+  sketch shank_plan on xy { outline = circle(d: 2 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  sketch head_plan on xz { half = polygon([[0, 0], [1.9 mm, 0], [1.9 mm, -0.2 mm], [0.9 mm, -1.2 mm], [0, -1.2 mm]]) }
+  head_cone = revolve(head_plan, axis: y)
+  frame head = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

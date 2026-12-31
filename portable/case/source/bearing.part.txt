@@ -1,0 +1,11 @@
+partdown 3
+part "支えの小球" {
+  material "Zirconia" (density: 6000 kg/m3)
+  color "#f2f1ec"
+  bought
+  designation "セラミック球 3 mm"
+  param d = 3 mm in 2..3 mm "直径"
+  sketch half_plan on xz { half = path([0, -d / 2], arc([0, d / 2], through: [d / 2, 0])) }
+  ball = revolve(half_plan, axis: y)
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

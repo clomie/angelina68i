@@ -1,0 +1,28 @@
+partdown 3
+part "接点基板" {
+  material "FR-4" (density: 1850 kg/m3)
+  color "#3f6b57"
+  bought
+  designation "接点基板 rev 0.1 (8 極の磁石付き接点を載せたもの)"
+  // 右手側と中央側で同じ基板を使う。壁と平行に立て、接点を窓へ通す。部品面は +z。
+  use case = part("right-case.part")
+  // オスは 1、メスは 0。
+  param male: count = 1 in 0..1 "中央側 (オス) は 1、右手側 (メス) は 0"
+  let board_t = case.small_t
+  sketch board_plan on xy { outline = polygon([[-14.8 mm, 1.9 mm], [14.8 mm, 1.9 mm], [14.8 mm, -2.6 mm], [8.1 mm, -2.6 mm], [8.1 mm, -7.4 mm], [-1.6 mm, -7.4 mm], [-1.6 mm, -5 mm], [-14.8 mm, -5 mm]], corner: [0.5 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm]) }
+  board = extrude(board_plan, board_t, down: true)
+  sketch contact_plan on board.top { outline = rect(29.74 mm, 4 mm, corner: 0.8 mm) }
+  contact = extrude(contact_plan, 4 mm)
+  // オスのピンは面から 0.55 mm 出る。メスは面と同じ高さ。
+  sketch pin_plan on xy(3 mm) { pins = repeat(circle(d: 1.5 mm), at: row(from: [-8.89 mm, 0], to: [8.89 mm, 0], count: 8)) }
+  pins = extrude(pin_plan, 1.02 mm + 0.53 mm * male)
+  // 足は基板の裏へ約 0.3 mm 出る。
+  sketch leg_plan on board.bottom { legs = repeat(circle(d: 1.4 mm), at: row(from: [-8.89 mm, 0], to: [8.89 mm, 0], count: 8)) }
+  legs = extrude(leg_plan, 0.3 mm)
+  sketch ffc_plan on board.top { outline = rect(8.1 mm, 4.4 mm, center: [3.25 mm, -5.55 mm]) }
+  ffc = extrude(ffc_plan, 1.5 mm)
+  color contact "#3a3d40"
+  color pins + legs "#d8b45a"
+  color ffc "#ece7da"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

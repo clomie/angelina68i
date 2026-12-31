@@ -1,0 +1,13 @@
+partdown 3
+part "磁石" {
+  material "NdFeB" (density: 7500 kg/m3)
+  color "#c9ccce"
+  bought
+  designation "ネオジム磁石 直径 5 mm x 3 mm (N52)"
+  param d = 5 mm in 4..5 mm "直径"
+  param t = 3 mm in 2..3 mm "厚み"
+  // why: 上の面 (z の向き) を N 極とする。接着の前に、向かい合う磁石と引き合うかを確かめる。
+  sketch disc_plan on xy { outline = circle(d: d) }
+  disc = extrude(disc_plan, t)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

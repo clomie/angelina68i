@@ -1,0 +1,2 @@
+# 3D Builds が書き出した形なので、差分は畳んで表示する
+step/*.step linguist-generated

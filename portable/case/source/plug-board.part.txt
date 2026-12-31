@@ -1,0 +1,26 @@
+partdown 3
+part "プラグ基板" {
+  material "FR-4" (density: 1850 kg/m3)
+  color "#3f6b57"
+  bought
+  designation "プラグ基板 rev 0.1 (USB-C プラグ付き)"
+  // why: ケースに固定せず、枠の中で左右と下へ約 0.4 mm、上へ 0.2 mm 動く。印刷の誤差があっても右手の口に入るはず。
+  use case = part("right-case.part")
+  let board_t = case.small_t
+  sketch board_plan on xy { outline = polygon([[-7.8 mm, -6 mm], [2.7 mm, -6 mm], [2.7 mm, -9.4 mm], [5.2 mm, -9.4 mm], [5.2 mm, -6 mm], [7 mm, -6 mm], [7 mm, 6 mm], [5.2 mm, 6 mm], [5.2 mm, 9.4 mm], [2.7 mm, 9.4 mm], [2.7 mm, 6 mm], [-7.8 mm, 6 mm]], corner: [0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm]) }
+  board = extrude(board_plan, board_t, down: true)
+  sketch shell_plan on yz(1.12 mm) { outline = rect(8.25 mm, 2.4 mm, center: [0, 1.35 mm], corner: 1.15 mm) }
+  plug_shell = extrude(shell_plan, 13.18 mm)
+  sketch mouth_plan on yz(14.3 mm) { outline = rect(7.6 mm, 1.75 mm, center: [0, 1.35 mm], corner: 0.85 mm) }
+  plug_mouth = cut(mouth_plan, depth: 5 mm)
+  sketch foot_plan on board.top { feet = rect(3.8 mm, 10.6 mm, center: [4.5 mm, 0]) }
+  shell_feet = extrude(foot_plan, 0.3 mm)
+  // 裏の穴から流し込んだはんだの盛り上がり。高さは 0.3 mm までとして描く。
+  sketch solder_plan on board.bottom { bumps = repeat(circle(d: 1 mm), at: [[3.8 mm, 1.5 mm], [3.8 mm, -1.5 mm], [6.05 mm, 1.8 mm], [6.05 mm, -1.8 mm]]) }
+  solder_bumps = extrude(solder_plan, 0.3 mm)
+  color plug_shell + shell_feet + plug_mouth + solder_bumps "#c9ccce"
+  sketch socket_plan on board.top { outline = rect(4.25 mm, 6 mm, center: [-5.05 mm, 0]) }
+  socket = extrude(socket_plan, 2.95 mm)
+  color socket "#ece7da"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

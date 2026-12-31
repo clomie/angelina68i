@@ -1,0 +1,20 @@
+partdown 3
+part "クリック用キーキャップ" {
+  material "PBT" (density: 1380 kg/m3)
+  color "#e9e6de"
+  bought
+  designation "Tai-Hao THT (Tai-Hao Thins) キーキャップ 1.5u、MX 軸用"
+  // rough: 高さ 3.94 mm と、軸の先までの 5.5 mm は Tai-Hao の公開値。軸をスイッチに奥まで差したときの高さは、この値と図から計算した。スイッチの穴が浅いと、最大で約 0.5 mm 高くなる。軸のうちスイッチに入る部分は省いてある。
+  param top = 8.65 mm in 8.6..9.2 mm "板の上面からキーキャップの上面まで"
+  param tall = 3.94 mm in 3.8..4.1 mm "キーキャップ自体の高さ"
+  let w = 1.5 * 19.05 mm - 0.95 mm
+  // 原点は板の上面。
+  sketch skirt_plan on xy(top - tall) { outline = rect(w, 18.1 mm, corner: 1.4 mm) }
+  sketch crown_plan on xy(top) { outline = rect(w - 2.6 mm, 15.5 mm, corner: 2 mm) }
+  body = loft([skirt_plan, crown_plan])
+  sketch inside_plan on xy(top - tall) { outline = rect(w - 1.4 mm, 16.7 mm, corner: 0.8 mm) }
+  sketch inside_top on xy(top - 2.25 mm) { outline = rect(w - 2.6 mm, 15.5 mm, corner: 0.8 mm) }
+  inside = cut(loft: [inside_plan, inside_top])
+  soft = fillet(edges(body.end, body.sides), 0.7 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
