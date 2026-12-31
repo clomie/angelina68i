@@ -12,6 +12,7 @@ import (
 	"math"
 	"math/rand/v2"
 	"os"
+	"slices"
 	"sort"
 )
 
@@ -26,6 +27,9 @@ const (
 	eps       = 1e-6
 	viaCost   = 14.0
 	turnCost  = 0.6
+	// shortYield は、short のネットが重なりを避ける強さである。1 だとほかのネットと同じになる。
+	shortYield = 0.2
+	dropReach  = 1.5
 )
 
 type point [2]float64
@@ -53,6 +57,14 @@ type input struct {
 	NoVia [][]point `json:"noVia"`
 	// Metal は、配線が近づけない金属である。端子ではないため、ここへは線をつながない。
 	Metal []pad `json:"metal"`
+	// Chains は、線を通す端子の順番である。ネット名ごとに、端子を「部品.番号」で並べる。
+	Chains map[string][]string `json:"chains"`
+	// Short は、遠回りさせたくないネットの名前である。重なったときに、ほかのネットのほうが場所を譲る。
+	Short []string `json:"short"`
+	// Drops は、反対の面のベタへ下りるビアをすぐ横に置く端子である。「部品.番号」で書く。
+	Drops []string `json:"drops"`
+	// Seed は、引く順番を決める最初の番号である。
+	Seed int `json:"seed"`
 }
 
 type segment struct {
@@ -146,6 +158,9 @@ type router struct {
 	histVia   []float32
 	names     []string
 	pads      map[int][]pad
+	chains    map[string][]string
+	short     []string
+	drops     []string
 }
 
 func (r *router) at(i int) point {
@@ -186,7 +201,7 @@ func newRouter(in input) *router {
 		x0, y0 = math.Min(x0, p[0]), math.Min(y0, p[1])
 		x1, y1 = math.Max(x1, p[0]), math.Max(y1, p[1])
 	}
-	r := &router{x0: math.Floor(x0), y0: math.Floor(y0), pads: map[int][]pad{}, names: []string{""}}
+	r := &router{x0: math.Floor(x0), y0: math.Floor(y0), pads: map[int][]pad{}, names: []string{""}, chains: in.Chains, short: in.Short, drops: in.Drops}
 	r.w, r.h = int((x1-r.x0)/grid)+2, int((y1-r.y0)/grid)+2
 	n := r.w * r.h
 	for l := range 2 {
@@ -354,105 +369,173 @@ func (r *router) connect(net int, pressure float64, s *scratch) (route1, bool) {
 		}
 	}
 	var out route1
-	tree := append([]int(nil), groups[0]...)
 	done := make([]bool, len(pads))
-	done[0] = true
-	id := int32(net)
-	for left := len(pads) - 1; left > 0; left-- {
-		s.run++
-		x0, y0, x1, y1 := r.w, r.h, 0, 0
-		for i, g := range groups {
-			if done[i] {
-				continue
-			}
-			for _, v := range g {
-				s.target[v] = s.run*1000 + int32(i)
-				x, y := v%n%r.w, v%n/r.w
-				x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x), max(y1, y)
-			}
+	// 順番の決まった端子は、前の端子から次の端子へ 1 本ずつ引く。枝分かれさせないため、前に引いた線には近づけない。
+	var tree []int
+	used := map[int]bool{}
+	chain := r.chains[r.names[net]]
+	for k, name := range chain {
+		at := slices.IndexFunc(pads, func(p pad) bool { return p.Ref+"."+p.Num == name })
+		if at < 0 {
+			panic("順番に書いた端子が無い: " + name)
 		}
-		guess := func(v int) float64 {
-			x, y := v%n%r.w, v%n/r.w
-			dx, dy := float64(max(x0-x, x-x1, 0)), float64(max(y0-y, y-y1, 0))
-			return math.Max(dx, dy) + (math.Sqrt2-1)*math.Min(dx, dy)
+		done[at] = true
+		tree = append(tree, groups[at]...)
+		if k == 0 {
+			continue
 		}
-		q := queue{}
-		for _, v := range tree {
-			s.stamp[v], s.g[v], s.from[v], s.dir[v] = s.run, 0, -1, -1
-			q = append(q, item{guess(v), v})
+		before := slices.IndexFunc(pads, func(p pad) bool { return p.Ref+"."+p.Num == chain[k-1] })
+		for _, v := range groups[before] {
+			delete(used, v)
 		}
-		heap.Init(&q)
-		goal := -1
-		for q.Len() > 0 {
-			it := heap.Pop(&q).(item)
-			v := it.node
-			if it.f > s.g[v]+guess(v)+1e-9 {
-				continue
-			}
-			if s.target[v]/1000 == s.run {
-				goal = v
-				break
-			}
-			l, i := v/n, v%n
-			x, y := i%r.w, i/r.w
-			push := func(to int, cost float64, d int8) {
-				g := s.g[v] + cost
-				if s.stamp[to] != s.run || g < s.g[to]-1e-9 {
-					s.stamp[to], s.g[to], s.from[to], s.dir[to] = s.run, g, int32(v), d
-					heap.Push(&q, item{g + guess(to), to})
-				}
-			}
-			for d, st := range steps {
-				nx, ny := x+st[0], y+st[1]
-				if nx < 0 || ny < 0 || nx >= r.w || ny >= r.h {
-					continue
-				}
-				j := ny*r.w + nx
-				if o := r.fixedTrack[l][j]; o != 0 && o != id {
-					continue
-				}
-				// 逆向きの 1 歩は、行き先の点から見た 4 方向のどれかと同じ線である。
-				from, k := i, d
-				if d >= 4 {
-					from, k = j, d-4
-				}
-				if o := r.fixedStep[l][k][from]; o != 0 && o != id {
-					continue
-				}
-				length := 1.0
-				if st[0] != 0 && st[1] != 0 {
-					length = math.Sqrt2
-				}
-				// 表は縦、裏は横を優先すると、列と行が交差しやすくなる。
-				if (l == 0 && st[1] == 0) || (l == 1 && st[0] == 0) {
-					length *= 1.15
-				}
-				cost := length*(1+float64(r.histTrack[l][j])) + pressure*float64(r.usedTrack[l][j])
-				if s.dir[v] >= 0 && s.dir[v] != int8(d) {
-					cost += turnCost
-				}
-				push(l*n+j, cost, int8(d))
-			}
-			if o := r.fixedVia[i]; o == 0 || o == id {
-				if t := r.fixedTrack[1-l][i]; t == 0 || t == id {
-					push((1-l)*n+i, viaCost*(1+float64(r.histVia[i]))+pressure*4*float64(r.usedVia[i])+pressure*float64(r.usedTrack[1-l][i]), -1)
-				}
-			}
-		}
-		if goal < 0 {
+		path, _ := r.search(int32(net), pressure, s, groups[before], map[int][]int{at: groups[at]}, used)
+		if path == nil {
 			return out, false
-		}
-		hit := int(s.target[goal] % 1000)
-		var path []int
-		for v := goal; v >= 0; v = int(s.from[v]) {
-			path = append(path, v)
 		}
 		out.paths = append(out.paths, path)
 		tree = append(tree, path...)
-		tree = append(tree, groups[hit]...)
+		for _, v := range path {
+			for _, d := range trackTrack {
+				if x, y := v%n%r.w+d[0], v%n/r.w+d[1]; x >= 0 && y >= 0 && x < r.w && y < r.h {
+					used[v/n*n+y*r.w+x] = true
+				}
+			}
+		}
+	}
+	for i, p := range pads {
+		if len(p.Layers) > 1 || !slices.Contains(r.drops, p.Ref+"."+p.Num) {
+			continue
+		}
+		// 反対の面で端子から dropReach 以内にある点を、行き先にする。
+		var under []int
+		r.around(p.Poly, dropReach, func(at int, q point) {
+			if distance(q, p.Poly) < dropReach {
+				under = append(under, (1-p.Layers[0])*r.w*r.h+at)
+			}
+		})
+		path, _ := r.search(int32(net), pressure, s, groups[i], map[int][]int{i: under}, nil)
+		if path == nil {
+			return out, false
+		}
+		out.paths = append(out.paths, path)
+		groups[i] = append(groups[i], path...)
+	}
+	if len(chain) == 0 {
+		tree, done[0] = append(tree, groups[0]...), true
+	}
+	for {
+		targets := map[int][]int{}
+		for i, g := range groups {
+			if !done[i] {
+				targets[i] = g
+			}
+		}
+		if len(targets) == 0 {
+			return out, true
+		}
+		path, hit := r.search(int32(net), pressure, s, tree, targets, nil)
+		if path == nil {
+			return out, false
+		}
+		out.paths = append(out.paths, path)
+		tree = append(append(tree, path...), groups[hit]...)
 		done[hit] = true
 	}
-	return out, true
+}
+
+// search は、tree から targets のどれかまでの最短経路と、着いた端子の番号を返す。avoid の点は通らない。
+func (r *router) search(id int32, pressure float64, s *scratch, tree []int, targets map[int][]int, avoid map[int]bool) ([]int, int) {
+	n := r.w * r.h
+	yield := 1.0
+	if slices.Contains(r.short, r.names[id]) {
+		yield = shortYield
+	}
+	pressure *= yield
+	s.run++
+	x0, y0, x1, y1 := r.w, r.h, 0, 0
+	for i, g := range targets {
+		for _, v := range g {
+			s.target[v] = s.run*1000 + int32(i)
+			x, y := v%n%r.w, v%n/r.w
+			x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x), max(y1, y)
+		}
+	}
+	guess := func(v int) float64 {
+		x, y := v%n%r.w, v%n/r.w
+		dx, dy := float64(max(x0-x, x-x1, 0)), float64(max(y0-y, y-y1, 0))
+		return math.Max(dx, dy) + (math.Sqrt2-1)*math.Min(dx, dy)
+	}
+	q := queue{}
+	for _, v := range tree {
+		s.stamp[v], s.g[v], s.from[v], s.dir[v] = s.run, 0, -1, -1
+		q = append(q, item{guess(v), v})
+	}
+	heap.Init(&q)
+	goal := -1
+	for q.Len() > 0 {
+		it := heap.Pop(&q).(item)
+		v := it.node
+		if it.f > s.g[v]+guess(v)+1e-9 {
+			continue
+		}
+		if s.target[v]/1000 == s.run {
+			goal = v
+			break
+		}
+		l, i := v/n, v%n
+		x, y := i%r.w, i/r.w
+		push := func(to int, cost float64, d int8) {
+			g := s.g[v] + cost
+			if s.stamp[to] != s.run || g < s.g[to]-1e-9 {
+				s.stamp[to], s.g[to], s.from[to], s.dir[to] = s.run, g, int32(v), d
+				heap.Push(&q, item{g + guess(to), to})
+			}
+		}
+		for d, st := range steps {
+			nx, ny := x+st[0], y+st[1]
+			if nx < 0 || ny < 0 || nx >= r.w || ny >= r.h {
+				continue
+			}
+			j := ny*r.w + nx
+			if o := r.fixedTrack[l][j]; o != 0 && o != id || avoid[l*n+j] {
+				continue
+			}
+			// 逆向きの 1 歩は、行き先の点から見た 4 方向のどれかと同じ線である。
+			from, k := i, d
+			if d >= 4 {
+				from, k = j, d-4
+			}
+			if o := r.fixedStep[l][k][from]; o != 0 && o != id {
+				continue
+			}
+			length := 1.0
+			if st[0] != 0 && st[1] != 0 {
+				length = math.Sqrt2
+			}
+			// 表は縦、裏は横を優先すると、列と行が交差しやすくなる。
+			if (l == 0 && st[1] == 0) || (l == 1 && st[0] == 0) {
+				length *= 1.15
+			}
+			cost := length*(1+yield*float64(r.histTrack[l][j])) + pressure*float64(r.usedTrack[l][j])
+			if s.dir[v] >= 0 && s.dir[v] != int8(d) {
+				cost += turnCost
+			}
+			push(l*n+j, cost, int8(d))
+		}
+		if o := r.fixedVia[i]; (o == 0 || o == id) && !avoid[(1-l)*n+i] {
+			if t := r.fixedTrack[1-l][i]; t == 0 || t == id {
+				push((1-l)*n+i, viaCost*(1+yield*float64(r.histVia[i]))+pressure*4*float64(r.usedVia[i])+pressure*float64(r.usedTrack[1-l][i]), -1)
+			}
+		}
+	}
+	if goal < 0 {
+		return nil, 0
+	}
+	var path []int
+	for v := goal; v >= 0; v = int(s.from[v]) {
+		path = append(path, v)
+	}
+	return path, int(s.target[goal] % 1000)
 }
 
 type footprint struct {
@@ -652,7 +735,7 @@ func main() {
 	var order []int
 	var routes map[int]route1
 	clean := false
-	for seed := 0; seed < *tries && !clean; seed++ {
+	for seed := in.Seed; seed < in.Seed+*tries && !clean; seed++ {
 		r, order, routes, clean = solve(in, *limit, seed)
 	}
 	n := r.w * r.h

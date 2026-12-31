@@ -5,7 +5,7 @@ import uuid
 
 import kicad
 import sexpr
-from hands import HANDS, ROOT, XIAO, XIAO_GPIO, old_keys
+from hands import ESD, HANDS, ROOT, XIAO, XIAO_GPIO, old_keys
 from sexpr import Q
 
 NS = uuid.UUID('6f0b3c52-5d0e-4f7c-9a53-68a1b2c3d4e5')
@@ -127,6 +127,8 @@ LCSC = {
     'pullup': 'C22935',  # 1 MΩ 0603
     'reset': 'C49234124',  # 3 x 4 x 2 mm。手はんだでは、代わりに穴に通す TS-1136-4.3 を使える
     'fpc': 'C2856797',  # FPC-05F-8PH20
+    'esd': 'C7519',  # USBLC6-2SC6。高さは最大 1.45 mm
+    'rail': 'C15849',  # 1 uF 0603
 }
 
 
@@ -186,6 +188,12 @@ def build(hand):
              text_at=(cx + 57, cy - 2))
         s.note('接点の基板へ行く FFC。接点の 3.3 V は、短絡したときに F1 が切れるようにする。', (cx - 12, cy + 22), 1.5)
         s.flag('3V3_EXT', (cx + 78.74, cy - 5.08))
+        # 外に出る接点から入った静電気を、モジュールの手前で GND と 3.3 V へ逃がす。C1 は 3.3 V の側で受ける。
+        for i, (ref, (upper, lower)) in enumerate(ESD.items()):
+            part(ref, 'portable:USBLC6-2SC6', 'USBLC6-2SC6', 'portable:SOT-23-6_Long', (cx + 101.6 + 38.1 * i, cy + 20.32),
+                 {'1': upper, '2': 'GND', '3': lower, '4': lower, '5': '3V3_EXT', '6': upper}, lcsc='esd', text_at=(cx + 96 + 38.1 * i, cy + 10))
+        part('C1', 'Device:C', '1uF', 'portable:C_0603_1608Metric_Long', (cx + 82.55, cy + 20.32), {'1': '3V3_EXT', '2': 'GND'}, lcsc='rail',
+             text_at=(cx + 85.09, cy + 18))
     else:
         part('J3', 'Connector_Generic:Conn_01x02', 'CONTACT 5V', 'portable:WirePads_1x02', (cx, cy), {'1': '5V_IN', '2': 'GND'}, rot=180,
              text_at=(cx - 4, cy - 7), bom=False)

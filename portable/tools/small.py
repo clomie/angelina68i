@@ -51,6 +51,14 @@ USB_LINK = {'1': 'GND', '2': 'VBUS', '3': 'USB_DM', '4': 'USB_DP', 'MP': 'GND'}
 BOARDS = {
     'centre': {
         'wide': ('VBUS_IN', 'VBUS', '5V_LEFT'),
+        # 配線プログラムに渡す指定。意味は tools/route/main.go の input に書いてある。
+        # 静電気の保護部品は、線が端子を通り抜けるようにつなぐ。枝の先に付けると効きが落ちる。
+        'chains': {'USB_DP': ['J1.A6', 'U1.1', 'U1.6', 'J6.4'], 'USB_DM': ['J1.A7', 'U1.3', 'U1.4', 'J6.3'],
+                   'SDIO': ['J3.4', 'U2.6', 'U2.1', 'J4.4'], 'SCLK': ['J3.3', 'U2.4', 'U2.3', 'J4.3'],
+                   'MOTION': ['J3.6', 'U3.6', 'U3.1', 'J4.6'], 'CS': ['J3.5', 'U3.4', 'U3.3', 'J4.5']},
+        'short': ('USB_DP', 'USB_DM', 'SDIO', 'SCLK', 'MOTION', 'CS', '3V3_EXT'),
+        'drops': ('U1.2', 'U2.2', 'U3.2', 'C1.2'),
+        'seed': 26,
         'tight': ('J1', 0.15),  # USB4085 は端子の間隔が狭く、銅どうしの間が 0.15 mm になる
         'title': '中央の主基板', 'mark': 'CENTRE rev 0.1', 'mark_at': (-14.5, 14.2, 0),
         # 後ろの中央の張り出しは、USB-C コネクターの前の足を載せるためにある。
@@ -75,6 +83,12 @@ BOARDS = {
                    {'1': '5V_LEFT', '2': 'GND', '3': 'DET'}, (-22.074, 19.2, 270)),
             'J3': ('Connector_Generic_MountingPin:Conn_01x08_MountingPin', 'TO CONTACT', 'portable:FPC_XUNPU_05FB-8PH20', 'C2856828',
                    numbered(LINK, MP='GND'), (1.5, 22.25, 90)),
+            # 接点から入った静電気を、センサーの手前で GND と 3.3 V へ逃がす。クリックの線の先はスイッチだけなので、守らない。
+            'U2': ('portable:USBLC6-2SC6', 'USBLC6-2SC6', 'portable:SOT-23-6_Long', 'C7519',
+                   {'1': 'SDIO', '2': 'GND', '3': 'SCLK', '4': 'SCLK', '5': '3V3_EXT', '6': 'SDIO'}, (-5.5, 23.5, 0)),
+            'U3': ('portable:USBLC6-2SC6', 'USBLC6-2SC6', 'portable:SOT-23-6_Long', 'C7519',
+                   {'1': 'MOTION', '2': 'GND', '3': 'CS', '4': 'CS', '5': '3V3_EXT', '6': 'MOTION'}, (-5.5, 19.5, 0)),
+            'C1': ('Device:C', '1uF', C0603, 'C15849', {'1': '3V3_EXT', '2': 'GND'}, (-9.5, 24, 90)),
             'J4': (SH6[0], 'TO SENSOR', SH6[1], SH6[2], numbered(SENSOR_BUS, MP='GND'), (-12, 30.1, 0)),
             'J5': (SH4[0], 'TO CLICK', SH4[1], SH4[2], CLICK_LINK, (-2.75, 30.1, 0)),
             'J6': (SH4[0], 'TO PLUG', SH4[1], SH4[2], USB_LINK, (5.75, 30.1, 0)),

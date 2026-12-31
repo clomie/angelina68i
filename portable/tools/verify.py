@@ -38,7 +38,7 @@ def edge_distance(board):
 
 
 def under_module(board):
-    """モジュールの裏に露出した金属と、その下を通る別の配線との距離が 0.1 mm 未満のものを返す。"""
+    """モジュールの裏に露出した金属と、その下にある別の配線やビアとの距離が 0.1 mm 未満のものを返す。"""
     module = board.FindFootprintByReference('U1')
     at, a = module.GetPosition(), math.radians(module.GetOrientationDegrees())
     # 中心の x と y、幅と奥行きの半分、角の丸みの半径、ネット名。
@@ -49,8 +49,10 @@ def under_module(board):
             x = module.FindPadByNumber(str(number)).GetFPRelativePosition()
             metal.append((pcbnew.ToMM(x.x), math.copysign(7.62, x.y), 0, 0, 0.72, module.FindPadByNumber(str(number)).GetNetname()))
     for t in board.GetTracks():
-        if t.Type() == pcbnew.PCB_VIA_T or t.GetLayer() != pcbnew.F_Cu:
+        via = t.Type() == pcbnew.PCB_VIA_T
+        if not via and t.GetLayer() != pcbnew.F_Cu:
             continue
+        width = pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu) if via else t.GetWidth())
         ends = []
         for p in (t.GetStart(), t.GetEnd()):
             dx, dy = pcbnew.ToMM(p.x - at.x), pcbnew.ToMM(p.y - at.y)
@@ -60,9 +62,9 @@ def under_module(board):
                 continue
             for i in range(101):
                 u, v = (ends[0][k] + (ends[1][k] - ends[0][k]) * i / 100 for k in (0, 1))
-                gap = math.hypot(max(abs(u - x) - w, 0), max(abs(v - y) - h, 0)) - radius - pcbnew.ToMM(t.GetWidth()) / 2
+                gap = math.hypot(max(abs(u - x) - w, 0), max(abs(v - y) - h, 0)) - radius - width / 2
                 if gap < 0.1:
-                    yield f'{t.GetNetname()} の配線が、モジュール裏の金属 ({x:.2f}, {y:.2f}) の下を通っている'
+                    yield f'{t.GetNetname()} の{"ビア" if via else "配線"}が、モジュール裏の金属 ({x:.2f}, {y:.2f}) の下にある'
                     break
 
 

@@ -45,9 +45,12 @@ part "中央の主基板" {
   color sockets "#ece7da"
   sketch chip_plan on board.top { chips = rect(2.9 mm, 2.8 mm, center: [0, -12.2 mm]) + rect(2.9 mm, 2.4 mm, center: [-14.5 mm, -17.5 mm]) }
   chips = extrude(chip_plan, 1.2 mm)
-  sketch small_plan on board.top { small = repeat(rect(0.9 mm, 1.7 mm), at: [[2.9 mm, -8.6 mm], [-2.9 mm, -8.6 mm], [-10.5 mm, -19 mm]]) + repeat(rect(1.7 mm, 0.9 mm), at: [[5.5 mm, -13 mm], [-14.5 mm, -21.5 mm]]) }
+  // 接点の信号線を静電気から守る部品 2 個。
+  sketch esd_plan on board.top { outline = repeat(rect(2.8 mm, 2.9 mm), at: [[-5.5 mm, -23.5 mm], [-5.5 mm, -19.5 mm]]) }
+  esd_parts = extrude(esd_plan, 1.45 mm)
+  sketch small_plan on board.top { small = repeat(rect(0.9 mm, 1.7 mm), at: [[2.9 mm, -8.6 mm], [-2.9 mm, -8.6 mm], [-10.5 mm, -19 mm], [-9.5 mm, -24 mm]]) + repeat(rect(1.7 mm, 0.9 mm), at: [[5.5 mm, -13 mm], [-14.5 mm, -21.5 mm]]) }
   small_parts = extrude(small_plan, 0.6 mm)
-  color chips + small_parts "#3a3d40"
+  color chips + esd_parts + small_parts "#3a3d40"
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame screw_seats = axis(screw_holes, at: board.bottom)
 }

@@ -113,7 +113,9 @@ def placements(hand, spec):
 COMMON = {'Q1': (47.6, -7.3, 0, True), 'R1': (51.5, -11.8, 0, True), 'SW101': (52.5, -1.3, 0, True), 'SW102': (57, -8.7, 0, True)}
 # J1 の y は、0.5 mm 間隔の端子が配線の格子 (0.25 mm) に乗る値にする。外れると、端子の間から線を出せない。
 HANDS['right']['parts'] = {**COMMON, 'U1': (40, -43, 180, False), 'J1': (38.6, -29.265, 90, True), 'J2': (51.3, -5.5, 0, False),
-                           'F1': (43.6, -31, 0, True)}
+                           # 底板へ差す足の頭が (37.7, -20.5) の奥を通り、そこでは 1.1 mm しか空かないため、次の部品は手前に置く。
+                           'U2': (37.75, -37, 270, True), 'U3': (44, -32.5, 270, True), 'U4': (44.5, -26.75, 180, True),
+                           'C1': (40.75, -41, 0, True), 'F1': (41.25, -39.25, 0, True)}
 HANDS['left']['parts'] = {**COMMON, 'U1': (40, -43, 0, False), 'J2': (53.3, -5.5, 0, False), 'J3': (36.4, -20.2, 0, False),
                           'D101': (44, -29, 90, True)}
 
@@ -274,7 +276,7 @@ def assemble(name, where, screws, shape, hide, small=False):
 def build(hand):
     spec = HANDS[hand]
     board = assemble(hand, placements(hand, spec), [to_board(x, y) for x, y in spec['screws']], board_shape(spec),
-                     lambda ref: ref[0] == 'D' or ref in ('F1', 'J1', 'J2', 'Q1', 'R1', 'SW101'))
+                     lambda ref: ref[0] == 'D' or ref in ('C1', 'F1', 'J1', 'J2', 'Q1', 'R1', 'SW101', 'U2', 'U3', 'U4'))
     zone(board, antenna(spec), (pcbnew.F_Cu, pcbnew.B_Cu), keepout=True, name='antenna')
     for area in shell(board.FindFootprintByReference('U1')):
         zone(board, area, (pcbnew.F_Cu,), keepout=True, name='usb-shell')

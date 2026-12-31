@@ -160,8 +160,9 @@ def hand():
 
 
 def main():
-    shutil.rmtree(OUT, ignore_errors=True)
+    # output/case/ には、ケースの STEP と STL がある。
     for folder in ('gerber', 'assembly', 'hand'):
+        shutil.rmtree(os.path.join(OUT, folder), ignore_errors=True)
         os.makedirs(os.path.join(OUT, folder))
     for name in SINGLE + ['panel']:
         gerber(name)
