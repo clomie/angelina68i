@@ -30,6 +30,7 @@ angelina68i のキー配置のまま、左手・右手・中央の 3 つに分�
 
 `tools/build.sh` を実行すると、KiCad で手直しした内容は上書きされる。
 実行には macOS の KiCad 10 と Go が要る。
+`tools/check.sh`・`tools/make_panel.py`・`tools/make_fab.py` は、KiCad の公式コンテナー (Linux) でも動く。
 
 ## 部品
 
@@ -197,7 +198,11 @@ JST SH のケーブルは、両端の同じ番号がつながる品に限る。
 
 ## 発注
 
-`tools/make_fab.py` を実行すると、次のファイルができる。
+発注に使うファイルは、GitHub Actions の「[portable の発注用データ](https://github.com/clomie/angelina68i/actions/workflows/portable-fab.yml)」で作る。
+`portable/` を変更した PR と、master への push で自動で動く。Actions の画面から手で動かすこともできる。
+設計チェックに通ったときだけ、実行結果のページの Artifacts に `portable-fab` ができる。ダウンロードには GitHub へのログインが要る。90 日たつと消えるため、そのときはもう一度動かす。
+
+手元で作るときは、KiCad 付属の Python で `tools/make_panel.py` と `tools/make_fab.py` を順に実行する。どちらの方法でも次のファイルができる。
 
 | 場所 | 内容 |
 |---|---|

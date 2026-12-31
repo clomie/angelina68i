@@ -1,0 +1,44 @@
+name: portable の発注用データ
+
+on:
+  push:
+    branches: [master]
+    paths: ['portable/**', '!portable/case/**', 'pcb/angelina_integrated.kicad_pcb', '.github/workflows/portable-fab.yml']
+  pull_request:
+    paths: ['portable/**', '!portable/case/**', 'pcb/angelina_integrated.kicad_pcb', '.github/workflows/portable-fab.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      # 設計に使っている KiCad と同じ版にそろえる。
+      image: kicad/kicad:10.0.9
+      options: --user root
+    steps:
+      - uses: actions/checkout@v7
+      # KiCad を初めて起動したときに作られる部品ライブラリの一覧を、先に置く。無いと、設計チェックが標準の部品を見つけられない。
+      - name: KiCad の準備
+        run: |
+          mkdir -p "$HOME/.config/kicad/10.0"
+          cp /usr/share/kicad/template/fp-lib-table /usr/share/kicad/template/sym-lib-table "$HOME/.config/kicad/10.0/"
+      - name: 設計チェック
+        run: portable/tools/check.sh
+      # 並べた板は、それぞれの基板から作り直す。基板だけを直して並べ直すのを忘れても、古い板を注文せずに済む。
+      - name: 発注用データの書き出し
+        run: |
+          python3 portable/tools/make_panel.py
+          python3 portable/tools/make_fab.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: portable-fab
+          path: portable/output/
+          if-no-files-found: error
