@@ -51,6 +51,9 @@ def side_case(s):
     hollow = grow(grow(room - solid, -0.7), 0.7)  # 1.4 mm より細い所は埋める
     part = cut(part, between(hollow, plate_top - plate_t, deck_z))
 
+    # 基板を外側へずらして入れるときに、キーを読む IC の足の肩がキーの囲いの壁に当たらないようにする
+    part = cut(part, between(rect(chip_x + 4.65 + port_shift - 37, 36.9, (s * (chip_x + 4.65 + port_shift + 37) / 2, chip_y)), pcb_top, pcb_top + 5.6))
+
     # 底板は壁の内側に落とし込み、横から継ぎ目を見せない
     # 後ろの溝の口の下だけは縁を厚く残す。片手で持ち上げると、突起がここを押し下げる
     part = cut(part, between(outline.inset(rebate).face() - groove_sill(s), 0, floor_t))

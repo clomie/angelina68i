@@ -117,7 +117,7 @@ def placements(hand, spec):
 # ダイオードとソケットは裏に、ほかの部品は表に付ける。
 # IC の本体は口の基板のすぐ外側にある。基板は 2 mm 外側へずらして入れるため、そのときにも、キーを囲う壁に当たらない所を選んだ。
 # 左右の口の基板は同じ設計で、左手では 180 度回して使う。そのため、穴の並びも 180 度回る。
-DIP_X, DIP_Y = 41.5, dims.port_y - 20
+DIP_X, DIP_Y = dims.chip_x, dims.chip_y
 for turn, spec in ((0, HANDS['right']), (180, HANDS['left'])):
     way = 1 if turn == 0 else -1
     spec['parts'] = {'U1': (DIP_X - 3.81, DIP_Y + 16.51 * way, turn, False), 'C1': (32.2, -62.5, turn, False),

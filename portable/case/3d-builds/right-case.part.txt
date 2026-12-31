@@ -1,7 +1,7 @@
 partdown 3
 part "右手ケース" {
   // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
-  // 形の体積は 46964.89 mm3 である。
+  // 形の体積は 46962.66 mm3 である。
   material "PA12"
   color "#8f9190"
   made by print(process: "MJF")
@@ -27,6 +27,9 @@ part "右手ケース" {
   let deck_z = 17.6 mm
   let port_y = -43 mm
   let port_z = 9.2 mm
+  let chip_x = 41.5 mm
+  let chip_y = -63.5 mm
+  let port_shift = 2 mm
   let main_top = 5.2 mm
   let usb_z = 7.8 mm
   let module_y = -9.1 mm

@@ -33,10 +33,10 @@ part "右手基板" {
   diodes = extrude(diode_plan, 1.25 mm)
   // キーを読む IC (MCP23017、DIP 28 ピン)。why: ソケットを使うと高くなって天井に当たるため、基板に直接はんだ付けする。
   // 本体は実物では基板から約 0.5 mm 浮くが、基板に触れた形で描く。
-  sketch chip_plan on xy(case.pcb_top) { outline = rect(6.5 mm, 35.6 mm, center: [41.5 mm, -63 mm]) }
+  sketch chip_plan on xy(case.pcb_top) { outline = rect(6.5 mm, 35.6 mm, center: [case.chip_x, case.chip_y]) }
   chip = extrude(chip_plan, 5.08 mm)
   sketch leg_plan on xy(pcb_z - 1 mm) {
-    chip_legs = repeat(circle(d: 0.6 mm), at: [[37.69 mm, -46.49 mm], [37.69 mm, -49.03 mm], [37.69 mm, -51.57 mm], [37.69 mm, -54.11 mm], [37.69 mm, -56.65 mm], [37.69 mm, -59.19 mm], [37.69 mm, -61.73 mm], [37.69 mm, -64.27 mm], [37.69 mm, -66.81 mm], [37.69 mm, -69.35 mm], [37.69 mm, -71.89 mm], [37.69 mm, -74.43 mm], [37.69 mm, -76.97 mm], [37.69 mm, -79.51 mm], [45.31 mm, -46.49 mm], [45.31 mm, -49.03 mm], [45.31 mm, -51.57 mm], [45.31 mm, -54.11 mm], [45.31 mm, -56.65 mm], [45.31 mm, -59.19 mm], [45.31 mm, -61.73 mm], [45.31 mm, -64.27 mm], [45.31 mm, -66.81 mm], [45.31 mm, -69.35 mm], [45.31 mm, -71.89 mm], [45.31 mm, -74.43 mm], [45.31 mm, -76.97 mm], [45.31 mm, -79.51 mm]])
+    chip_legs = repeat(circle(d: 0.6 mm), at: [[37.69 mm, -46.99 mm], [37.69 mm, -49.53 mm], [37.69 mm, -52.07 mm], [37.69 mm, -54.61 mm], [37.69 mm, -57.15 mm], [37.69 mm, -59.69 mm], [37.69 mm, -62.23 mm], [37.69 mm, -64.77 mm], [37.69 mm, -67.31 mm], [37.69 mm, -69.85 mm], [37.69 mm, -72.39 mm], [37.69 mm, -74.93 mm], [37.69 mm, -77.47 mm], [37.69 mm, -80.01 mm], [45.31 mm, -46.99 mm], [45.31 mm, -49.53 mm], [45.31 mm, -52.07 mm], [45.31 mm, -54.61 mm], [45.31 mm, -57.15 mm], [45.31 mm, -59.69 mm], [45.31 mm, -62.23 mm], [45.31 mm, -64.77 mm], [45.31 mm, -67.31 mm], [45.31 mm, -69.85 mm], [45.31 mm, -72.39 mm], [45.31 mm, -74.93 mm], [45.31 mm, -77.47 mm], [45.31 mm, -80.01 mm]])
     capacitor_legs = repeat(circle(d: 0.6 mm), at: [[32.2 mm, -62.5 mm], [34.7 mm, -62.5 mm]])
   }
   legs = extrude(leg_plan, 1 mm + case.pcb_t + 2 mm)
