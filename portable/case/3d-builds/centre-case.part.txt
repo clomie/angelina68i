@@ -1,7 +1,7 @@
 partdown 3
 part "中央ケース" {
   // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
-  // 形の体積は 42681.71 mm3 である。
+  // 形の体積は 42649.56 mm3 である。
   material "PA12"
   color "#8f9190"
   made by print(process: "MJF")
@@ -26,17 +26,13 @@ part "中央ケース" {
   let body_h = 19.4 mm
   let deck_z = 17.6 mm
   let port_y = -43 mm
-  let port_z = 9 mm
+  let port_z = 9.2 mm
   let main_top = 5.2 mm
-  let usb_z = 6.8 mm
-  let module_y = -21.3 mm
-  let module_z = 7.8 mm
+  let usb_z = 7.8 mm
+  let module_y = -9.1 mm
   let switch_y = -2.75 mm
-  let switch_x = 52.5 mm
-  let main_switch_x = 13.2 mm
+  let main_switch_x = 14.6 mm
   let knob_rise = 2.2 mm
-  let reset_y = -2.55 mm
-  let reset_x = 72.4 mm
   let main_reset_y = -3.85 mm
   let main_reset_x = -15.2 mm
   let reset_rise = 2.55 mm
@@ -80,8 +76,8 @@ part "中央ケース" {
   frame dock_right = place(origin: [0 mm, 0 mm, 0 mm], z: [1, 0, 0], x: [0, 1, 0])
   frame dock_left = place(origin: [0 mm, 0 mm, 0 mm], z: [-1, 0, 0], x: [0, 1, 0])
   frame ball_axis = place(origin: [0 mm, -65 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame plug_right = place(origin: [20 mm, -43 mm, 7.65 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame plug_left = place(origin: [-20 mm, -43 mm, 7.65 mm], z: [0, 0, 1], x: [-1, 0, 0])
+  frame plug_right = place(origin: [20 mm, -43 mm, 7.85 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame plug_left = place(origin: [-20 mm, -43 mm, 7.85 mm], z: [0, 0, 1], x: [-1, 0, 0])
   frame magnet_a = place(origin: [34.874 mm, -3.2 mm, 9.6 mm], z: [1, 0, 0], x: [0, 1, 0])
   frame magnet_b = place(origin: [29.874 mm, -89.2 mm, 8 mm], z: [1, 0, 0], x: [0, 1, 0])
   frame magnet_c = place(origin: [-34.874 mm, -3.2 mm, 9.6 mm], z: [-1, 0, 0], x: [0, 1, 0])

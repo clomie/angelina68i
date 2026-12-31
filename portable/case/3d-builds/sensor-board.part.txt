@@ -3,7 +3,7 @@ part "センサー基板" {
   material "FR-4" (density: 1850 kg/m3)
   color "#3f6b57"
   bought
-  designation "センサー基板 rev 0.1 (センサー PMW3610DM-SUDU は手ではんだ付け)"
+  designation "センサー基板 rev 0.2 (細かい部品を実装した状態で発注。センサー PMW3610DM-SUDU は手ではんだ付け)"
   // 原点はセンサーの光学中心。部品面は +z で、ボールと反対を向く。
   use case = part("right-case.part")
   let board_t = case.small_t
@@ -22,9 +22,9 @@ part "センサー基板" {
   wire_holes = hole(board.top, at: [[-16.6 mm, 5 mm], [-16.6 mm, 3 mm], [-16.6 mm, 1 mm], [-16.6 mm, -1 mm], [-16.6 mm, -3 mm], [-16.6 mm, -5 mm]], d: 0.8 mm)
   // 上の帯に並ぶ電源の部品とコンデンサー、右の帯にあるコンデンサーと抵抗。
   sketch small_plan on board.top {
-    regulator = rect(2.3 mm, 2.2 mm, center: [-10.3 mm, 7.1 mm])
-    small_flat = repeat(rect(1.6 mm, 0.8 mm), at: [[0.6 mm, 7.6 mm], [3.95 mm, 7.6 mm], [-14.1 mm, 7.6 mm]])
-    large_flat = repeat(rect(2 mm, 1.25 mm), at: [[-2.95 mm, 7.6 mm], [7.7 mm, 7.6 mm], [14.2 mm, 7.4 mm], [13.9 mm, 4.35 mm]])
+    regulator = rect(2.3 mm, 2.9 mm, center: [-10.1 mm, 6.9 mm])
+    small_flat = repeat(rect(1.6 mm, 0.8 mm), at: [[0.6 mm, 7.6 mm], [3.95 mm, 7.6 mm], [7.3 mm, 7.6 mm], [-14.1 mm, 7.6 mm], [13.45 mm, 4.3 mm]])
+    large_flat = repeat(rect(2 mm, 1.25 mm), at: [[-2.95 mm, 7.6 mm], [14.2 mm, 7.4 mm]])
     upright = repeat(rect(0.8 mm, 1.6 mm), at: [[-7 mm, 7.55 mm], [13 mm, -3.6 mm], [14.85 mm, -3.6 mm], [16.7 mm, -3.6 mm]])
   }
   small_parts = extrude(small_plan, 1.2 mm)

@@ -1,12 +1,13 @@
 partdown 3
 part "電池" {
   color "#c8c9c4"
-  mass 5 g
+  mass 12 g
   bought
-  designation "保護回路付きリチウムポリマー電池 402030 (3.7 V、約 200 mAh)、20 × 30 × 4 mm 以内、PH 2 極のコネクター付き"
-  // why: 左右の基板をケースに入れるとき、電池は天板の下をくぐる。厚さ 5 mm の電池は当たる。中央の電池は、天井と主基板の間に入る。
-  sketch cell_plan on xy { outline = rect(20 mm, 30 mm, corner: 1.5 mm) }
-  cell = extrude(cell_plan, 4 mm)
+  designation "保護回路付きリチウムポリマー電池 (3.7 V)、40 × 26 × 6 mm 以内、PH 2 極のコネクター付き"
+  // why: 中央のクリック基板と底板の間に入る、いちばん大きい寸法で描いてある。
+  // rough: 国内で在庫のある店をまだ見つけていない。質量は、この大きさの電池から見込んだ値である。
+  sketch cell_plan on xy { outline = rect(40 mm, 26 mm, corner: 1.5 mm) }
+  cell = extrude(cell_plan, 6 mm)
   soft = fillet(edges(cell.top, cell.sides), 1 mm)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

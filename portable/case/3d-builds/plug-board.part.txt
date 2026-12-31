@@ -3,9 +3,9 @@ part "プラグ基板" {
   material "FR-4" (density: 1850 kg/m3)
   color "#3f6b57"
   bought
-  designation "プラグ基板 rev 0.1 (USB-C プラグ付き)"
+  designation "プラグ基板 rev 0.2 (部品をすべて実装した状態で発注)"
   // why: ケースに固定せず、枠の中で左右と下へ約 0.4 mm、上へ 0.2 mm 動く。印刷の誤差があっても左右の口に入るはず。
-  // 右手用と左手用は同じ基板である。左手用は、USB の信号の線を中央の主基板でつながない。
+  // 右手用と左手用は同じ基板である。USB-C の形のプラグに、3.3 V と、キーを読むための信号を通す。5 V と USB の信号は通らない。
   use case = part("right-case.part")
   let board_t = case.small_t
   sketch board_plan on xy { outline = polygon([[-8.7 mm, -6 mm], [2.7 mm, -6 mm], [2.7 mm, -9.4 mm], [5.2 mm, -9.4 mm], [5.2 mm, -6 mm], [7 mm, -6 mm], [7 mm, 6 mm], [5.2 mm, 6 mm], [5.2 mm, 9.4 mm], [2.7 mm, 9.4 mm], [2.7 mm, 6 mm], [-8.7 mm, 6 mm]], corner: [0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm]) }
@@ -13,21 +13,22 @@ part "プラグ基板" {
   sketch shell_plan on yz(1.12 mm) { outline = rect(8.25 mm, 2.4 mm, center: [0, 1.35 mm], corner: 1.15 mm) }
   plug_shell = extrude(shell_plan, 13.18 mm)
   sketch mouth_plan on yz(14.3 mm) { outline = rect(7.6 mm, 1.75 mm, center: [0, 1.35 mm], corner: 0.85 mm) }
-  plug_mouth = cut(mouth_plan, depth: 5 mm)
+  plug_mouth = cut(mouth_plan, depth: 6.4 mm)
   sketch foot_plan on board.top { feet = rect(3.8 mm, 10.6 mm, center: [4.5 mm, 0]) }
   shell_feet = extrude(foot_plan, 0.3 mm)
   // 裏の穴から流し込んだはんだの盛り上がり。高さは 0.3 mm までとして描く。
   sketch solder_plan on board.bottom { bumps = repeat(circle(d: 1 mm), at: [[3.8 mm, 1.5 mm], [3.8 mm, -1.5 mm], [6.05 mm, 1.8 mm], [6.05 mm, -1.8 mm]]) }
   solder_bumps = extrude(solder_plan, 0.3 mm)
   color plug_shell + shell_feet + plug_mouth + solder_bumps "#c9ccce"
-  sketch socket_plan on board.top { outline = rect(4.25 mm, 6 mm, center: [-5.85 mm, -1.9 mm]) }
-  socket = extrude(socket_plan, 2.95 mm)
-  color socket "#ece7da"
-  // 左右のモジュールが差さったときだけ 5 V を出すための、トランジスター、コンデンサー、抵抗 2 個。
-  sketch switch_plan on board.top { outline = rect(2.9 mm, 1.3 mm, center: [-2.15 mm, 4 mm]) }
-  switch_part = extrude(switch_plan, 1.1 mm)
-  sketch chip_plan on board.top { chips = repeat(rect(0.8 mm, 1.6 mm), at: [[-4.7 mm, 4 mm], [-6.27 mm, 4 mm], [-7.84 mm, 4 mm]]) }
-  chips = extrude(chip_plan, 0.9 mm)
-  color switch_part + chips "#2b2b2e"
+  // 中央の主基板へ行く電線 5 本をはんだ付けする穴。奥から GND、3.3 V、割り込み、SDA、SCL。
+  wire_holes = hole(board.top, at: [[-7.4 mm, 4 mm], [-7.4 mm, 2 mm], [-7.4 mm, 0 mm], [-7.4 mm, -2 mm], [-7.4 mm, -4 mm]], d: 0.8 mm)
+  // 逆流を止めるダイオード、静電気の保護、抵抗 5 個。
+  sketch diode_plan on board.top { outline = rect(3.7 mm, 1.7 mm, center: [-3.9 mm, 4.7 mm]) }
+  diode = extrude(diode_plan, 1.2 mm)
+  sketch guard_plan on board.top { outline = rect(2.9 mm, 2.8 mm, center: [-3 mm, 0]) }
+  guard = extrude(guard_plan, 1.2 mm)
+  sketch chip_plan on board.top { chips = repeat(rect(1.6 mm, 0.8 mm), at: [[-1.87 mm, 2.8 mm], [-4.88 mm, 2.8 mm], [-4.88 mm, -2.5 mm], [-4.88 mm, -4.05 mm], [-1.87 mm, -2.6 mm]]) }
+  chips = extrude(chip_plan, 0.6 mm)
+  color diode + guard + chips "#2b2b2e"
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

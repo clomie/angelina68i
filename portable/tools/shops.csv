@@ -18,7 +18,7 @@ C15849,,,コンデンサー 1 µF 0603,CL10A105KB8NNNC,JLCPCB,,付いて届く
 ,D_SOD-123_Long,1N4148W,ダイオード (SOD-123),1N4148W,秋月電子,https://akizukidenshi.com/catalog/g/g116985/,40 個入り。基板の線のある側に、本体の線を合わせる
 ,DIP-28_W7.62mm,MCP23017-E/SP,キーを読む IC (DIP 28 ピン),MCP23017-E/SP,秋月電子,https://akizukidenshi.com/catalog/g/g109486/,切り欠きのある側を、基板の印に合わせる。ソケットを使うと天井に当たるため、直接はんだ付けする
 ,C_Disc_D3.0mm_W1.6mm_P2.50mm,100nF,コンデンサー 0.1 µF (足の間隔 2.5 mm),積層セラミックコンデンサー 0.1 µF 50 V X7R 2.54 mm ピッチ,秋月電子,https://akizukidenshi.com/catalog/g/g112670/,
-,PinPair_P2.54mm,,ピンヘッダー 2 ピン,ピンヘッダー 1×40,秋月電子,https://akizukidenshi.com/catalog/g/g100167/,口の基板と左右の基板に通す。1 本 (40 ピン) を 2 ピンずつに切る
+,PinPair_P2.54mm,,ピンヘッダー 2 ピン,ピンヘッダー 1×40,秋月電子,https://akizukidenshi.com/catalog/g/g100167/,口の基板と左右の基板に通す。1 本 (40 ピン) を 2 ピンずつに切る。はんだ付けの後、上は樹脂ごと切る
 ,XIAO_nRF52840,,無線モジュール,Seeed Studio XIAO nRF52840,秋月電子,https://akizukidenshi.com/catalog/g/g117341/,付ける前に、単体で動くことを確かめる
 ,SW_Slide_SK-12D11VG3,,電源スイッチ,SK-12D11VG3,秋月電子,https://akizukidenshi.com/catalog/g/g115703/,裏に出た足は 1 mm に切る
 ,SW_Tact_THBP07-043,,リセットボタン,THBP07-043CW,秋月電子,https://akizukidenshi.com/catalog/g/g114890/,5 個入り。裏に出た足は 1 mm に切る

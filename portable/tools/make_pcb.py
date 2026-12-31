@@ -55,7 +55,7 @@ def poly(points):
 
 def rounded(outline):
     """角ごとに半径を指定した多角形の頂点を返す。"""
-    pts, n = [], len(outline)
+    pts, used, n = [], [], len(outline)
     for i in range(n):
         (ax, ay, _), (bx, by, r), (cx, cy, _) = outline[i - 1], outline[i], outline[(i + 1) % n]
         u = (ax - bx, ay - by)
@@ -64,6 +64,7 @@ def rounded(outline):
         u, v = (u[0] / lu, u[1] / lu), (v[0] / lv, v[1] / lv)
         half = math.acos(max(-1, min(1, u[0] * v[0] + u[1] * v[1]))) / 2
         d = r / math.tan(half)
+        used.append((d, lu))
         w = (u[0] + v[0], u[1] + v[1])
         lw = math.hypot(*w)
         ox, oy = bx + w[0] / lw * r / math.sin(half), by + w[1] / lw * r / math.sin(half)
@@ -72,6 +73,8 @@ def rounded(outline):
         da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
         for k in range(13):
             pts.append((ox + r * math.cos(a0 + da * k / 12), oy + r * math.sin(a0 + da * k / 12)))
+    for i, (d, length) in enumerate(used):
+        assert d + used[i - 1][0] < length + 1e-9, f'角 {outline[i - 1]} と角 {outline[i]} の丸みが、間の辺に収まらない'
     return pts
 
 

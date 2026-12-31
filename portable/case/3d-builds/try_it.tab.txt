@@ -503,8 +503,7 @@
    "plugged": "cable < 12 mm",
    "right_on": "right_gap < 1 mm",
    "left_on": "left_gap < 1 mm",
-   "wired": "plugged * right_on",
-   "left_charge": "plugged * left_on",
+   "wired": "plugged",
    "move_x": "roll_x - was_x",
    "move_y": "was_y - roll_y",
    "was_x": "roll_x",
@@ -526,30 +525,30 @@
    },
    {
     "screen": "row_left",
-    "text": "左手: 電池で動作"
+    "text": "左手: 外れている"
    },
    {
     "screen": "row_left",
-    "when": "left_charge",
-    "text": "左手: 充電中"
+    "when": "left_on",
+    "text": "左手: つながっている"
    },
    {
     "screen": "row_right",
-    "text": "右手: 電池で動作"
+    "text": "右手: 外れている"
    },
    {
     "screen": "row_right",
-    "when": "wired",
-    "text": "右手: 充電中"
+    "when": "right_on",
+    "text": "右手: つながっている"
    },
    {
     "screen": "row_ball",
-    "text": "中央: 電池で動作"
+    "text": "電池: 使用中"
    },
    {
     "screen": "row_ball",
     "when": "plugged",
-    "text": "中央: 充電中"
+    "text": "電池: 充電中"
    },
    {
     "screen": "row_click",
@@ -572,12 +571,12 @@
    },
    {
     "change": "row_left",
-    "when": "left_charge",
+    "when": "left_on",
     "color": "#c9efd8"
    },
    {
     "change": "row_right",
-    "when": "wired",
+    "when": "right_on",
     "color": "#c9efd8"
    },
    {

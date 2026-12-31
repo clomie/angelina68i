@@ -1,0 +1,31 @@
+partdown 3
+part "口の基板" {
+  material "FR-4" (density: 1850 kg/m3)
+  color "#3f6b57"
+  bought
+  designation "口の基板 rev 0.2 (USB-C の口と細かい部品を実装した状態で発注。ピンヘッダーは手ではんだ付け)"
+  // 外形と部品の位置は、KiCad で設計した基板に合わせてある。原点は基板の裏面で、口は -x を向く。
+  // why: 左右の基板の表に重ねる。右手用と左手用は同じ基板で、左手では 180 度回して使う。
+  use case = part("right-case.part")
+  sketch board_plan on xy { outline = polygon([[-2.3 mm, 9 mm], [-1.45 mm, 9 mm], [-1.45 mm, 16.4 mm], [5.1 mm, 16.4 mm], [5.1 mm, 2.2 mm], [5.8 mm, 2.2 mm], [5.8 mm, -2.2 mm], [5.1 mm, -2.2 mm], [5.1 mm, -12.7 mm], [-1.45 mm, -12.7 mm], [-1.45 mm, -9 mm], [-2.3 mm, -9 mm]], corner: [0.4 mm, 0.4 mm, 0.5 mm, 0.5 mm, 0.3 mm, 0.3 mm, 0.3 mm, 0.3 mm, 0.5 mm, 0.5 mm, 0.4 mm, 0.4 mm]) }
+  board = extrude(board_plan, case.small_t)
+  // USB-C の口 (TYPE-C-31-M-12)。奥行きは JLCPCB の部品のページの値である。rough: 幅と高さは図面で確かめていない。
+  sketch usb_plan on yz(-3.65 mm) { outline = rect(8.94 mm, 3.16 mm, center: [0, case.small_t + 1.6 mm], corner: 1.5 mm) }
+  usb = extrude(usb_plan, 7.35 mm)
+  // 基板の穴に通る殻の足 4 本。左右の基板は、この下を切り欠いてある。
+  sketch usb_leg_plan on xy(-0.3 mm) { shell_legs = repeat(rect(1.7 mm, 0.6 mm), at: [[3.13 mm, 4.32 mm], [3.13 mm, -4.32 mm]]) + repeat(rect(1.2 mm, 0.6 mm), at: [[-1.05 mm, 4.32 mm], [-1.05 mm, -4.32 mm]]) }
+  usb_legs = extrude(usb_leg_plan, 3 mm)
+  sketch mouth_plan on yz(2.35 mm) { outline = rect(8.3 mm, 2.6 mm, center: [0, case.small_t + 1.6 mm], corner: 1.25 mm) - rect(6.7 mm, 0.7 mm, center: [0, case.small_t + 1.6 mm]) }
+  usb_mouth = cut(mouth_plan, depth: 6 mm)
+  // 左右の基板とつなぐピンヘッダー 2 ピンを 3 個。はんだ付けの後に、上は樹脂ごと、下は基板から 1 mm の所で切った形で描く。
+  sketch pin_plan on xy(-case.pcb_t - 1 mm) { pins = repeat(circle(d: 0.7 mm), at: [[0.9 mm, 14.9 mm], [3.44 mm, 14.9 mm], [0.9 mm, 12.2 mm], [3.44 mm, 12.2 mm], [-0.15 mm, -7.65 mm], [2.39 mm, -7.65 mm]]) }
+  pins = extrude(pin_plan, case.pcb_t + case.small_t + 3 mm)
+  // 静電気の保護、コンデンサー、抵抗 2 個。
+  sketch guard_plan on board.top { outline = rect(2.8 mm, 2.9 mm, center: [1 mm, 8.1 mm]) }
+  guard = extrude(guard_plan, 1.2 mm)
+  sketch chip_plan on board.top { chips = rect(0.8 mm, 1.6 mm, center: [4.2 mm, 8.1 mm]) + repeat(rect(1.6 mm, 0.8 mm), at: [[1.6 mm, -11.7 mm], [1.6 mm, -10.2 mm]]) }
+  chips = extrude(chip_plan, 0.6 mm)
+  color usb + usb_legs + usb_mouth + pins "#c9ccce"
+  color guard + chips "#2b2b2e"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -3,25 +3,19 @@ part "中央の主基板" {
   material "FR-4" (density: 1850 kg/m3)
   color "#3f6b57"
   bought
-  designation "中央の主基板 rev 0.1 (USB-C の口など細かい部品だけを実装した状態で発注)"
+  designation "中央の主基板 rev 0.2 (基板だけを発注し、部品は手ではんだ付け)"
   // 外形、ねじ穴、部品の位置は、KiCad で設計した基板に合わせてある。座標はケースと同じ。
+  // MCU はこのキーボード全体で 1 つだけで、この基板に載せる無線モジュールである。
   use case = part("right-case.part")
   let top_z = case.main_top
-  sketch board_plan on xy(top_z) { outline = polygon([[-25.2 mm, -10 mm], [-20.2 mm, -10 mm], [-20.2 mm, -0.95 mm], [-9.4 mm, -0.95 mm], [-9.4 mm, 0.6 mm], [-5.6 mm, 0.6 mm], [-5.6 mm, 1.35 mm], [5.6 mm, 1.35 mm], [5.6 mm, 0.6 mm], [9.4 mm, 0.6 mm], [9.4 mm, -0.95 mm], [19.2 mm, -0.95 mm], [19.2 mm, -10 mm], [24.4 mm, -10 mm], [24.4 mm, -33.2 mm], [-25.2 mm, -33.2 mm]], corner: [0.5 mm, 0.5 mm, 0.5 mm, 0.5 mm, 0.5 mm, 0.4 mm, 0.3 mm, 0.3 mm, 0.4 mm, 0.5 mm, 0.5 mm, 0.5 mm, 0.5 mm, 0.5 mm, 1 mm, 1 mm]) }
+  sketch board_plan on xy(top_z) { outline = polygon([[-25.2 mm, -10 mm], [-20.2 mm, -10 mm], [-20.2 mm, -0.95 mm], [-10.2 mm, -0.95 mm], [-10.2 mm, -0.3 mm], [10.2 mm, -0.3 mm], [10.2 mm, -0.95 mm], [20.2 mm, -0.95 mm], [20.2 mm, -10 mm], [24.4 mm, -10 mm], [24.4 mm, -33.2 mm], [-25.2 mm, -33.2 mm]], corner: [0.5 mm, 0.5 mm, 0.5 mm, 0.3 mm, 0.3 mm, 0.3 mm, 0.3 mm, 0.5 mm, 0.5 mm, 0.5 mm, 1 mm, 1 mm]) }
   board = extrude(board_plan, case.small_t, down: true)
-  screw_holes = hole(board.bottom, at: [[-7.8 mm, 8.9 mm], [22 mm, 12.4 mm], [21.6 mm, 30.4 mm]], d: 2.4 mm)
-  // 電線をはんだ付けする穴。左の列から、クリック、左手のプラグ、右手のプラグ。
-  wire_holes = hole(board.top, at: [[22.6 mm, -20.4 mm], [22.6 mm, -22.4 mm], [22.6 mm, -24.4 mm], [22.6 mm, -26.4 mm], [19.9 mm, -20.4 mm], [19.9 mm, -22.4 mm], [19.9 mm, -24.4 mm], [19.9 mm, -26.4 mm], [11.2 mm, -22.5 mm], [11.2 mm, -24.5 mm], [11.2 mm, -26.5 mm], [11.2 mm, -28.5 mm]], d: 0.8 mm)
-  // 後ろの USB-C の口 (TYPE-C-31-M-12)。端子の間隔が 0.5 mm なので、部品が付いた状態で発注する。奥行きは JLCPCB の部品のページの値である。rough: 幅と高さは図面で確かめていない。
-  sketch usb_plan on xz(-2.7 mm) { outline = rect(8.94 mm, 3.16 mm, center: [0, case.usb_z], corner: 1.5 mm) }
-  usb = extrude(usb_plan, 7.35 mm)
-  sketch mouth_plan on xz(3.3 mm) { outline = rect(8.3 mm, 2.6 mm, center: [0, case.usb_z], corner: 1.25 mm) - rect(6.7 mm, 0.7 mm, center: [0, case.usb_z]) }
-  usb_mouth = cut(mouth_plan, depth: 6 mm)
-  // 基板の穴に通る殻の足 4 本。
-  sketch usb_leg_plan on xy(top_z - case.small_t) { shell_legs = repeat(rect(0.6 mm, 1.7 mm), at: [[-4.32 mm, -4.08 mm], [4.32 mm, -4.08 mm]]) + repeat(rect(0.6 mm, 1.2 mm), at: [[-4.32 mm, 0.1 mm], [4.32 mm, 0.1 mm]]) }
-  usb_legs = extrude(usb_leg_plan, 1.7 mm)
-  color usb + usb_mouth + usb_legs "#c9ccce"
-  // 電源スイッチ (SK-12D11VG3)。つまみは切 (左) の位置で描く。右へ寄せると電源が入る。
+  screw_holes = hole(board.bottom, at: [[-22 mm, 12.4 mm], [22 mm, 12.4 mm], [21.6 mm, 30.4 mm]], d: 2.4 mm)
+  // 電線をはんだ付けする穴。右の列が右手のプラグ、左の列が左手のプラグ、左端の列がクリック基板へ行く。
+  wire_holes = hole(board.top, at: [[17.5 mm, -22 mm], [17.5 mm, -24 mm], [17.5 mm, -26 mm], [17.5 mm, -28 mm], [17.5 mm, -30 mm], [-17.5 mm, -22 mm], [-17.5 mm, -24 mm], [-17.5 mm, -26 mm], [-17.5 mm, -28 mm], [-17.5 mm, -30 mm], [-21.5 mm, -18.5 mm], [-21.5 mm, -20.5 mm], [-21.5 mm, -22.5 mm], [-21.5 mm, -24.5 mm]], d: 0.8 mm)
+  // モジュールの裏にある電池とリセットの端子を、裏からはんだ付けする穴。
+  back_holes = hole(board.top, at: [[-1.27 mm, -3.07 mm], [-4.45 mm, -8.78 mm]], d: 1 mm)
+  // 電源スイッチ (SK-12D11VG3)。つまみは切 (左) の位置で描く。右へ寄せると電源が入る。切っている間は充電もしない。
   sketch power_plan on board.top { outline = rect(8.7 mm, 4.3 mm, center: [case.main_switch_x, case.switch_y]) }
   power_switch = extrude(power_plan, 3.6 mm)
   sketch knob_plan on xy(top_z + case.knob_rise - 1 mm) { outline = rect(2 mm, 3 mm, center: [case.main_switch_x - 1 mm, case.switch_y + 3.65 mm]) }
@@ -31,26 +25,18 @@ part "中央の主基板" {
   reset_button = extrude(reset_plan, 4.3 mm)
   sketch reset_tip_plan on xy(top_z + case.reset_rise - 0.75 mm) { outline = rect(3 mm, 0.8 mm, center: [case.main_reset_x, case.main_reset_y + 2.75 mm]) }
   reset_tip = extrude(reset_tip_plan, 1.5 mm)
-  // 電池のコネクター。差したプラグまでの高さで描く。基板は、プラグを差してからケースに入れる。
-  sketch battery_plan on board.top { outline = rect(4.5 mm, 5.9 mm, center: [15.45 mm, -20.4 mm]) }
-  battery_socket = extrude(battery_plan, 8 mm)
   // センサーの電線を差すコネクター。口は手前を向く。
   sketch sensor_plan on board.top { outline = rect(10.5 mm, 6 mm, center: [4 mm, -30.8 mm]) }
   sensor_socket = extrude(sensor_plan, 3.7 mm)
   // 穴に通して裏ではんだ付けする足。why: 底板まで 2 mm しか無いため、裏へ 1 mm 出る所で切る。
   sketch leg_plan on xy(top_z - case.small_t - 1 mm) {
-    thin = repeat(circle(d: 0.9 mm), at: [[15.2 mm, -2.75 mm], [13.2 mm, -2.75 mm], [11.2 mm, -2.75 mm], [-12.7 mm, -3.85 mm], [-17.7 mm, -3.85 mm], [14.9 mm, -21.4 mm], [14.9 mm, -19.4 mm], [0.25 mm, -29.2 mm], [1.75 mm, -29.2 mm], [3.25 mm, -29.2 mm], [4.75 mm, -29.2 mm], [6.25 mm, -29.2 mm], [7.75 mm, -29.2 mm]])
-    thick = repeat(circle(d: 1.3 mm), at: [[17.4 mm, -2.75 mm], [9 mm, -2.75 mm], [-11.7 mm, -6.35 mm], [-18.7 mm, -6.35 mm]])
+    thin = repeat(circle(d: 0.9 mm), at: [[16.6 mm, -2.75 mm], [14.6 mm, -2.75 mm], [12.6 mm, -2.75 mm], [-12.7 mm, -3.85 mm], [-17.7 mm, -3.85 mm], [0.25 mm, -29.2 mm], [1.75 mm, -29.2 mm], [3.25 mm, -29.2 mm], [4.75 mm, -29.2 mm], [6.25 mm, -29.2 mm], [7.75 mm, -29.2 mm]])
+    thick = repeat(circle(d: 1.3 mm), at: [[18.8 mm, -2.75 mm], [10.4 mm, -2.75 mm], [-11.7 mm, -6.35 mm], [-18.7 mm, -6.35 mm]])
   }
   legs = extrude(leg_plan, 1 mm + case.small_t)
-  // USB の静電気を逃がす部品、ヒューズ、電池用のトランジスター、逆流を止めるダイオード。
-  sketch chip_plan on board.top { chips = rect(2.9 mm, 2.8 mm, center: [0, -11 mm]) + rect(1.6 mm, 3.2 mm, center: [6.8 mm, -11 mm]) + rect(2.9 mm, 2.6 mm, center: [13.5 mm, -12 mm]) + rect(3.7 mm, 1.8 mm, center: [-16.5 mm, -9.7 mm]) }
-  chips = extrude(chip_plan, 1.2 mm)
-  sketch small_plan on board.top { small = repeat(rect(0.9 mm, 1.7 mm), at: [[2.9 mm, -8 mm], [-2.9 mm, -8 mm]]) + rect(1.7 mm, 0.9 mm, center: [16.8 mm, -8 mm]) }
-  small_parts = extrude(small_plan, 0.6 mm)
   color power_switch + power_knob + reset_tip + legs "#c9ccce"
-  color battery_socket + sensor_socket "#ece7da"
-  color reset_button + chips + small_parts "#3a3d40"
+  color sensor_socket "#ece7da"
+  color reset_button "#3a3d40"
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame screw_seats = axis(screw_holes, at: board.bottom)
 }
