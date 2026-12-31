@@ -10,7 +10,7 @@ part "中央の主基板" {
   sketch board_plan on xy(top_z) { outline = polygon([[-25.2 mm, -10 mm], [-20 mm, -10 mm], [-20 mm, -0.95 mm], [-9.4 mm, -0.95 mm], [-9.4 mm, 0.6 mm], [-5.6 mm, 0.6 mm], [-5.6 mm, 1.35 mm], [5.6 mm, 1.35 mm], [5.6 mm, 0.6 mm], [9.4 mm, 0.6 mm], [9.4 mm, -0.95 mm], [10.4 mm, -0.95 mm], [10.4 mm, -33.2 mm], [-25.2 mm, -33.2 mm]], corner: [0.5 mm, 0.5 mm, 0.5 mm, 0.5 mm, 0.5 mm, 0.4 mm, 0.3 mm, 0.3 mm, 0.4 mm, 0.5 mm, 0.5 mm, 0.5 mm, 1 mm, 1 mm]) }
   board = extrude(board_plan, case.small_t, down: true)
   screw_holes = hole(board.bottom, at: [[6.5 mm, 8.9 mm], [-6.5 mm, 8.9 mm], [-21.5 mm, 30.6 mm]], d: 2.4 mm)
-  // 後ろの USB-C の口 (TYPE-C-31-M-12)。端子の間隔が 0.5 mm なので、部品が付いた状態で発注する。寸法はメーカーの図面から取った。
+  // 後ろの USB-C の口 (TYPE-C-31-M-12)。端子の間隔が 0.5 mm なので、部品が付いた状態で発注する。奥行きは JLCPCB の部品のページの値である。rough: 幅と高さは図面で確かめていない。
   sketch usb_plan on xz(-2.7 mm) { outline = rect(8.94 mm, 3.16 mm, center: [0, case.usb_z], corner: 1.5 mm) }
   usb = extrude(usb_plan, 7.35 mm)
   sketch mouth_plan on xz(3.3 mm) { outline = rect(8.3 mm, 2.6 mm, center: [0, case.usb_z], corner: 1.25 mm) - rect(6.7 mm, 0.7 mm, center: [0, case.usb_z]) }
