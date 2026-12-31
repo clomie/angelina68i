@@ -67,7 +67,7 @@ def side_link(side):
 CENTRE_PINS = {'D0': 'INT_L', 'D1': 'CLICK_L', 'D2': 'CLICK_R', 'D3': 'CS', 'D4': 'SCLK', 'D5': 'SDIO', 'D6': 'MOTION',
                'D8': 'SDA', 'D9': 'SCL', 'D10': 'INT_R'}
 MODULE = {str(n): CENTRE_PINS.get(name) for name, n in XIAO.items()}
-MODULE.update({str(XIAO[n]): net for n, net in (('3V3', '3V3'), ('GND', 'GND'), ('VBUS', None), ('RST', 'RST'), ('BAT+', 'BATT'))})
+MODULE.update({str(XIAO[n]): net for n, net in (('3V3', '3V3'), ('GND', 'GND'), ('VBUS', 'VBUS'), ('RST', 'RST'), ('BAT+', 'BATT'))})
 
 # 部品は (シンボル, 値, フットプリント, LCSC の番号, 接続, (x, y, 角度))。番号がある部品は JLCPCB に実装を頼み、無い部品は手ではんだ付けする。
 # 型番・寸法・在庫は、2026-12-31 と 2027-01-01 に LCSC・JLCPCB と各社の図面で確かめた。
@@ -84,8 +84,15 @@ BOARDS = {
         'parts': {
             # モジュールの USB-C の口を後ろの面へ向け、PC につなぐ口として使う。
             'U1': ('portable:XIAO_nRF52840', 'XIAO nRF52840', 'portable:XIAO_nRF52840', None, MODULE, (0, -dims.module_y, 90)),
-            # 電池を直接切る。定格 0.3 A に対し、流れる電流は充電の 0.1 A が最大である。切っている間は充電もしない。
-            'SW1': ('Switch:SW_SPDT', 'POWER', 'portable:SW_Slide_SK-12D11VG3', None, {'2': 'CELL', '1': 'BATT', '3': None}, (dims.main_switch_x, -dims.switch_y, 180)),
+            # 電池の電流は Q1 が通す。スイッチは Q1 のゲートを GND につなぐだけで、数 uA しか流れない。
+            'SW1': ('Switch:SW_SPDT', 'POWER', 'portable:SW_Slide_SK-12D11VG3', None, {'2': 'PWR_GATE', '1': 'GND', '3': None}, (dims.main_switch_x, -dims.switch_y, 180)),
+            # Q1 のソースは電池の側に置く。逆にすると、Q1 の中のダイオードを通って、切っていても電池が減る。
+            'Q1': ('Transistor_FET:Q_PMOS_GSD', 'IRLML6402', 'portable:SOT-23_Long', None, {'1': 'PWR_GATE', '2': 'CELL', '3': 'BATT'}, (-14, 15.5, 180)),
+            # USB-C をつないでいる間は、スイッチを切っていても Q2 が Q1 を入れる。そのため、満充電まで充電できる。
+            'Q2': ('Transistor_FET:2N7000', '2N7000', 'Package_TO_SOT_THT:TO-92_Inline_Wide', None, {'1': 'GND', '2': 'VBUS', '3': 'PWR_GATE'}, (11.8, 9.2, 0)),
+            'R1': ('Device:R', '1M', 'Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal', None, {'1': 'CELL', '2': 'PWR_GATE'}, (-18.2, 19.6, 0)),
+            # USB-C を抜いた後に、モジュールの中のダイオードから漏れる電流で Q2 が入ったままになるのを防ぐ。
+            'R2': ('Device:R', '10k', 'Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal', None, {'1': 'VBUS', '2': 'GND'}, (10.6, 19.9, 0)),
             'SW2': ('Switch:SW_Push', 'RESET', 'portable:SW_Tact_THBP07-043', None, {'1': 'RST', '2': 'GND'}, (dims.main_reset_x, -dims.main_reset_y, 180)),
             'J1': ('Connector_Generic:Conn_01x06', 'TO SENSOR', 'portable:JST_ZH_S6B-ZR-3.4_1x06_Horizontal', None, numbered(SENSOR_BUS), (4, 29.2, 0)),
             # ここから先は電線を直接はんだ付けする。

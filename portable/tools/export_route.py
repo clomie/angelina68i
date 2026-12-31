@@ -30,8 +30,9 @@ def module(fp, data):
     # モジュールの裏に出ている穴の輪。同じネットの配線だけが下を通れる。
     for number in range(1, 15):
         p = fp.FindPadByNumber(str(number))
-        x, y = pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
-        y += math.copysign(abs(pcbnew.ToMM(p.GetFPRelativePosition().y)) - 7.62, pcbnew.ToMM(fp.GetPosition().y) - y)
+        at = p.GetFPRelativePosition()
+        u, v = pcbnew.ToMM(at.x), math.copysign(7.62, at.y)
+        x, y = list(on_module(fp, u, v, u, v))[0]
         ring = [[x + 0.75 * math.cos(k * math.pi / 12), y + 0.75 * math.sin(k * math.pi / 12)] for k in range(24)]
         data['metal'].append({'ref': fp.GetReference(), 'num': str(number), 'net': p.GetNetname(), 'layers': [0], 'poly': ring})
     # モジュールの裏にある金属の下には、貫通ビアを置かない。金属は、両側の端子、USB の側の端子と殻の足、電池の端子、アンテナの側の端子にある。

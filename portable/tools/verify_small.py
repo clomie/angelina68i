@@ -94,10 +94,13 @@ def leads():
     # 口の CC は、割り込みの抵抗のほかにつながない。5.1 kΩ で GND へつなぐと、充電器や PC が 5 V を出す。
     ends = [(fp.GetReference(), p.GetNumber()) for fp in port.GetFootprints() for p in fp.Pads() if p.GetNetname().lstrip('/') in ('CC1', 'CC2')]
     check(sorted(ends) == [('J1', 'A5'), ('J1', 'B5'), ('R1', '2'), ('R2', '2')], f'口の CC に、ほかの部品がつながっている: {ends}')
-    # 電池は、電源スイッチを通ってだけモジュールに届く。
+    # 電池は Q1 を通ってだけモジュールに届く。Q1 は、電源スイッチか USB の 5 V で入る。
     module = pins(centre, 'U1')
-    check(module[str(XIAO['BAT+'])] == 'BATT' and set(pins(centre, 'SW1').values()) == {'CELL', 'BATT', None}, '電池が、電源スイッチを通っていない')
-    check(module[str(XIAO['VBUS'])] is None, 'モジュールの 5 V が、どこかにつながっている')
+    # Q1 の中のダイオードは、ドレインからソースへ電流を通す。ソースが電池の側に無いと、切っていても電池が減る。
+    check(module[str(XIAO['BAT+'])] == 'BATT' and pins(centre, 'Q1') == {'1': 'PWR_GATE', '2': 'CELL', '3': 'BATT'}, '電池が Q1 を通っていないか、Q1 の向きが逆である')
+    check(set(pins(centre, 'SW1').values()) == {'PWR_GATE', 'GND', None}, '電源スイッチが、Q1 のゲートを GND につないでいない')
+    check(module[str(XIAO['VBUS'])] == 'VBUS' and pins(centre, 'Q2') == {'1': 'GND', '2': 'VBUS', '3': 'PWR_GATE'}, 'USB につないだときに、Q2 が Q1 を入れない')
+    check(set(pins(centre, 'R1').values()) == {'CELL', 'PWR_GATE'} and set(pins(centre, 'R2').values()) == {'VBUS', 'GND'}, 'ゲートの抵抗の接続が違う')
 
 
 def stacked():
@@ -137,7 +140,7 @@ def fits():
     near(body(centre, 'SW2', small('centre'))[3], dims.main_reset_y + 3.15, 'リセットボタンの先端の y')
     # つまみを右へ寄せると、電源が入る。
     fp = centre.FindFootprintByReference('SW1')
-    live = [p.GetPosition().x for p in fp.Pads() if p.GetNetname().lstrip('/') == 'BATT']
+    live = [p.GetPosition().x for p in fp.Pads() if p.GetNetname().lstrip('/') == 'GND']
     check(len(live) == 1 and live[0] > fp.GetPosition().x, '電源スイッチの向きが逆である')
     failed.extend(f'centre {m}' for m in under_module(centre, 'U1'))
 

@@ -96,6 +96,7 @@ def longer_parts():
     # これより長くすると、キーのソケットの角に近づきすぎる。
     longer('Diode_SMD', 'D_SOD-123', 0.35, [line((-2.7, -0.7), (-2.7, 0.7), 'F.SilkS', 0.2)] +
            [line((-1.0, y), (1.0, y), 'F.SilkS', 0.12) for y in (-1.02, 1.02)])
+    longer('Package_TO_SOT_SMD', 'SOT-23', 0.5)
 
 
 SMD_B = ('B.Cu', 'B.Paste', 'B.Mask')
