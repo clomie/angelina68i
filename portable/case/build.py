@@ -11,10 +11,10 @@ from build123d import Unit, export_step, export_stl
 import dims
 from ball import ball_cup, ball_ring
 from centre import centre_case
+from feet import foot
 from keys import LEFT_KEYS, RIGHT_KEYS
 from lids import centre_lid, side_lid
 from sides import side_case
-from small import contact_clip, foot
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'output', 'case')
@@ -23,7 +23,6 @@ WIDTHS = {'1u': 1, '1.25u': 1.25, '1.5u': 1.5, '1.75u': 1.75}
 SHAPES = {
     'right-case': lambda: side_case(1),
     'right-lid': lambda: side_lid(1),
-    'contact-clip': contact_clip,
     'left-case': lambda: side_case(-1),
     'left-lid': lambda: side_lid(-1),
     'centre-case': centre_case,

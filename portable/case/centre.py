@@ -3,11 +3,12 @@ from build123d import Axis, Plane, chamfer, fillet, mirror
 
 from dims import *  # noqa: F403
 from outlines import CENTRE
+from rear import rear_openings
 from shapes import *  # noqa: F403
 
 CLICK_KEYS = [(14.29, -115), (-14.29, -115)]
 KEY_POSTS = [(34, -118), (-34, -118), (0, -100.4)]  # クリック基板を留める柱
-MAIN_POSTS = [(6.5, -8.9), (-6.5, -8.9), (-21.5, -30.6)]  # 主基板を留める柱
+MAIN_POSTS = [(-7.8, -8.9), (22, -12.4), (21.6, -30.4)]  # 主基板を留める柱
 
 
 def both(shape):
@@ -19,7 +20,7 @@ def tenons(part):
     """左右へ差し込む突起。位置はこの突起で決まり、先端の磁石が引き寄せる。"""
     root = 25.224
     for s in (1, -1):
-        for y, width, low, length, corner, magnet_z in ((rear_y, 8, rear_low, rear_len, 1.4, rear_magnet_z), (front_y, 7, front_low, front_len, 1, front_magnet_z)):
+        for y, width, low, length, corner, magnet_z in ((rear_y, rear_width, rear_low, rear_len, 1.4, rear_magnet_z), (front_y, 7, front_low, front_len, 1, front_magnet_z)):
             end = root + length + 2.65
             tenon = between_x(rect(width, key_high - low, (y, (low + key_high) / 2), corner=corner), s * root, s * end)
             tip = tenon.faces().sort_by(Axis.X)[-1 if s > 0 else 0]
@@ -57,35 +58,27 @@ def centre_case():
     cup_at = [(x, ball_y + y) for x, y in cup_screws]
     cup_posts = copies(circle(4.6), cup_at)
     main_posts = copies(circle(5), MAIN_POSTS)
-    post_link = rect(4, 4, (-20.6, -28.6))  # 左の柱を梁につなぐ部分
 
     # クリックキーの囲いの壁。手前は、外側の壁との細いすき間を埋める
     click_block = rect(59.01 + 2 * well_wall, 20.9 + 2 * well_wall, (0, -115), corner=well_wall) + rect(62, 2.2, (0, -127.1))
     key_posts = copies(circle(4.8), KEY_POSTS) + both(rect(4, 3.2, (32, -118))) + rect(4.8, 3.2, (0, -102))
-    hold_ribs = rect(14.524, 1.6, (21.462, -41.7)) + rect(14.524, 1.6, (21.462, -44.7))  # プラグ基板が浮かないように上から押さえる板
-
-    # 右の接点が入る所には壁ぎわの梁を置けないので、内側に太い梁を通し、後ろの突起の根元から押さえ輪の手前まで力を渡す
-    contact_beam = rect(6.3, 49, (17.35, -24.5)) + rect(6, 41.2, (11.6, -22.4))
-    contact_keel = rect(3.7, 31.2, (10.45, -17.4))  # 接点基板を入れるために太い梁の縁を削った分を補う、縦の梁
-    rear_beam = rect(37, 1.8, (-2.5, -27.3))
-    rear_beam_low = rect(33.2, 1.8, (-4.4, -27.3))  # 接点基板が入る高さでは、梁を基板の手前で止める
+    hold_ribs = both(rect(14.524, 1.6, (21.462, -41.7)) + rect(14.524, 1.6, (21.462, -44.7)))  # プラグ基板が浮かないように上から押さえる板
+    rear_beam = rect(40, 1.8, (0, -33.5))  # 左右の梁を結ぶ。後ろの突起の根元との間の天井に、電池を貼る
     # 側面の壁の上に沿う梁。ボールの穴で天板が細くなる所を補い、片手で持ち上げたときの曲げを受ける
-    side_beams = both(rect(11.124, 49, (23.162, -68.5))) + rect(9.724, 38, (-23.862, -27)) - circle(41.2, (0, ball_y))
+    side_beams = both(rect(11.124, 49, (23.162, -68.5)) + rect(9.724, 38, (23.862, -27))) - circle(41.2, (0, ball_y))
 
     low = room - blocks - cross_low - lid_posts
     part = cut(part, between(low, 0, main_top))
     part = cut(part, between(low - main_posts, main_top, pcb_top))
     part = cut(part, between(low - main_posts - cup_posts, pcb_top, 9.9))
-    high = room - blocks - cross_wall - lid_posts - main_posts - post_link - cup_posts - hold_ribs - click_block - key_posts
-    part = cut(part, between(high - contact_keel - rear_beam_low, 9.9, 11.7))
-    part = cut(part, between(high - contact_beam - rear_beam - side_beams, 11.7, deck_z))
+    high = room - blocks - cross_wall - lid_posts - main_posts - cup_posts - hold_ribs - click_block - key_posts
+    part = cut(part, between(high - rear_beam, 9.9, 11.7))
+    part = cut(part, between(high - rear_beam - side_beams, 11.7, deck_z))
 
     # ---- 基板とケーブルの場所
-    # 接点基板は下から入れ、窓の側へ 2.6 mm 滑らせる。ばねのピンの出 (0.55 mm) も壁を越えるように空けてある
-    part = cut(part, between(rect(6.424, 31, (22.512, -25.4)), 9.8, deck_z))
-    # 押さえの板の下の縁。プラグの殻の真上に接点基板の下の縁 (z 10.4) があるため、上へ動ける幅は 0.2 mm にする
-    part = cut(part, between(rect(7.1, 5.6, (22.174, -43.2)), port_z + 0.4, port_z + 1.4))
-    part = cut(part, between(rect(5.6, 5.6, (15.85, -43.2)), port_z + 0.7, port_z + 2.1))
+    # プラグ基板を押さえる板の下の縁。プラグの殻とコネクターの上を約 0.4 mm 空け、基板ごと上へも動けるようにする
+    part = cut(part, between(both(rect(7.1, 5.6, (22.174, port_y - 0.2))), port_z + 0.4, port_z + 1.6))
+    part = cut(part, between(both(rect(5.6, 5.6, (15.85, port_y - 0.2))), port_z + 0.7, port_z + 2.1))
     # 傾けたセンサー基板 (幅 36.5 mm) が、側面の梁の間を下から通る
     part = cut(part, between(rect(38, 7.2, (-0.6, -88.6)) + rect(6, 11, (15.4, -80)), 0.1, deck_z))
     # センサーのケーブルが左へ出る場所と、クリック基板へ行くケーブルの通り道
@@ -106,11 +99,13 @@ def centre_case():
     # ---- 口と窓
     part = cut(part, between_y(rect(9.6, 3.9, (0, usb_z), corner=1.9), 0, 4))  # PC につなぐ USB-C の口
     part = cut(part, between(rect(12, 1.6, (0, 0.95)), main_top - 1.5, main_top + 0.3))  # 主基板の後ろの張り出しが入るくぼみ
-    # 右手の差し込み口へ入るプラグの窓。プラグ基板が左右と下へ約 0.4 mm、上へ 0.2 mm 動けるように広げてある
-    part = cut(part, between_x(rect(13, 4.65, (-43, port_z - 0.7), corner=0.3), 24.7, 29))
-    part = cut(part, between_x(rect(30.2, 4.3, (-25.4, contact_z)), 24.7, 29))  # 右の 8 極の接点の窓
-    # 左の 3 極の接点の窓。手前へ 1.9 mm 長い。主基板を手前へずらして入れ、最後に奥へ動かして USB-C の口を後ろの壁へ通す
-    part = cut(part, between_x(rect(19.3, 4.4, (left_contact_y - 0.95, left_contact_z)), -29, -24.7))
+    # 左右の差し込み口へ入るプラグの窓。プラグ基板が上下左右へ約 0.4 mm 動けるように広げてある
+    for s in (1, -1):
+        part = cut(part, between_x(rect(13, 4.65, (port_y, port_z - 0.7), corner=0.3), s * 24.7, s * 29))
+    # 中央のモジュールの口。左手を外すと、ファームウェアを書き込むケーブルを差せる。
+    # 手前へ 3.1 mm 長い。主基板を手前へずらして入れ、最後に奥へ動かして、つまみと USB-C の口を後ろの壁へ通す
+    part = cut(part, between_x(rect(12.9, 4, (module_y - 1.55, module_z), corner=1.9), -29, -24.7))
+    part = cut(part, *rear_openings(main_switch_x, main_reset_x, main_top))
 
     # ---- ねじの下穴。柱の下面から上へ開ける
     part = cut(part, between(copies(circle(1.6), centre_screws), floor_t, plate_top - 1))

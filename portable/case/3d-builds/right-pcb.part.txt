@@ -5,11 +5,11 @@ part "右手基板" {
   bought
   designation "右手用の専用基板 rev 0.1"
   // 外形、切り欠き、部品の位置は、KiCad で設計した基板に合わせてある。
-  // why: 電池のコネクターと平たいケーブルのコネクターは、足の頭とケースの壁に当たらない位置に置いてある。基板の設計データも同じ位置である。
-  // why: 手前と外側の縁を約 2.5 mm 短くし、外側の角を半径 6 mm に丸めてある。口とつまみを壁の穴へ差し込むため、基板を外側へ 2 mm、手前へ 1 mm ずらして入れるからである。
+  // why: 電池のコネクターは、差したプラグの上がキーの囲いの壁に当たらない位置に置いてある。
+  // why: 手前と外側の縁を約 2.5 mm 短くし、外側の角を半径 6 mm に丸めてある。口とつまみを壁の穴へ差し込むため、基板を外側へ 2 mm、手前へ約 1.6 mm ずらして入れるからである。
   use case = part("right-case.part")
   let pcb_z = case.pcb_z
-  sketch board_plan on xy(pcb_z) { outline = polygon([[30.324 mm, 0.5 mm], [193.066 mm, 0.5 mm], [193.066 mm, -94.543 mm], [128.869 mm, -94.543 mm], [53.62 mm, -124.644 mm], [30.324 mm, -96.881 mm]], corner: [1 mm, 6 mm, 6 mm, 3.5 mm, 3.5 mm, 3.5 mm]) - (rect(17.6 mm, 13.7 mm, center: [34.8 mm, -2.85 mm]) + rect(8 mm, 26 mm, center: [30 mm, -19 mm]) + rect(13.4 mm, 12.4 mm, center: [32.7 mm, -88.2 mm]) + rect(7.8 mm, 9.6 mm, center: [42.1 mm, 0.2 mm]) + rect(7.8 mm, 9.6 mm, center: [63.3 mm, 0.2 mm]) + rect(7.8 mm, 9.6 mm, center: [114.3 mm, 0.2 mm]) + rect(13 mm, 7.6 mm, center: [194.3 mm, -30 mm]) + rect(13 mm, 7.6 mm, center: [194.3 mm, -71 mm]) + rect(13 mm, 7.6 mm, center: [99.4 mm, -106.2 mm]) + rect(13 mm, 7.6 mm, center: [75.9 mm, -115.7 mm])) }
+  sketch board_plan on xy(pcb_z) { outline = polygon([[30.324 mm, 0.5 mm], [193.066 mm, 0.5 mm], [193.066 mm, -94.543 mm], [128.869 mm, -94.543 mm], [53.62 mm, -124.644 mm], [30.324 mm, -96.881 mm]], corner: [1 mm, 6 mm, 6 mm, 3.5 mm, 3.5 mm, 3.5 mm]) - (rect(17.6 mm, 13.7 mm, center: [34.8 mm, -2.85 mm]) + rect(13.4 mm, 12.4 mm, center: [32.7 mm, -88.2 mm]) + rect(7.8 mm, 9.6 mm, center: [42.1 mm, 0.2 mm]) + rect(7.8 mm, 9.6 mm, center: [63.3 mm, 0.2 mm]) + rect(7.8 mm, 9.6 mm, center: [114.3 mm, 0.2 mm]) + rect(13 mm, 7.6 mm, center: [194.3 mm, -30 mm]) + rect(13 mm, 7.6 mm, center: [194.3 mm, -71 mm]) + rect(13 mm, 7.6 mm, center: [99.4 mm, -106.2 mm]) + rect(13 mm, 7.6 mm, center: [75.9 mm, -115.7 mm])) }
   board = extrude(board_plan, case.pcb_t)
   posts_s0_100 = hole(board.top, at: [[138.112 mm, -67.568 mm], [157.162 mm, -67.568 mm], [185.141 mm, -10.418 mm], [142.874 mm, -86.618 mm], [176.212 mm, -67.568 mm], [182.463 mm, -48.518 mm], [163.413 mm, -48.518 mm], [144.363 mm, -48.518 mm], [179.188 mm, -29.468 mm], [160.138 mm, -29.468 mm], [141.088 mm, -29.468 mm], [166.091 mm, -10.418 mm], [147.041 mm, -10.418 mm], [127.991 mm, -9.525 mm]], d: 4.2 mm)
   posts_s0_125 = hole(board.top, at: [[164.305 mm, -86.618 mm]], d: 4.2 mm)
@@ -26,37 +26,35 @@ part "右手基板" {
   // 裏面のダイオードと小さな部品。
   sketch diode_plan on board.bottom {
     diodes_90 = repeat(rect(3.7 mm, 1.7 mm, turn: -90 deg), at: [[149.812 mm, 69.568 mm], [130.762 mm, 69.568 mm], [158.741 mm, 12.418 mm], [156.955 mm, 88.618 mm], [133.738 mm, 31.468 mm], [156.063 mm, 50.518 mm], [171.838 mm, 31.468 mm], [120.641 mm, 11.525 mm], [152.788 mm, 31.468 mm], [177.791 mm, 12.418 mm], [168.862 mm, 69.568 mm], [135.524 mm, 88.618 mm], [137.013 mm, 50.518 mm], [139.691 mm, 12.418 mm], [175.113 mm, 50.518 mm]])
-    diodes_100 = repeat(rect(3.7 mm, 1.7 mm, turn: -100 deg), at: [[79.213 mm, 58.814 mm], [88.174 mm, 95.922 mm], [57.145 mm, 43.361 mm], [94.666 mm, 36.745 mm], [116.734 mm, 52.198 mm], [63.217 mm, 22.947 mm], [60.453 mm, 62.122 mm], [97.974 mm, 55.506 mm], [81.978 mm, 19.639 mm], [91.901 mm, 75.921 mm], [110.662 mm, 72.613 mm], [100.738 mm, 16.331 mm], [111.625 mm, 91.787 mm], [75.905 mm, 40.053 mm], [73.141 mm, 79.229 mm], [54.38 mm, 82.537 mm], [113.426 mm, 33.438 mm], [49.217 mm, 28.208 mm]])
+    diodes_100 = repeat(rect(3.7 mm, 1.7 mm, turn: -100 deg), at: [[79.213 mm, 58.814 mm], [88.174 mm, 95.922 mm], [57.145 mm, 43.361 mm], [94.666 mm, 36.745 mm], [116.734 mm, 52.198 mm], [63.217 mm, 22.947 mm], [60.453 mm, 62.122 mm], [97.974 mm, 55.506 mm], [81.978 mm, 19.639 mm], [91.901 mm, 75.921 mm], [110.662 mm, 72.613 mm], [100.738 mm, 16.331 mm], [111.625 mm, 91.787 mm], [75.905 mm, 40.053 mm], [73.141 mm, 79.229 mm], [54.38 mm, 82.537 mm], [113.426 mm, 33.438 mm], [44.456 mm, 26.255 mm]])
     diodes_130 = repeat(rect(3.7 mm, 1.7 mm, turn: -130 deg), at: [[39.949 mm, 104.345 mm], [52.194 mm, 118.938 mm], [66.787 mm, 106.693 mm]])
   }
   diodes = extrude(diode_plan, 1.25 mm)
-  sketch small_plan on xy(pcb_z) { outline = rect(2.6 mm, 2.9 mm, center: [47.6 mm, -7.3 mm]) + rect(1.6 mm, 0.8 mm, center: [51.5 mm, -11.8 mm]) + rect(1.6 mm, 0.8 mm, center: [41.25 mm, -39.25 mm]) + rect(1.6 mm, 0.8 mm, center: [40.75 mm, -41 mm]) }
+  // 裏面の電池用のトランジスターと抵抗。
+  sketch small_plan on xy(pcb_z) { outline = rect(2.6 mm, 2.9 mm, center: [47.6 mm, -7.3 mm]) + rect(1.6 mm, 0.8 mm, center: [51.5 mm, -11.8 mm]) }
   small_parts = extrude(small_plan, 1.25 mm, down: true)
-  // 接点の信号線を静電気から守る部品 3 個。
-  // why: 底板へ差す足の頭の通り道では基板の下が 1.1 mm しか空かないので、それより手前に置いてある。
-  sketch esd_plan on xy(pcb_z) { outline = rect(2.9 mm, 2.8 mm, center: [37.75 mm, -37 mm]) + rect(2.9 mm, 2.8 mm, center: [44 mm, -32.5 mm]) + rect(2.8 mm, 2.9 mm, center: [44.5 mm, -26.75 mm]) }
-  esd_parts = extrude(esd_plan, 1.45 mm, down: true)
-  // 電源スイッチとリセットボタン。つまみは中央側へ寄せた位置で描く。基板を入れるときもこの位置にする。
-  sketch power_plan on xy(pcb_z) { outline = rect(6.8 mm, 2.8 mm, center: [52.5 mm, -1.3 mm]) }
-  power_switch = extrude(power_plan, 1.4 mm, down: true)
-  sketch knob_plan on xy(pcb_z - 0.2 mm) { outline = rect(1.3 mm, 1.65 mm, center: [51.7 mm, 0.725 mm]) }
-  power_knob = extrude(knob_plan, 1 mm, down: true)
-  // why: リセットボタンは、表面実装 (高さ 2 mm) と穴に足を通す型 (TS-1136-4.3) のどちらも付く。ケースに近い、背の高いほうを描く。
-  // rough: 足の間隔と先端の寸法は、TS-1136 の図面ではなく、同じ大きさの似た部品から取った。
-  sketch reset_plan on xy(pcb_z) { outline = rect(3.5 mm, 6 mm, center: [57 mm, -8.7 mm]) }
-  reset_button = extrude(reset_plan, 3.5 mm, down: true)
-  sketch reset_tip_plan on xy(pcb_z - 3.4 mm) { outline = rect(1.5 mm, 3 mm, center: [57 mm, -8.7 mm], corner: 0.4 mm) }
-  reset_tip = extrude(reset_tip_plan, 0.9 mm, down: true)
-  sketch reset_leg_plan on xy(pcb_z) { outline = repeat(rect(0.7 mm, 0.8 mm), at: [[57 mm, -5.4 mm], [57 mm, -12 mm]]) }
-  reset_legs = extrude(reset_leg_plan, 2.5 mm, down: true)
-  sketch reset_tail_plan on xy(pcb_z) { outline = repeat(circle(d: 0.8 mm), at: [[57 mm, -5.45 mm], [57 mm, -11.95 mm]]) }
-  reset_leg_ends = extrude(reset_tail_plan, case.pcb_t + 1 mm)
-  // 接点基板へ行く平たいケーブルのコネクター。口は中央側を向く。
-  sketch ffc_plan on xy(pcb_z) { outline = rect(5.2 mm, 8.5 mm, center: [37.65 mm, -29.265 mm]) }
-  ffc = extrude(ffc_plan, 2 mm, down: true)
+  // 電源スイッチ (SK-12D11VG3)。つまみは中央側 (切) へ寄せた位置で描く。基板を入れるときもこの位置にする。
+  sketch power_plan on board.top { outline = rect(8.7 mm, 4.3 mm, center: [52.5 mm, case.switch_y]) }
+  power_switch = extrude(power_plan, 3.6 mm)
+  sketch knob_plan on xy(case.pcb_top + case.knob_rise - 1 mm) { outline = rect(2 mm, 3 mm, center: [51.5 mm, case.switch_y + 3.65 mm]) }
+  power_knob = extrude(knob_plan, 2 mm)
+  // リセットボタン (THBP07-043CW)。後ろの面の丸い穴から、細い棒で押す。
+  sketch reset_plan on board.top { outline = rect(7.3 mm, 6 mm, center: [72.4 mm, case.reset_y - 0.65 mm]) }
+  reset_button = extrude(reset_plan, 4.3 mm)
+  sketch reset_tip_plan on xy(case.pcb_top + case.reset_rise - 0.75 mm) { outline = rect(3 mm, 0.8 mm, center: [72.4 mm, case.reset_y + 2.75 mm]) }
+  reset_tip = extrude(reset_tip_plan, 1.5 mm)
   // 電池のコネクター。差したプラグまでの高さで描く。
-  sketch battery_plug_plan on board.top { outline = rect(5.9 mm, 4.5 mm, center: [52.3 mm, -6.05 mm]) }
+  sketch battery_plug_plan on board.top { outline = rect(4.5 mm, 5.9 mm, center: [33.45 mm, -18.255 mm]) }
   battery_plug = extrude(battery_plug_plan, 8 mm)
+  // 穴に通して裏ではんだ付けする足。裏へ 1 mm 出る所で切る。
+  sketch leg_plan on xy(pcb_z - 1 mm) {
+    thin = repeat(circle(d: 0.9 mm), at: [[54.5 mm, -2.75 mm], [52.5 mm, -2.75 mm], [50.5 mm, -2.75 mm], [74.9 mm, -2.55 mm], [69.9 mm, -2.55 mm], [32.9 mm, -19.05 mm], [32.9 mm, -17.05 mm]])
+    thick = repeat(circle(d: 1.3 mm), at: [[56.7 mm, -2.75 mm], [48.3 mm, -2.75 mm], [75.9 mm, -5.05 mm], [68.9 mm, -5.05 mm]])
+  }
+  legs = extrude(leg_plan, 1 mm + case.pcb_t)
+  color power_switch + power_knob + reset_tip + legs "#c9ccce"
+  color reset_button + small_parts "#3a3d40"
+  color battery_plug "#ece7da"
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame seats_s0_100 = axis(posts_s0_100, at: board.top, x: [1.000000, 0.000000, 0])
   frame seats_s0_125 = axis(posts_s0_125, at: board.top, x: [1.000000, 0.000000, 0])

@@ -33,17 +33,12 @@ BASE = {'base': place((0, 0, 0))}
 def side_case(s):
     """左右のケース。s は右手が 1、左手が -1。"""
     out = (s, 0, 0)
-    seats = {
+    return {
         **BASE,
         'dock': place((0, 0, 0), out, ACROSS),
         'rear_magnet_seat': place((s * (joint_x + rear_len + 0.4), rear_y, rear_magnet_z), out, ACROSS),
         'front_magnet_seat': place((s * (joint_x + front_len + 0.4), front_y, front_magnet_z), out, ACROSS),
     }
-    if s > 0:  # 接点基板の部品面。接点の本体 4 mm の前の面が、壁の面から 0.5 mm 引っ込む
-        seats['contact_seat'] = place((joint_x + 0.5 + 4, -25.4, contact_z), LEFT, (0, -1, 0))
-    else:  # 接点の面。壁の面から 0.5 mm 引っ込む
-        seats['contact_seat'] = place((-joint_x - 0.5, left_contact_y, left_contact_z), RIGHT, ACROSS)
-    return seats
 
 
 def lid(screws, pads, feet):
@@ -60,10 +55,9 @@ centre_case = {
     'dock_right': place((0, 0, 0), RIGHT, ACROSS),
     'dock_left': place((0, 0, 0), LEFT, ACROSS),
     'ball_axis': place((0, ball_y, 0)),
-    # 接点基板の部品面。接点の本体 4 mm の前の面が、壁の面とそろう
-    'contact_seat': place((centre_x - 4, -25.4, contact_z), RIGHT, ACROSS),
-    # プラグ基板の上面。プラグの中心は、右手の口と同じ高さになる
-    'plug_seat': place((20, -43, port_z - 1.35)),
+    # プラグ基板の上面。プラグの中心は、左右の口と同じ高さになる
+    'plug_right': place((20, port_y, port_z - 1.35)),
+    'plug_left': place((-20, port_y, port_z - 1.35), UP, LEFT),
     # 磁石の N 極は z の向き。中央の磁石は左右の磁石と同じ向きにそろえる。逆に入れると左右と反発する
     'magnet_a': place((joint_x + rear_len - magnet_t, rear_y, rear_magnet_z), RIGHT, ACROSS),
     'magnet_b': place((joint_x + front_len - magnet_t, front_y, front_magnet_z), RIGHT, ACROSS),

@@ -1,10 +1,7 @@
-"""中央と接続用の基板を 1 枚の板に並べる。JLCPCB に部品の実装を頼むときに使う。KiCad 付属の Python で実行する。
-
-panel       5 種類を全部並べる。全部の部品の実装を頼むときに使う
-panel-fine  端子の間隔が 0.5 mm の部品が載る 3 種類だけを並べる。細かい部品だけの実装を頼むときに使う
+"""主基板 1 枚とプラグ基板 2 枚を、1 枚の板に並べる。JLCPCB に部品の実装を頼むときに使う。KiCad 付属の Python で実行する。
 
 板は枠と桟でつなぎ、それぞれの基板をミシン目の付いた短い橋で支える。
-部品の番号は基板どうしで重なるため、基板ごとに 100 ずつずらす (主基板の J1 は J101、プラグ基板の J1 は J401)。
+部品の番号は基板どうしで重なるため、基板ごとに 100 ずつずらす (主基板の J1 は J101、プラグ基板の J1 は J201 と J301)。
 """
 import json
 import math
@@ -15,28 +12,16 @@ from hands import ROOT
 from make_pcb import APP, MM, poly, text, vec, write_project  # noqa: F401
 from small import ORIGIN, THICKNESS
 
-RAIL, BAR = 5, 3
-CONTACT_RIGHT = 'C56314400'  # 右手側の接点基板に載せる 8 極の接点 (メス)。回路図の番号は中央側 (オス) のものである
-
+RAIL = 5
+SIZE = (95, 54)  # 板の大きさ
 # 名前、部品番号に足す数、板の上での原点、角度、橋の位置 (基板の座標での縁の点と、橋の向き)。
-ALL = [
-    ('click', 600, (44.85, 24.6), 0, [((-24, 7.4), (0, 1)), ((24, 7.4), (0, 1)), ((0, -17.6), (0, -1))]),
-    ('centre', 100, (35.7, 40.35), 0, [((-14.7, 0.95), (0, -1)), ((10.4, 7), (1, 0)), ((10.4, 27), (1, 0)), ((-25.2, 30.2), (-1, 0))]),
-    ('contact', 200, (67.9, 40.9), 0, [((-9, 5), (0, 1)), ((12.4, 2.6), (0, 1))]),
-    ('contact', 300, (67.9, 62.7), 180, [((-9, 5), (0, 1)), ((12.4, 2.6), (0, 1))]),
-    ('plug', 400, (60.9, 76), 0, [((-7.8, -3.3), (-1, 0)), ((-7.8, 3.3), (-1, 0))]),
-    ('sensor', 500, (28.4, 84.85), 0, [((-9, 7.3), (0, 1)), ((9, 7.3), (0, 1)), ((17.7, -4), (1, 0))]),
+PIECES = [
+    ('centre', 100, (33.2, 10.4), 0, [((-13, 0.95), (0, -1)), ((14.5, 0.95), (0, -1)), ((-25.2, 28), (-1, 0)), ((24.4, 28.5), (1, 0)), ((0, 33.2), (0, 1))]),
+    ('plug', 200, (74.8, 16.6), 0, [((-7.8, -3.3), (-1, 0)), ((-7.8, 3.3), (-1, 0))]),
+    ('plug', 300, (74.8, 37.4), 0, [((-7.8, -3.3), (-1, 0)), ((-7.8, 3.3), (-1, 0))]),
 ]
-UP = 32  # panel-fine では、上のクリック基板が無い分だけ全体を上へ詰める
-# size は板の大きさ、bars は枠の内側に残す桟 (x0, y0, x1, y1)、note は接点基板の間の桟に書く文字の y である。
-PANELS = {
-    'panel': {'size': (89.7, 99.15), 'pieces': ALL, 'note': 51.1,
-              'bars': [(1, 34, 88.7, 34 + BAR), (48.1, 35, 48.1 + BAR, 98.15), (49, 50.3, 88.7, 50.3 + BAR)]},
-    'panel-fine': {'size': (89.7, 60.4), 'pieces': [(name, step, (at[0], at[1] - UP), angle, tabs) for name, step, at, angle, tabs in ALL if name in ('centre', 'contact', 'plug')],
-                   'note': 51.1 - UP,
-                   # 主基板の下と、プラグ基板の右の空きは、板がたわまないように抜かずに残す。
-                   'bars': [(48.1, 1, 48.1 + BAR, 59.4), (49, 50.3 - UP, 88.7, 50.3 - UP + BAR), (1, 43.55, 49, 59.4), (69.9, 34.6, 88.7, 59.4)]},
-}
+# 枠の内側に残す桟 (x0, y0, x1, y1)。両側の橋を切り取っても 1 本につながったまま残る幅にする。
+BARS = [(60.6, 1, 64, 53)]
 TAB, BITE, PITCH = 4.4, 0.6, 0.9
 # 穴の中心を縁から外へずらし、基板の銅との間を 0.25 mm 以上空ける。
 BITE_OUT = 0.26
@@ -133,15 +118,9 @@ def copy(panel, name, step, at, angle):
     for fp in source.GetFootprints():
         new = pcbnew.FOOTPRINT(fp)
         put(new)
-        # センサーの部品には基板の穴の輪郭が入っている。外形としてまとめて描くため、ここでは取り除く。
-        for g in [g for g in new.GraphicalItems() if g.GetLayer() == pcbnew.Edge_Cuts]:
-            new.Remove(g)
         ref = new.GetReference()
         head = ref.rstrip('0123456789')
         new.SetReference(f'{head}{int(ref[len(head):]) + step}')
-        if name == 'contact' and step == 300 and ref == 'J1':
-            new.SetField('LCSC', CONTACT_RIGHT)
-            new.GetField('LCSC').SetVisible(False)
         for p in new.Pads():
             if p.GetNetname():
                 p.SetNet(nets[p.GetNetname()])
@@ -160,7 +139,8 @@ def copy(panel, name, step, at, angle):
         # 塗り直すと、橋の所で銅が縁まで広がる。元の基板で塗った形のまま写す。
         new = pcbnew.ZONE(z)
         put(new)
-        new.SetNet(nets[z.GetNetname()])
+        if not z.GetIsRuleArea():
+            new.SetNet(nets[z.GetNetname()])
     for d in source.GetDrawings():
         if d.Type() == pcbnew.PCB_TEXT_T:
             put(pcbnew.PCB_TEXT(d))
@@ -178,13 +158,11 @@ def relax(target):
     settings['rules']['min_copper_edge_clearance'] = 0.29
     # プラグ基板の縁のミシン目は、コネクターの占有範囲に掛かる。本体には当たらない。
     settings['rule_severities']['npth_inside_courtyard'] = 'ignore'
-    # センサーの部品から穴の輪郭を取り除いたため、ライブラリの形とは一致しない。
-    settings['rule_severities']['lib_footprint_mismatch'] = 'ignore'
     json.dump(data, open(path, 'w'), ensure_ascii=False, indent=2)
 
 
-def build(target, spec):
-    w, h = spec['size']
+def build(target):
+    w, h = SIZE
     folder = os.path.join(ROOT, target)
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, 'fp-lib-table'), 'w') as f:
@@ -193,9 +171,9 @@ def build(target, spec):
     panel = pcbnew.BOARD()
     panel.SetFileName(os.path.join(folder, target + '.kicad_pcb'))
     panel.GetDesignSettings().SetBoardThickness(MM(THICKNESS))
-    solid = frame(w, h, spec['bars'])
+    solid = frame(w, h, BARS)
     whole, pieces, bridges = pcbnew.SHAPE_POLY_SET(solid), [], pcbnew.SHAPE_POLY_SET()
-    for name, step, at, angle, tabs in spec['pieces']:
+    for name, step, at, angle, tabs in PIECES:
         outline = copy(panel, name, step, at, angle)
         pieces.append((name, outline))
         whole.BooleanAdd(outline)
@@ -242,18 +220,11 @@ def build(target, spec):
             panel.Add(s)
     marks(panel, w, h)
     text(panel, 'angelina68i portable rev 0.1', w / 2, 2.5, pcbnew.F_SilkS, 1.2)
-    text(panel, 'UP: centre side (male)', 67.9, spec['note'], pcbnew.F_SilkS, 0.8)
-    text(panel, 'DOWN: right side (female)', 67.9, spec['note'] + 1.4, pcbnew.F_SilkS, 0.8)
     pcbnew.SaveBoard(panel.GetFileName(), panel, True)
     write_project(target, small=True)
     relax(target)
     print(f'{target}: 板 {w} x {h} mm、切り抜き {whole.HoleCount(0)} か所、部品 {sum(1 for f in panel.GetFootprints() if f.GetReference())} 個')
 
 
-def main():
-    for target, spec in PANELS.items():
-        build(target, spec)
-
-
 if __name__ == '__main__':
-    main()
+    build('panel')

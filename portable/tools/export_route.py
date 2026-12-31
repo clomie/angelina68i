@@ -10,7 +10,8 @@ APP = kicad.start()
 
 import pcbnew  # noqa: E402
 
-from hands import HANDS, ROOT, to_board  # noqa: E402
+from hands import HANDS, ROOT  # noqa: E402
+from make_pcb import on_module  # noqa: E402
 from small import BOARDS  # noqa: E402
 
 MM = pcbnew.FromMM
@@ -24,21 +25,19 @@ def points(shape):
     return out
 
 
-def module(board, hand, data):
+def module(fp, data):
     """モジュールの裏にある金属を、配線とビアの障害物に加える。"""
     # モジュールの裏に出ている穴の輪。同じネットの配線だけが下を通れる。
-    fp = board.FindFootprintByReference('U1')
     for number in range(1, 15):
         p = fp.FindPadByNumber(str(number))
         x, y = pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
         y += math.copysign(abs(pcbnew.ToMM(p.GetFPRelativePosition().y)) - 7.62, pcbnew.ToMM(fp.GetPosition().y) - y)
         ring = [[x + 0.72 * math.cos(k * math.pi / 12), y + 0.72 * math.sin(k * math.pi / 12)] for k in range(24)]
-        data['metal'].append({'ref': 'U1', 'num': str(number), 'net': p.GetNetname(), 'layers': [0], 'poly': ring})
+        data['metal'].append({'ref': fp.GetReference(), 'num': str(number), 'net': p.GetNetname(), 'layers': [0], 'poly': ring})
     # モジュールの裏にある金属の下には、貫通ビアを置かない。金属は、両側の端子、USB の側の端子と殻の足、電池の端子にある。
     # 中央には金属が無く、レジストで覆われている (Seeed の裏面の図 XIAO_nRF52840_Plus_back_pinout.png で確かめた)。
-    side = HANDS[hand]['side']
-    for x0, x1, y0, y1 in ((29.6, 36, -36, -50), (44.3, 50.5, -36, -50), (36, 44.3, -36, -36.3), (36, 44.3, -49.7, -50)):
-        data['noVia'].append([list(to_board(side * x, y)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))])
+    for x0, x1, y0, y1 in ((4, 10.4, -7, 7), (-10.5, -4.3, -7, 7), (-4.3, 4, -7, -6.7), (-4.3, 4, 6.7, 7)):
+        data['noVia'].append([list(p) for p in on_module(fp, x0, y0, x1, y1)])
 
 
 def main(hand, out):
@@ -72,8 +71,9 @@ def main(hand, out):
         if z.GetIsRuleArea():
             layers = [i for i, l in enumerate((pcbnew.F_Cu, pcbnew.B_Cu)) if z.IsOnLayer(l)]
             data['keepouts'].append({'poly': points(z.Outline())[0], 'layers': layers})
-    if hand in HANDS:
-        module(board, hand, data)
+    name = 'U1' if hand in HANDS else spec.get('module')
+    if name:
+        module(board.FindFootprintByReference(name), data)
     # 基板を作り直すと部品の並ぶ順番が変わる。順番で配線が変わらないように並べ替える。
     for items in (data['pads'], data['holes'], data['keepouts']):
         items.sort(key=str)

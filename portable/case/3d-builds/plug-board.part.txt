@@ -4,7 +4,8 @@ part "プラグ基板" {
   color "#3f6b57"
   bought
   designation "プラグ基板 rev 0.1 (USB-C プラグ付き)"
-  // why: ケースに固定せず、枠の中で左右と下へ約 0.4 mm、上へ 0.2 mm 動く。印刷の誤差があっても右手の口に入るはず。
+  // why: ケースに固定せず、枠の中で左右と下へ約 0.4 mm、上へ 0.2 mm 動く。印刷の誤差があっても左右の口に入るはず。
+  // 右手用と左手用は同じ基板である。左手用は、USB の信号の線を中央の主基板でつながない。
   use case = part("right-case.part")
   let board_t = case.small_t
   sketch board_plan on xy { outline = polygon([[-7.8 mm, -6 mm], [2.7 mm, -6 mm], [2.7 mm, -9.4 mm], [5.2 mm, -9.4 mm], [5.2 mm, -6 mm], [7 mm, -6 mm], [7 mm, 6 mm], [5.2 mm, 6 mm], [5.2 mm, 9.4 mm], [2.7 mm, 9.4 mm], [2.7 mm, 6 mm], [-7.8 mm, 6 mm]], corner: [0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm]) }

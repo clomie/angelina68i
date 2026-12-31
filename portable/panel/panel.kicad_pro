@@ -20,8 +20,7 @@
       },
       "rule_severities": {
         "silk_edge_clearance": "ignore",
-        "npth_inside_courtyard": "ignore",
-        "lib_footprint_mismatch": "ignore"
+        "npth_inside_courtyard": "ignore"
       }
     }
   },

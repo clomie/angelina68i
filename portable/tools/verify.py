@@ -9,7 +9,8 @@ APP = kicad.start()
 
 import pcbnew  # noqa: E402
 
-from hands import HANDS, LEFT_PINS, RIGHT_PINS, ROOT, XIAO, XIAO_GPIO, XIAO_SHELL, old_keys  # noqa: E402
+from checks import under_module  # noqa: E402
+from hands import HANDS, LEFT_PINS, RIGHT_PINS, ROOT, XIAO, XIAO_GPIO, old_keys  # noqa: E402
 
 # MX スイッチの足の位置。上から見て、キーの中心が原点、右が +x、手前が +y である。
 MX = {'1': (-3.81, -2.54), '2': (2.54, -5.08)}
@@ -35,37 +36,6 @@ def edge_distance(board):
             best = min(best, math.hypot(x - ax - t * dx, y - ay - t * dy))
         return best
     return distance
-
-
-def under_module(board):
-    """モジュールの裏に露出した金属と、その下にある別の配線やビアとの距離が 0.1 mm 未満のものを返す。"""
-    module = board.FindFootprintByReference('U1')
-    at, a = module.GetPosition(), math.radians(module.GetOrientationDegrees())
-    # 中心の x と y、幅と奥行きの半分、角の丸みの半径、ネット名。
-    metal = [(x, y, w / 2, h / 2, 0, '') for x, y, w, h in XIAO_SHELL]
-    # 穴付きの端子 (D0 – D10 と電源) の裏の輪は、穴の中心から半径 0.72 mm まである。
-    for name, number in XIAO.items():
-        if number <= 14:
-            x = module.FindPadByNumber(str(number)).GetFPRelativePosition()
-            metal.append((pcbnew.ToMM(x.x), math.copysign(7.62, x.y), 0, 0, 0.72, module.FindPadByNumber(str(number)).GetNetname()))
-    for t in board.GetTracks():
-        via = t.Type() == pcbnew.PCB_VIA_T
-        if not via and t.GetLayer() != pcbnew.F_Cu:
-            continue
-        width = pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu) if via else t.GetWidth())
-        ends = []
-        for p in (t.GetStart(), t.GetEnd()):
-            dx, dy = pcbnew.ToMM(p.x - at.x), pcbnew.ToMM(p.y - at.y)
-            ends.append((dx * math.cos(a) - dy * math.sin(a), dx * math.sin(a) + dy * math.cos(a)))
-        for x, y, w, h, radius, net in metal:
-            if net == t.GetNetname():
-                continue
-            for i in range(101):
-                u, v = (ends[0][k] + (ends[1][k] - ends[0][k]) * i / 100 for k in (0, 1))
-                gap = math.hypot(max(abs(u - x) - w, 0), max(abs(v - y) - h, 0)) - radius - width / 2
-                if gap < 0.1:
-                    yield f'{t.GetNetname()} の{"ビア" if via else "配線"}が、モジュール裏の金属 ({x:.2f}, {y:.2f}) の下にある'
-                    break
 
 
 def main():
@@ -99,7 +69,7 @@ def main():
                 hx, hy = x + dx * math.cos(a) + dy * math.sin(a), y - dx * math.sin(a) + dy * math.cos(a)
                 if min(math.hypot(hx - u, hy - v) for u, v in holes) > 0.02:
                     failed.append(f'{ref} の足の穴が ({dx}, {dy}) に無い')
-        failed += [f'{hand} {m}' for m in under_module(board)]
+        failed += [f'{hand} {m}' for m in under_module(board, 'U1')]
         outline = pcbnew.SHAPE_POLY_SET()
         board.GetBoardPolygonOutlines(outline, False)
         for z in board.Zones():

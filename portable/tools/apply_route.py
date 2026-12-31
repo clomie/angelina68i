@@ -21,7 +21,8 @@ WIDE_EDGE = 0.35
 
 
 def widen(board, nets):
-    """指定したネットの線を、他のネットの銅と基板の縁に近づきすぎない範囲で 0.8 mm まで太くする。"""
+    """指定したネットの線を、他のネットの銅・基板の縁・銅を置かない範囲に近づきすぎない範囲で 0.8 mm まで太くする。"""
+    banned = [z for z in board.Zones() if z.GetIsRuleArea()]
     outline = pcbnew.SHAPE_POLY_SET()
     board.GetBoardPolygonOutlines(outline, False)
     chains = [outline.Outline(0)] + [outline.Hole(0, i) for i in range(outline.HoleCount(0))]
@@ -38,6 +39,7 @@ def widen(board, nets):
             near = any(o.IsOnLayer(t.GetLayer()) and o.GetNetCode() != t.GetNetCode() and
                        shape.Collide(o.GetEffectiveShape(t.GetLayer()), MM(gap)) for o, gap in others)
             line = pcbnew.SEG(t.GetStart(), t.GetEnd())
+            near = near or any(z.IsOnLayer(t.GetLayer()) and z.Outline().Collide(line, MM(width / 2 + 0.05)) for z in banned)
             if not near and all(line.Distance(e) >= MM(WIDE_EDGE + width / 2) for e in edges):
                 break
         else:

@@ -16,7 +16,7 @@ APP = kicad.start()
 import pcbnew  # noqa: E402
 
 import sexpr  # noqa: E402
-from hands import HANDS, ROOT, XIAO_SHELL, old_keys, to_board  # noqa: E402
+from hands import HANDS, ROOT, XIAO_SHELL, dims, old_keys, to_board  # noqa: E402
 
 MM = pcbnew.FromMM
 
@@ -110,14 +110,11 @@ def placements(hand, spec):
     return out
 
 
-COMMON = {'Q1': (47.6, -7.3, 0, True), 'R1': (51.5, -11.8, 0, True), 'SW101': (52.5, -1.3, 0, True), 'SW102': (57, -8.7, 0, True)}
-# J1 の y は、0.5 mm 間隔の端子が配線の格子 (0.25 mm) に乗る値にする。外れると、端子の間から線を出せない。
-HANDS['right']['parts'] = {**COMMON, 'U1': (40, -43, 180, False), 'J1': (38.6, -29.265, 90, True), 'J2': (51.3, -5.5, 0, False),
-                           # 底板へ差す足の頭が (37.7, -20.5) の奥を通り、そこでは 1.1 mm しか空かないため、次の部品は手前に置く。
-                           'U2': (37.75, -37, 270, True), 'U3': (44, -32.5, 270, True), 'U4': (44.5, -26.75, 180, True),
-                           'C1': (40.75, -41, 0, True), 'F1': (41.25, -39.25, 0, True)}
-HANDS['left']['parts'] = {**COMMON, 'U1': (40, -43, 0, False), 'J2': (53.3, -5.5, 0, False), 'J3': (36.4, -20.2, 0, False),
-                          'D101': (44, -29, 90, True)}
+# J2・SW101・SW102 は表に、ほかの小さな部品は裏に付ける。SW101 と SW102 は、つまみとボタンを後ろの縁へ向ける。
+COMMON = {'Q1': (47.6, -7.3, 0, True), 'R1': (51.5, -11.8, 0, True),
+          'SW101': (dims.switch_x, dims.switch_y, 180, False), 'SW102': (dims.reset_x, dims.reset_y, 180, False)}
+HANDS['right']['parts'] = {**COMMON, 'U1': (40, dims.port_y, 180, False), 'J2': (32.9, -19.05, 90, False)}
+HANDS['left']['parts'] = {**COMMON, 'U1': (40, dims.port_y, 0, False), 'J2': (32.9, -17.05, 270, False)}
 
 
 def place(board, fp, x, y, rot, back):
@@ -170,18 +167,18 @@ def zone(board, shape, layers, net=None, keepout=False, name=''):
     return z
 
 
-def antenna(spec):
-    s = spec['side']
-    pts = [(46.6, -36.3), (56, -36.3), (56, -49.7), (46.6, -49.7)]
-    return poly([to_board(s * x, y) for x, y in pts])
-
-
-def shell(module):
-    """モジュールの裏に露出した USB コネクターの足を、0.3 mm 広げた範囲を返す。"""
+def on_module(module, x0, y0, x1, y1):
+    """モジュールの座標で書いた四角の頂点を、基板の座標で返す。"""
     at, a = module.GetPosition(), math.radians(module.GetOrientationDegrees())
+    return [(pcbnew.ToMM(at.x) + u * math.cos(a) + v * math.sin(a), pcbnew.ToMM(at.y) - u * math.sin(a) + v * math.cos(a))
+            for u, v in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+
+
+def keep_clear(board, module):
+    """モジュールのアンテナのまわりと、裏に露出した USB コネクターの足 (0.3 mm 広げた範囲) に、銅を置かないようにする。"""
+    zone(board, poly(on_module(module, -16, -6.7, -6.6, 6.7)), (pcbnew.F_Cu, pcbnew.B_Cu), keepout=True, name='antenna')
     for x, y, w, h in XIAO_SHELL:
-        corners = [(x + sx * (w / 2 + 0.3), y + sy * (h / 2 + 0.3)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        yield poly([(pcbnew.ToMM(at.x) + u * math.cos(a) + v * math.sin(a), pcbnew.ToMM(at.y) - u * math.sin(a) + v * math.cos(a)) for u, v in corners])
+        zone(board, poly(on_module(module, x - w / 2 - 0.3, y - h / 2 - 0.3, x + w / 2 + 0.3, y + h / 2 + 0.3)), (pcbnew.F_Cu,), keepout=True, name='usb-shell')
 
 
 def write_project(hand, small=False):
@@ -265,18 +262,15 @@ def assemble(name, where, screws, shape, hide, small=False):
 def build(hand):
     spec = HANDS[hand]
     board = assemble(hand, placements(hand, spec), [to_board(x, y) for x, y in spec['screws']], board_shape(spec),
-                     lambda ref: ref[0] == 'D' or ref in ('C1', 'F1', 'J1', 'J2', 'Q1', 'R1', 'SW101', 'U2', 'U3', 'U4'))
-    zone(board, antenna(spec), (pcbnew.F_Cu, pcbnew.B_Cu), keepout=True, name='antenna')
-    for area in shell(board.FindFootprintByReference('U1')):
-        zone(board, area, (pcbnew.F_Cu,), keepout=True, name='usb-shell')
+                     lambda ref: ref[0] == 'D' or ref in ('J2', 'Q1', 'R1', 'SW101', 'SW102'))
+    keep_clear(board, board.FindFootprintByReference('U1'))
     side = spec['side']
     text(board, f'angelina68i portable {spec["mark"]} rev 0.1', *to_board(side * 47.5, -69), pcbnew.F_SilkS, 1.2, 90)
     text(board, 'BATTERY 20x30x4 mm max', *to_board(side * 36, -69), pcbnew.F_SilkS, 1.2, 90)
     battery = board.FindFootprintByReference('J2')
-    box = battery.GetCourtyard(pcbnew.F_CrtYd).BBox()
     for number, mark in (('1', '+'), ('2', '-')):
-        x = pcbnew.ToMM(battery.FindPadByNumber(number).GetPosition().x)
-        text(board, mark, x, pcbnew.ToMM(box.GetBottom()) + 0.9, pcbnew.F_SilkS, 1.2)
+        at = battery.FindPadByNumber(number).GetPosition()
+        text(board, mark, pcbnew.ToMM(at.x) + side * 4.1, pcbnew.ToMM(at.y), pcbnew.F_SilkS, 1.2)
     pcbnew.SaveBoard(board.GetFileName(), board, True)
     write_project(hand)
     return board

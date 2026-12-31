@@ -1,10 +1,10 @@
-(footprint "POGO_HC_1x03_RightAngle"
+(footprint "JST_ZH_S6B-ZR-3.4_1x06_Horizontal"
 	(version 20240108)
 	(generator "portable")
 	(layer "F.Cu")
-	(descr "磁石付き接点 HC-CX 1x3PW (Hong Cheng)、2.54 mm ピッチ")
+	(descr "1.5 mm ピッチ 6 極の横向きコネクター S6B-ZR-3.4")
 	(property "Reference" "REF**"
-		(at 0 -1.9 0)
+		(at 0 -2.4 0)
 		(layer "F.SilkS")
 		(effects
 			(font
@@ -13,7 +13,7 @@
 			)
 		)
 	)
-	(property "Value" "POGO_HC_1x03_RightAngle"
+	(property "Value" "JST_ZH_S6B-ZR-3.4_1x06_Horizontal"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
@@ -25,27 +25,46 @@
 		)
 	)
 	(attr through_hole)
-	(pad "1" thru_hole circle
-		(at -2.54 0)
-		(size 1.8 1.8)
-		(drill 1)
+	(pad "1" thru_hole roundrect
+		(at -3.75 0)
+		(size 1.15 1.15)
+		(drill 0.7)
 		(layers "*.Cu" "*.Mask")
+		(roundrect_rratio 0.2)
 	)
 	(pad "2" thru_hole circle
-		(at 0 0)
-		(size 1.8 1.8)
-		(drill 1)
+		(at -2.25 0)
+		(size 1.15 1.15)
+		(drill 0.7)
 		(layers "*.Cu" "*.Mask")
 	)
 	(pad "3" thru_hole circle
-		(at 2.54 0)
-		(size 1.8 1.8)
-		(drill 1)
+		(at -0.75 0)
+		(size 1.15 1.15)
+		(drill 0.7)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "4" thru_hole circle
+		(at 0.75 0)
+		(size 1.15 1.15)
+		(drill 0.7)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "5" thru_hole circle
+		(at 2.25 0)
+		(size 1.15 1.15)
+		(drill 0.7)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "6" thru_hole circle
+		(at 3.75 0)
+		(size 1.15 1.15)
+		(drill 0.7)
 		(layers "*.Cu" "*.Mask")
 	)
 	(fp_line
-		(start -8.52 1.65)
-		(end 8.52 1.65)
+		(start -5.25 -1.4)
+		(end 5.25 -1.4)
 		(stroke
 			(width 0.1)
 			(type solid)
@@ -53,8 +72,8 @@
 		(layer "F.Fab")
 	)
 	(fp_line
-		(start 8.52 1.65)
-		(end 8.52 5.65)
+		(start 5.25 -1.4)
+		(end 5.25 4.6)
 		(stroke
 			(width 0.1)
 			(type solid)
@@ -62,8 +81,8 @@
 		(layer "F.Fab")
 	)
 	(fp_line
-		(start 8.52 5.65)
-		(end -8.52 5.65)
+		(start 5.25 4.6)
+		(end -5.25 4.6)
 		(stroke
 			(width 0.1)
 			(type solid)
@@ -71,8 +90,8 @@
 		(layer "F.Fab")
 	)
 	(fp_line
-		(start -8.52 5.65)
-		(end -8.52 1.65)
+		(start -5.25 4.6)
+		(end -5.25 -1.4)
 		(stroke
 			(width 0.1)
 			(type solid)
@@ -80,8 +99,8 @@
 		(layer "F.Fab")
 	)
 	(fp_line
-		(start -8.77 -1.15)
-		(end 8.77 -1.15)
+		(start -5.5 -1.65)
+		(end 5.5 -1.65)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -89,8 +108,8 @@
 		(layer "F.CrtYd")
 	)
 	(fp_line
-		(start 8.77 -1.15)
-		(end 8.77 5.9)
+		(start 5.5 -1.65)
+		(end 5.5 4.85)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -98,8 +117,8 @@
 		(layer "F.CrtYd")
 	)
 	(fp_line
-		(start 8.77 5.9)
-		(end -8.77 5.9)
+		(start 5.5 4.85)
+		(end -5.5 4.85)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -107,8 +126,8 @@
 		(layer "F.CrtYd")
 	)
 	(fp_line
-		(start -8.77 5.9)
-		(end -8.77 -1.15)
+		(start -5.5 4.85)
+		(end -5.5 -1.65)
 		(stroke
 			(width 0.05)
 			(type solid)

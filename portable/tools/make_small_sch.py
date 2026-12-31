@@ -24,6 +24,8 @@ def build(name):
         at = (x, round((y + top) / 2.54) * 2.54)
         s.add(lib_id, ref, value, at, 0, footprint, {p: nets.get(p) for p in pins}, {'LCSC': lcsc} if lcsc else {}, text_at=(x - 12.7, y - 6.35))
         y += height
+    for i, net in enumerate(spec.get('flags', ())):
+        s.flag(net, (355.6, 45.72 + 12.7 * i))
     folder = os.path.join(ROOT, name)
     os.makedirs(folder, exist_ok=True)
     for file, body in TABLES.items():

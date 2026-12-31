@@ -18,13 +18,13 @@ part "センサー基板" {
   legs = extrude(leg_plan, 1.6 mm, down: true)
   color sensor "#2f3234"
   color legs "#c9ccce"
-  sketch socket_plan on board.top { outline = rect(4.25 mm, 8 mm, center: [-16.05 mm, 1 mm]) }
-  socket = extrude(socket_plan, 2.95 mm)
-  color socket "#ece7da"
+  // 中央の主基板へ行く電線 6 本をはんだ付けする穴。
+  wire_holes = hole(board.top, at: [[-16.6 mm, 5 mm], [-16.6 mm, 3 mm], [-16.6 mm, 1 mm], [-16.6 mm, -1 mm], [-16.6 mm, -3 mm], [-16.6 mm, -5 mm]], d: 0.8 mm)
   // 上の帯に並ぶ電源の部品とコンデンサー、右の帯にあるコンデンサーと抵抗。
   sketch small_plan on board.top {
-    regulator = rect(2.4 mm, 2.9 mm, center: [-10.1 mm, 6.9 mm])
-    top_row = repeat(rect(1.6 mm, 0.8 mm), at: [[0.6 mm, 7.6 mm], [3.95 mm, 7.6 mm], [7.3 mm, 7.6 mm], [-14.1 mm, 7.6 mm], [13.45 mm, 4.3 mm]]) + rect(2 mm, 1.25 mm, center: [-2.95 mm, 7.6 mm]) + rect(2 mm, 1.25 mm, center: [14.2 mm, 7.4 mm])
+    regulator = rect(2.3 mm, 2.2 mm, center: [-10.3 mm, 7.1 mm])
+    small_flat = repeat(rect(1.6 mm, 0.8 mm), at: [[0.6 mm, 7.6 mm], [3.95 mm, 7.6 mm], [-14.1 mm, 7.6 mm]])
+    large_flat = repeat(rect(2 mm, 1.25 mm), at: [[-2.95 mm, 7.6 mm], [7.7 mm, 7.6 mm], [14.2 mm, 7.4 mm], [13.9 mm, 4.35 mm]])
     upright = repeat(rect(0.8 mm, 1.6 mm), at: [[-7 mm, 7.55 mm], [13 mm, -3.6 mm], [14.85 mm, -3.6 mm], [16.7 mm, -3.6 mm]])
   }
   small_parts = extrude(small_plan, 1.2 mm)

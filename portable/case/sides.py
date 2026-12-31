@@ -4,6 +4,7 @@ from build123d import chamfer
 from dims import *  # noqa: F403
 from keys import FILLS, LEFT_KEYS, RIGHT_KEYS, U
 from outlines import LEFT, RIGHT
+from rear import rear_openings
 from shapes import *  # noqa: F403
 
 
@@ -45,8 +46,6 @@ def side_case(s):
 
     # 縁の中は空洞にして、重さと造形費を抑える。下が開いているので、造形の粉も抜ける
     solid = grow(well, well_wall) + blocks + grow(posts, 0.4) + inner_posts
-    if s > 0:  # 接点基板の押さえを後ろから支えるリブ
-        solid += rect(5, 3, (38.2, -15.8)) + rect(6.4, 3, (38.9, -30.5))
     hollow = grow(grow(room - solid, -0.7), 0.7)  # 1.4 mm より細い所は埋める
     part = cut(part, between(hollow, plate_top - plate_t, deck_z))
 
@@ -59,12 +58,11 @@ def side_case(s):
     part = cut(part, magnets(s), ports(s))
 
     # 電池は基板の表に貼る。基板をずらして入れるときに電池の上の角が当たらないように、天板の下面を 0.8 mm 削る
-    part = cut(part, between(rect(22.4, 31.6, (s * 41.1, -68.1)), pcb_top + 3.4, pcb_top + 4.3))
+    part = cut(part, between(rect(22.4, 32.2, (s * 41.1, -68.4)), pcb_top + 3.4, pcb_top + 4.3))
 
-    # 電源スイッチのつまみの穴と、指先が入る浅いくぼみ。
-    # つまみは基板の縁から約 1 mm しか出ないため、くぼみの底の壁を 0.8 mm まで薄くする
-    part = cut(part, between_y(rect(6.8, 2.2, (s * 52.5, pcb_z - 0.6), corner=0.8), 0, 4))
-    part = cut(part, between_y(rect(12, 3.6, (s * 52.5, pcb_z - 0.1), corner=1.7), 1.8, 3.8))
+    part = cut(part, *rear_openings(s * switch_x, s * reset_x, pcb_top))
+    # リセットボタンは天板の下面より 0.8 mm 高い。キーを囲う壁の下を削り、基板をずらして入れるときにも当たらないようにする
+    part = cut(part, between(rect(10.4, 8.5, (s * (reset_x + 1), -3.75)), pcb_top + 3.4, pcb_top + 4.5))
 
     # 柱の下面から上へ開ける、ねじの下穴
     part = cut(part, between(copies(circle(1.6), inner), pcb_top, plate_top - 1))
@@ -79,7 +77,7 @@ def side_case(s):
 def sockets(s):
     """中央の突起を受ける溝。"""
     inside = s * (joint_x - 1)  # 面の 1 mm 手前から切り始める
-    rear = rect(8 + 2 * slide, key_high - rear_low + 2 * slide, (rear_y, (rear_low + key_high) / 2), corner=1.6)
+    rear = rect(rear_width + 2 * slide, key_high - rear_low + 2 * slide, (rear_y, (rear_low + key_high) / 2), corner=1.6)
     front = rect(7 + 2 * slide, 6.6 + 2 * slide, (front_y, front_low + 3.3), corner=1)
     end = joint_x + front_len + 0.3
     # 手前の溝の上半分は奥の角を斜めに落とし、親指キーを囲う壁を約 2 mm 残す
@@ -94,7 +92,7 @@ def mouths(part, s):
     def on_mouth(edge):
         box = edge.bounding_box()
         flat = abs(box.min.X - s * joint_x) < 1e-4 and abs(box.max.X - s * joint_x) < 1e-4
-        near = any(abs(edge.center().Y - y) < half + slide + 0.01 for y, half in ((rear_y, 4), (front_y, 3.5)))
+        near = any(abs(edge.center().Y - y) < half + slide + 0.01 for y, half in ((rear_y, rear_width / 2), (front_y, 3.5)))
         return flat and near and 1 < box.min.Z and box.max.Z < body_h - 1
     return part.edges().filter_by(on_mouth)
 
@@ -107,13 +105,7 @@ def magnets(s):
 
 
 def ports(s):
-    """内側の面に開ける、無線モジュールの USB-C の口と接点の窓。"""
+    """内側の面に開ける、無線モジュールの USB-C の口の穴。"""
     x = [s * (joint_x + d) for d in (-1, 1.35, 3)]
-    hole = between_x(rect(9.8, 4, (-43, port_z), corner=1.9), x[0], x[2])
-    hole += between_x(rect(18.8, 5.4, (-43, port_z - 0.4)), x[1], x[2])  # モジュールの基板が当たらないための逃げ
-    # 接点は面から 0.5 mm 引っ込め、単体で使うときに金属が触れて短絡しないようにする
-    if s < 0:
-        return hole + between_x(rect(17.4, 4.5, (left_contact_y, left_contact_z)), x[0], x[2])
-    hole += between_x(rect(30.3, 4.5, (-25.4, contact_z)), x[0], x[2])
-    # 接点基板は下から入れ、窓の側へ 1.6 mm 滑らせる。その間に当たらないように空けてある
-    return hole + between(rect(5.9, 31, (32.75, -25.4)), 9.8, deck_z)
+    hole = between_x(rect(9.8, 4, (port_y, port_z), corner=1.9), x[0], x[2])
+    return hole + between_x(rect(18.8, 5.4, (port_y, port_z - 0.4)), x[1], x[2])  # モジュールの基板が当たらないための逃げ

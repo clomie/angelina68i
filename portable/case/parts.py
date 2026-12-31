@@ -28,7 +28,6 @@ def foot(title, name):
 PRINTED = {
     'right-case': Printed('右手ケース', CASE_GREY, CASE_MADE, seats.side_case(1), SHARED),
     'right-lid': Printed('右手底板', CASE_GREY, LID_MADE, seats.lid(dims.right_inner + dims.right_edge, dims.right_pads, dims.right_feet)),
-    'contact-clip': Printed('接点基板の押さえ', SMALL_GREY, MJF + [RESIN], seats.BASE),
     'left-case': Printed('左手ケース', CASE_GREY, CASE_MADE, seats.side_case(-1), SHARED),
     'left-lid': Printed('左手底板', CASE_GREY, LID_MADE, seats.lid(dims.left_inner + dims.left_edge, dims.left_pads, dims.left_feet)),
     'centre-case': Printed('中央ケース', CASE_GREY, CASE_MADE, seats.centre_case, SHARED),

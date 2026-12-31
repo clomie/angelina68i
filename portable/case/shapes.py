@@ -1,5 +1,5 @@
 """図形の補助関数。平らな図形を作り、高さや奥行きの範囲を決めて立体にする。"""
-from copy import copy
+from copy import deepcopy
 from math import acos, atan2, cos, degrees, hypot, radians, sin, tan
 
 from build123d import (Axis, Circle, Face, GeomType, Line, Plane, Polygon, Pos, RadiusArc, Rectangle, RectangleRounded,
@@ -228,7 +228,7 @@ def _check(low, volume, high):
 
 def finish(part):
     """面を整理する。整理で形が壊れるときは、整理しない。"""
-    tidy = copy(part).clean()  # clean は渡した立体そのものを書き換える
+    tidy = deepcopy(part).clean()  # clean は、渡した立体と、面を共有する立体を書き換える
     return tidy if tidy.is_valid and abs(tidy.volume - part.volume) < 0.001 and len(tidy.solids()) == len(part.solids()) else part
 
 

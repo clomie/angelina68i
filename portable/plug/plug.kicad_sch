@@ -5,7 +5,7 @@
 	(uuid "4c2d555b-5637-5839-a402-160dc5c89703")
 	(paper "A3")
 	(title_block
-		(title "angelina68i portable プラグ基板")
+		(title "angelina68i portable プラグ基板 (右手用・左手用で共用)")
 		(rev "0.1")
 		(company "angelina68i portable")
 	)
@@ -564,7 +564,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "プラグ基板"
+	(text "プラグ基板 (右手用・左手用で共用)"
 		(exclude_from_sim no)
 		(at 25.4 15.24 0)
 		(effects
@@ -819,16 +819,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C160404"
 			(at 50.8 78.74 0)
 			(effects
 				(font

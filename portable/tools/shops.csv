@@ -1,37 +1,33 @@
-LCSC,フットプリント,部品,型番,手はんだの型番,店,URL,注意
-C41430893,,MX スイッチ用ソケット,CPG151101S11-16,,TALP KEYBOARD,https://shop.talpkeyboard.com/products/mx-kailh-pcbsocket-10,10 個入り
-C81598,,ダイオード (SOD-123),1N4148W,,秋月電子,https://akizukidenshi.com/catalog/g/g116985/,40 個入り。基板の線のある側に、本体の線を合わせる
-C7472516,,リセッタブルヒューズ 0.1 A,0603L010/6XR,MF-FSMF010X-2,秋月電子,https://akizukidenshi.com/catalog/g/g114314/,5 個入り
-C8598,,ショットキーダイオード,B5819W,RB160M-30TR,秋月電子,https://akizukidenshi.com/catalog/g/g101398/,10 個入り。基板の線のある側に、本体の線を合わせる
-C431540,,電源スイッチ,MSK12C02,PCM12SMTR,マルツ,https://www.marutsu.co.jp/pc/i/2577073/,
-C15127,,トランジスター (SOT-23),AO3401A,IRLML6402TRPBF,秋月電子,https://akizukidenshi.com/catalog/g/g102553/,10 個入り
-C22935,,抵抗 1 MΩ 0603,0603WAF1004T5E,RK73B1JTTD105J,秋月電子,https://akizukidenshi.com/catalog/g/g130359/,100 個入り
-C49234124,,リセットボタン (表面実装の型),HX 3x4x2-2P-1.6N,,,,実装を頼むときの品。手はんだでは下の行の品を付ける。付けるのはどちらか 1 個である
-,SW_Reset_SMD_or_THT,リセットボタン (穴に通す型),TS-1136-4.3,,TALP KEYBOARD,https://shop.talpkeyboard.com/products/ts-1136-4-3-tactsw-5,5 個入り。手はんだではこちらを付ける
-C2856797,,FFC コネクター 8 極、下接点、高さ 2 mm,FPC-05F-8PH20,,マルツ,https://www.marutsu.co.jp/pc/i/78734361/,5 個入り
-C165948,,USB-C の口,TYPE-C-31-M-12,,マルツ,https://www.marutsu.co.jp/pc/i/78869497/,5 個入り。端子の間隔が 0.5 mm で手はんだは難しい
-C23186,,抵抗 5.1 kΩ 0603,0603WAF5101T5E,,マルツ,https://www.marutsu.co.jp/pc/i/78263931/,
-C7519,,静電気の保護 (SOT-23-6),USBLC6-2SC6,,マルツ,https://www.marutsu.co.jp/pc/i/15938409/,▼ の印に、本体の丸い印を合わせる
-C7472536,,リセッタブルヒューズ 0.5 A,0603L050/6AR,MF-FSMF050X-2,マルツ,https://www.marutsu.co.jp/pc/i/15854085/,
-C25803,,抵抗 100 kΩ 0603,0603WAF1003T5E,,マルツ,https://www.marutsu.co.jp/pc/i/78265695/,
-C21190,,抵抗 1 kΩ 0603,0603WAF1001T5E,,マルツ,https://www.marutsu.co.jp/pc/i/78262837/,
-C56314281,,3 極の磁石付き接点 (オス、直角),HC-CX-PH254-1x3PW-4050B,,マルツ,https://www.marutsu.co.jp/pc/i/78938244/,
-C2856828,,FFC コネクター 8 極、上下接点、高さ 2 mm,FPC-05FB-8PH20,,マルツ,https://www.marutsu.co.jp/pc/i/78734419/,5 個入り
-C160405,,JST SH 6 極,SM06B-SRSS-TB,,マルツ,https://www.marutsu.co.jp/pc/i/46086997/,
-C160404,,JST SH 4 極,SM04B-SRSS-TB,A1001WR-S-04P,秋月電子,https://akizukidenshi.com/catalog/g/g116800/,5 個入り。SM04B-SRSS-TB の互換品
-C56314272,,8 極の磁石付き接点 (オス)。中央側の 1 枚に付ける,HC-CX-PH254-1x8PZ-4050B,,マルツ,https://www.marutsu.co.jp/pc/i/78938236/,J2 を先に付ける
-C56314400,POGO_HC_1x08_Straight,8 極の磁石付き接点 (メス)。右手側の 1 枚に付ける,HC-CX-FH254-1x8PZ-4040B,,マルツ,https://www.marutsu.co.jp/pc/i/78938263/,J2 を先に付ける
-C2856815,,FFC コネクター 8 極、下接点、高さ 1.5 mm,FPC-05F-8PH15,,マルツ,https://www.marutsu.co.jp/pc/i/78734395/,5 個入り。J1 より先に付ける
-C5370430,,USB-C プラグ,TYPE-C-31-G-10,,マルツ,https://www.marutsu.co.jp/pc/i/78873097/,本体の下の 4 か所は、基板の裏の穴からはんだを流し込む。裏に盛り上がったはんだは 0.3 mm 以下にする
-C21659,,1.8 V の電源 (SOT-23),XC6206P182MR,XC6206P182MR-G,マルツ,https://www.marutsu.co.jp/pc/i/49012953/,
-C7393948,,コンデンサー 3.3 µF 0805,TCC0805X7R335K250FT,GRM21BR71C475KE51,秋月電子,https://akizukidenshi.com/catalog/g/g131147/,20 個入り。手はんだでは 4.7 µF の品を使う
-C14663,,コンデンサー 0.1 µF 0603,CC0603KRX7R9BB104,GRM188R72A104KA35D,秋月電子,https://akizukidenshi.com/catalog/g/g114559/,20 個入り。センサーの仕様書が X7R の品を求めている
-C57112,,コンデンサー 10 nF 0603,0603B103K500NT,GRM188R71H103KA01D,マルツ,https://www.marutsu.co.jp/pc/i/2725001/,センサーの仕様書が X7R の品を求めている
-C95841,,コンデンサー 10 µF 0805,CL21B106KOQNNNE,GRM21BR71A106KE51,秋月電子,https://akizukidenshi.com/catalog/g/g117593/,10 個入り。センサーの仕様書が X7R の品を求めている
-C15849,,コンデンサー 1 µF 0603,CL10A105KB8NNNC,GRM188B31H105KAAL,秋月電子,https://akizukidenshi.com/catalog/g/g116994/,20 個入り
-C25804,,抵抗 10 kΩ 0603,0603WAF1002T5E,RK73B1JTTD103J,秋月電子,https://akizukidenshi.com/catalog/g/g130355/,100 個入り
-,XIAO_nRF52840_Plus,無線モジュール,Seeed Studio XIAO nRF52840 Plus,,TALP KEYBOARD,https://shop.talpkeyboard.com/products/seeed-studio-xiao-nrf52840-plus,付ける前に、単体で動くことを確かめる
-,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,電池用コネクター JST PH 2 極,B2B-PH-K,,秋月電子,https://akizukidenshi.com/catalog/g/g112802/,リセットボタンの足を先にはんだ付けする
-,WirePads_1x02,中央から来る 5 V の電線 2 本,,,,,左手側の 3 極の接点 (メス) HC-CX-FH254-1x3PZ-4040B は https://www.marutsu.co.jp/pc/i/78938258/
-,PMW3610DM-SUDU,トラックボールのセンサーとレンズ,PMW3610DM-SUDU + LM18-LSI,,TALP KEYBOARD,https://shop.talpkeyboard.com/products/pmw3610dm-sudu-lm18-lsi,
-,SW_ChocV2_Hotswap,Choc 用ソケット,CPG135001S30,,TALP KEYBOARD,https://shop.talpkeyboard.com/products/choc-kailh-pcbsocket-10,10 個入り
+LCSC,フットプリント,値,部品,型番,店,URL,注意
+C165948,,,USB-C の口,TYPE-C-31-M-12,JLCPCB,,付いて届く
+C5370430,,,USB-C プラグ,TYPE-C-31-G-10,JLCPCB,,付いて届く
+C7519,,,静電気の保護 (SOT-23-6),USBLC6-2SC6,JLCPCB,,付いて届く
+C15127,,,トランジスター (SOT-23),AO3401A,JLCPCB,,付いて届く
+C8598,,,ショットキーダイオード,B5819W,JLCPCB,,付いて届く
+C23186,,,抵抗 5.1 kΩ 0603,0603WAF5101T5E,JLCPCB,,付いて届く
+C22935,,,抵抗 1 MΩ 0603,0603WAF1004T5E,JLCPCB,,付いて届く
+,SW_MX_Hotswap,,MX スイッチ用ソケット,CPG151101S11-16,TALP KEYBOARD,https://shop.talpkeyboard.com/products/mx-kailh-pcbsocket-10,10 個入り
+,D_SOD-123_Long,1N4148W,ダイオード (SOD-123),1N4148W,秋月電子,https://akizukidenshi.com/catalog/g/g116985/,40 個入り。基板の線のある側に、本体の線を合わせる
+,SOT-23_Long,IRLML6402,トランジスター (SOT-23),IRLML6402TRPBF,秋月電子,https://akizukidenshi.com/catalog/g/g102553/,10 個入り
+,R_0603_1608Metric_Long,1M,抵抗 1 MΩ 0603,RK73B1JTTD105J,秋月電子,https://akizukidenshi.com/catalog/g/g130359/,100 個入り
+,R_0603_1608Metric_Long,10k,抵抗 10 kΩ 0603,RK73B1JTTD103J,秋月電子,https://akizukidenshi.com/catalog/g/g130355/,100 個入り
+,Fuse_1206_3216Metric_Long,500mA,リセッタブルヒューズ 0.5 A,MF-NSMF050-2,秋月電子,https://akizukidenshi.com/catalog/g/g115300/,4 個入り
+,SC-82AB_Long,NCP563SQ18,1.8 V の電源 (SC-82AB),NCP563SQ18T1G,秋月電子,https://akizukidenshi.com/catalog/g/g109525/,5 個入り。足が 4 本で、1 本だけ太い。基板の広い端子に合わせる
+,C_0805_2012Metric_Long,4.7uF,コンデンサー 4.7 µF 0805,GRM21BR71C475KE51,秋月電子,https://akizukidenshi.com/catalog/g/g131147/,20 個入り
+,C_0805_2012Metric_Long,10nF,コンデンサー 10 nF 0805,GRM21B5C2E103FWAA,秋月電子,https://akizukidenshi.com/catalog/g/g115631/,5 個入り。センサーの仕様書は X7R の品を求めていて、これはそれより値が安定した C0G の品である
+,C_0805_2012Metric_Long,10uF,コンデンサー 10 µF 0805,GRM21BR71A106KE51,秋月電子,https://akizukidenshi.com/catalog/g/g117593/,10 個入り。センサーの仕様書が X7R の品を求めている
+,C_0603_1608Metric_Long,100nF,コンデンサー 0.1 µF 0603,GRM188R72A104KA35D,秋月電子,https://akizukidenshi.com/catalog/g/g114559/,20 個入り。センサーの仕様書が X7R の品を求めている
+,C_0603_1608Metric_Long,1uF,コンデンサー 1 µF 0603,GRM188B31H105KAAL,秋月電子,https://akizukidenshi.com/catalog/g/g116994/,20 個入り
+,SW_Slide_SK-12D11VG3,,電源スイッチ,SK-12D11VG3,秋月電子,https://akizukidenshi.com/catalog/g/g115703/,裏に出た足は 1 mm に切る
+,SW_Tact_THBP07-043,,リセットボタン,THBP07-043CW,秋月電子,https://akizukidenshi.com/catalog/g/g114890/,5 個入り。裏に出た足は 1 mm に切る
+,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,,電池用コネクター JST PH 2 極 (縦型),B2B-PH-K-S,秋月電子,https://akizukidenshi.com/catalog/g/g112802/,裏に出た足は 1 mm に切る
+,JST_ZH_S6B-ZR-3.4_1x06_Horizontal,,センサー用コネクター JST ZH 6 極,S6B-ZR-3.4,秋月電子,https://akizukidenshi.com/catalog/g/g114164/,裏に出た足は 1 mm に切る
+,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,,JST SH 4 極,A1001WR-S-04P,秋月電子,https://akizukidenshi.com/catalog/g/g116800/,5 個入り。SM04B-SRSS-TB の互換品
+,WirePads_1x04,,電線をはんだ付けする穴,,,,SH 4 極のプラグが付いた電線を使う。黒が 1 番 (四角い端子) である
+,WirePads_1x06,,電線をはんだ付けする穴,,,,ZH 6 極のプラグが付いた電線を使う
+,XIAO_nRF52840_Plus,,無線モジュール,Seeed Studio XIAO nRF52840 Plus,TALP KEYBOARD,https://shop.talpkeyboard.com/products/seeed-studio-xiao-nrf52840-plus,付ける前に、単体で動くことを確かめる
+,PMW3610DM-SUDU,,トラックボールのセンサーとレンズ,PMW3610DM-SUDU + LM18-LSI,TALP KEYBOARD,https://shop.talpkeyboard.com/products/pmw3610dm-sudu-lm18-lsi,
+,SW_ChocV2_Hotswap,,Choc 用ソケット,CPG135001S30,TALP KEYBOARD,https://shop.talpkeyboard.com/products/choc-kailh-pcbsocket-10,10 個入り
+,-,3,SH 4 極のプラグが付いた電線 150 mm,DG01032-0056-01,秋月電子,https://akizukidenshi.com/catalog/g/g115885/,左右のプラグ基板とクリック基板に 1 本ずつ使う。長さに合わせて切る
+,-,1,ZH 6 極のプラグが付いた電線 200 mm,コネクター付コード ZH 6P,秋月電子,https://akizukidenshi.com/catalog/g/g105719/,センサー基板に使う。長さに合わせて切る
+,-,3,保護回路付き LiPo 電池 402030 (約 200 mAh),,,,20 x 30 x 4 mm 以内。左右と中央に 1 個ずつ使う。中央は無くても、USB-C をつなげば動く

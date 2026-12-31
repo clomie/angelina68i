@@ -1,7 +1,7 @@
 """JLCPCB に渡すデータと、手はんだに使う図と部品表を output/ に書き出す。KiCad 付属の Python で実行する。
 
-gerber/    基板ごとの製造データ。panel.zip は、中央と接続用の基板を 1 枚に並べた板である。panel-fine.zip は、細かい部品が載る 3 種類だけを並べた板である
-assembly/  実装を頼むときの部品表 (bom) と配置の表 (cpl)。名前に fine が付く表は、細かい部品と基本部品だけを載せる
+gerber/    基板ごとの製造データ。panel.zip は、主基板 1 枚とプラグ基板 2 枚を並べた板である
+assembly/  panel の実装を頼むときの部品表 (bom) と配置の表 (cpl)
 hand/      手はんだのときに見る組み立て図と部品表
 """
 import collections
@@ -23,28 +23,18 @@ from hands import ROOT  # noqa: E402
 
 OUT = os.path.join(ROOT, 'output')
 SHOPS = os.path.join(ROOT, 'tools', 'shops.csv')
-SINGLE = ['right', 'left', 'centre', 'contact', 'plug', 'sensor', 'click']
-# 手はんだが難しい、端子の間隔が 0.5 mm の部品。
-FINE = {'FPC_XUNPU_05F-8PH20', 'FPC_XUNPU_05FB-8PH20', 'FPC_XUNPU_05F-8PH15', 'USB_C_Plug_HRO_TYPE-C-31-G-10', 'USB_C_Receptacle_HRO_TYPE-C-31-M-12'}
-# JLCPCB が Basic に分類している部品 (2026-12-31 に確かめた)。種類ごとの料金がかからないため、細かい部品の実装を頼むときに一緒に頼む。
-BASIC = {'C15127', 'C15849', 'C21190', 'C22935', 'C23186', 'C25803', 'C81598'}
-FINE_BOARDS = ('right', 'centre', 'contact', 'plug')
+SINGLE = ['right', 'left', 'centre', 'plug', 'sensor', 'click']
 LAYERS = 'F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts'
 
 # JLCPCB が部品の向きを決めるときに使う EasyEDA のデータと、このリポジトリのフットプリントの違い。(回転, 中心の x, 中心の y)
-# EasyEDA の部品の中心は、端子の中心が広がる範囲の真ん中にある (SH 4 極、FFC コネクター 2 種、プラグ、8 極の接点で確かめた)。
+# EasyEDA の部品の中心は、端子の中心が広がる範囲の真ん中にある (プラグで確かめた)。
 # SOT-23 の回転は、Fabrication Toolkit (bennymeg/Fabrication-Toolkit) の補正表から取った。
 # USB-C の口 (TYPE-C-31-M-12) の回転は、JLCKicadTools (matthewlai/JLCKicadTools) の補正表から取った。部品のデータでは確かめていない。
-# ここに無い部品と、SW_MX_Hotswap・SW_SPDT_Shouhan_MSK12C02・FPC_XUNPU_05F-8PH20・SH 6 極・3 極の接点の回転は確かめていない。
+# ここに無い部品の回転は確かめていない。
 MODEL = {
     'SOT-23_Long': (180, 0, 0),
     'SOT-23-6_Long': (180, 0, 0),
     'USB_C_Receptacle_HRO_TYPE-C-31-M-12': (180, 0, -1.4975),
-    'JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal': (0, 0, -0.0625),
-    'JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal': (0, 0, -0.0625),
-    'FPC_XUNPU_05F-8PH20': (0, 0, -0.7125),
-    'SW_SPDT_Shouhan_MSK12C02': (0, 0, -0.425),
-    'SW_MX_Hotswap': (0, -0.65, -3.85),
 }
 
 
@@ -116,30 +106,37 @@ def order(ref):
     return head, int(ref[len(head):] or 0)
 
 
-def fine(lcsc, footprint):
-    return footprint in FINE or lcsc in BASIC
-
-
-def assembly(name, target, chosen=lambda lcsc, footprint: True):
+def assembly(name):
+    """LCSC の番号がある部品だけを、実装を頼む表に載せる。"""
     names = {row['LCSC']: row['型番'] for row in shops() if row['LCSC']}
     groups, rows = collections.defaultdict(list), []
     for fp in sorted(pcbnew.LoadBoard(path(name)).GetFootprints(), key=lambda f: order(f.GetReference())):
         lcsc = fp.GetFieldText('LCSC') if fp.HasField('LCSC') else ''
-        if not lcsc or not chosen(lcsc, str(fp.GetFPID().GetLibItemName())):
+        if not lcsc:
             continue
         groups[(lcsc, str(fp.GetFPID().GetLibItemName()))].append(fp)
         side, x, y, angle = placement(fp)
         confirm(fp, side, x, y, angle)
         rows.append([fp.GetReference(), f'{x:.4f}', f'{-y:.4f}', side, f'{angle:.2f}'.rstrip('0').rstrip('.')])
-    with open(os.path.join(OUT, 'assembly', target + '-bom.csv'), 'w', newline='', encoding='utf-8') as f:
+    with open(os.path.join(OUT, 'assembly', name + '-bom.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['Comment', 'Designator', 'Footprint', 'JLCPCB Part #'])
-        w.writerows([names.get(lcsc, fps[0].GetValue()), ','.join(f.GetReference() for f in fps), footprint, lcsc] for (lcsc, footprint), fps in groups.items())
-    with open(os.path.join(OUT, 'assembly', target + '-cpl.csv'), 'w', newline='', encoding='utf-8') as f:
+        w.writerows([names[lcsc], ','.join(f.GetReference() for f in fps), footprint, lcsc] for (lcsc, footprint), fps in groups.items())
+    with open(os.path.join(OUT, 'assembly', name + '-cpl.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
         w.writerows(rows)
-    print(f'{target}: 実装する部品 {len(rows)} 個、{len(groups)} 種類')
+    print(f'{name}: 実装する部品 {len(rows)} 個、{len(groups)} 種類')
+
+
+def source(fp):
+    """部品を買う店の行番号を返す。LCSC の番号がある部品は番号で、ほかはフットプリントと値で探す。"""
+    lcsc = fp.GetFieldText('LCSC') if fp.HasField('LCSC') else ''
+    footprint = str(fp.GetFPID().GetLibItemName())
+    # 値の欄が空の行は、値を問わずに使う。
+    found = [i for i, row in enumerate(shops()) if (row['LCSC'] == lcsc if lcsc else row['フットプリント'] == footprint and row['値'] in ('', fp.GetValue()))]
+    assert len(found) == 1, (fp.GetReference(), lcsc, footprint, fp.GetValue(), len(found))
+    return found[0]
 
 
 def hand():
@@ -153,21 +150,16 @@ def hand():
                 '--layers', f'{side}.Fab,{side}.SilkS,Edge.Cuts', *(['--mirror'] if mirror else []))
         groups = collections.defaultdict(list)
         for fp in pcbnew.LoadBoard(path(name)).GetFootprints():
-            if order(fp.GetReference())[0] == 'H':
-                continue
-            lcsc = fp.GetFieldText('LCSC') if fp.HasField('LCSC') else ''
-            groups[(lcsc, str(fp.GetFPID().GetLibItemName()))].append(fp.GetReference())
-        for (lcsc, footprint), refs in sorted(groups.items(), key=lambda g: min(order(r) for r in g[1])):
-            # LCSC の番号が無い部品と、付ける品を選べる部品は、フットプリントの名前でも探す。
-            found = [row for row in shops() if lcsc and row['LCSC'] == lcsc or row['フットプリント'] == footprint]
-            assert found, (lcsc, footprint)
-            for row in found:
-                # 店で買う品は、JLCPCB が付ける品と型番が違うことがある。
-                rows.append([name, ' '.join(sorted(refs, key=order)), row['部品'], row['手はんだの型番'] or row['型番'], len(refs), row['店'], row['URL'],
-                             row['注意'], f'付いて届く ({row["型番"]})' if name in FINE_BOARDS and fine(lcsc, footprint) else ''])
+            if order(fp.GetReference())[0] != 'H':
+                groups[source(fp)].append(fp.GetReference())
+        for index, refs in sorted(groups.items(), key=lambda g: min(order(r) for r in g[1])):
+            row = shops()[index]
+            rows.append([name, ' '.join(sorted(refs, key=order)), row['部品'], row['型番'], len(refs), row['店'], row['URL'], row['注意']])
+    # 基板には載らないが、同じ店でそろえる品
+    rows += [['電線・電池', '', row['部品'], row['型番'], row['値'], row['店'], row['URL'], row['注意']] for row in shops() if row['フットプリント'] == '-']
     with open(os.path.join(OUT, 'hand', 'parts.csv'), 'w', newline='', encoding='utf-8-sig') as f:
         w = csv.writer(f)
-        w.writerow(['基板', '記号', '部品', '型番', '個数', '店', 'URL', '注意', '細かい部品だけの実装を頼んだとき'])
+        w.writerow(['基板', '記号', '部品', '型番', '個数', '店', 'URL', '注意'])
         w.writerows(rows)
 
 
@@ -176,12 +168,9 @@ def main():
     for folder in ('gerber', 'assembly', 'hand'):
         shutil.rmtree(os.path.join(OUT, folder), ignore_errors=True)
         os.makedirs(os.path.join(OUT, folder))
-    for name in SINGLE + ['panel', 'panel-fine']:
+    for name in SINGLE + ['panel']:
         gerber(name)
-    for name in ('right', 'left', 'panel'):
-        assembly(name, name)
-    assembly('right', 'right-fine', fine)
-    assembly('panel-fine', 'panel-fine', fine)
+    assembly('panel')
     hand()
 
 

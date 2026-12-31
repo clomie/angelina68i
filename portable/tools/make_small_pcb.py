@@ -2,7 +2,7 @@
 import sys
 
 import pcbnew
-from make_pcb import APP, MM, assemble, poly, rounded, smooth, text, write_project  # noqa: F401
+from make_pcb import APP, MM, assemble, keep_clear, poly, rounded, smooth, text, write_project  # noqa: F401
 from small import BOARDS, THICKNESS, to_board
 
 
@@ -15,6 +15,8 @@ def build(name):
     where = {ref: (*to_board(x, y), rot, False) for ref, (*_, (x, y, rot)) in spec['parts'].items()}
     board = assemble(name, where, [to_board(x, y) for x, y in spec['screws']], small_shape(spec), lambda ref: True, small=True)
     board.GetDesignSettings().SetBoardThickness(MM(THICKNESS))
+    if 'module' in spec:
+        keep_clear(board, board.FindFootprintByReference(spec['module']))
     x, y, rot = spec['mark_at']
     text(board, spec['mark'], *to_board(x, y), pcbnew.F_SilkS, 0.9, rot)
     for value, x, y, rot in spec['texts']:

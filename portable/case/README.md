@@ -11,7 +11,8 @@
 | `centre.py` | 中央のケース |
 | `lids.py` | 底板 |
 | `ball.py` | ボール受けと、ボール押さえ輪 |
-| `small.py` | 接点基板の押さえと、足 |
+| `rear.py` | 後ろの面の、電源スイッチとリセットボタンの穴 |
+| `feet.py` | 足 |
 | `shapes.py` | 図形の補助関数 |
 | `build.py` | STEP と STL を書き出す |
 | `builds3d.py`・`parts.py`・`seats.py` | 3D Builds に渡すファイルを作る |
@@ -47,13 +48,12 @@ STL と STEP の単位は mm である。材料は PA12 (ナイロン) の MJF �
 | `right-case`・`left-case`・`centre-case` | 右手・左手・中央のケース | 各 1 |
 | `right-lid`・`left-lid`・`centre-lid` | 右手・左手・中央の底板 | 各 1 |
 | `ball-cup`・`ball-ring` | ボール受け、ボール押さえ輪 | 各 1 |
-| `contact-clip` | 右手側の接点基板を留める押さえ | 1 |
 | `foot-inner`・`foot-outer`・`foot-front` | 左右の足 (後ろの内側・後ろの外側・手前) | 各 2 |
 | `foot-centre` | 中央の足 | 2 |
 
 後ろの足 3 種類は、長さが 0.1 – 0.3 mm だけ違う。長い順に `foot-centre`・`foot-outer`・`foot-inner` である。
 
-試作はまだしていない。接点・USB-C の口・モジュールの高さを実物で測るまで、大きいケースを注文しない。
+試作はまだしていない。USB-C の口・モジュール・スイッチの高さを実物で測るまで、大きいケースを注文しない。
 
 ## 3D Builds
 

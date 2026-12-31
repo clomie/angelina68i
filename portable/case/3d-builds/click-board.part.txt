@@ -14,7 +14,7 @@ part "クリック基板" {
   sketch socket_plan on board.bottom { sockets = repeat(rect(10 mm, 4.4 mm), at: [[16.79 mm, 109.8 mm], [-11.79 mm, 109.8 mm]]) }
   sockets = extrude(socket_plan, 1.85 mm)
   color sockets "#3a3d40"
-  // 主基板へ行くケーブルのコネクター。口は奥を向く。
+  // 主基板へ行く電線のプラグを差すコネクター。口は奥を向く。
   sketch plug_plan on board.bottom { outline = rect(6 mm, 4.25 mm, center: [-26 mm, 110.15 mm]) }
   socket = extrude(plug_plan, 2.95 mm)
   color socket "#ece7da"
