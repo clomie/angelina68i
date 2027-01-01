@@ -1,6 +1,6 @@
 #!/bin/bash
 # 回路図・基板・配線を最初から作り直す。KiCad で手を入れた基板は上書きされる。
-# 引数に基板の名前 (right left centre plug port sensor click) を渡すと、その基板だけを作り直す。
+# 引数に基板の名前 (right left centre plug sensor click) を渡すと、その基板だけを作り直す。
 # 最後に、実装を頼む基板を 1 枚の板に並べ直す。
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -11,7 +11,7 @@ python3 make_lib.py
 python3 make_sch.py
 python3 make_small_sch.py
 (cd route && go build -o "$tmp/route" .)
-for b in "${@:-right left centre plug port sensor click}"; do
+for b in "${@:-right left centre plug sensor click}"; do
   for name in $b; do
     case $name in
       right | left) $kpy make_pcb.py "$name" 2>/dev/null ;;

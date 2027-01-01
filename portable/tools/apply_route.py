@@ -85,8 +85,7 @@ def main(hand, routed):
         t.SetDrill(MM(RULES['via_drill']))
         t.SetNet(board.FindNet(v['net']))
         board.Add(t)
-    if hand in BOARDS:
-        widen(board, BOARDS[hand].get('wide', ()))
+    widen(board, (HANDS.get(hand) or BOARDS[hand]).get('wide', ()))
     shape = board_shape(HANDS[hand]) if hand in HANDS else small_shape(BOARDS[hand])
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         if board.FindNet('GND'):
@@ -95,7 +94,7 @@ def main(hand, routed):
     drop_loose_vias(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(path, board, True)
-    write_project(hand, small=hand in BOARDS)
+    write_project(hand)
 
 
 if __name__ == '__main__':

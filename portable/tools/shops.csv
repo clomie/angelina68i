@@ -6,7 +6,6 @@ C8598,,,ショットキーダイオード,B5819W,JLCPCB,,付いて届く
 C22775,,,抵抗 100 Ω 0603,0603WAF1000T5E,JLCPCB,,付いて届く
 C22808,,,抵抗 150 Ω 0603,0603WAF1500T5E,JLCPCB,,付いて届く
 C21190,,,抵抗 1 kΩ 0603,0603WAF1001T5E,JLCPCB,,付いて届く
-C23162,,,抵抗 4.7 kΩ 0603,0603WAF4701T5E,JLCPCB,,付いて届く
 C25804,,,抵抗 10 kΩ 0603,0603WAF1002T5E,JLCPCB,,付いて届く
 C23192,,,抵抗 510 kΩ 0603,0603WAF5103T5E,JLCPCB,,付いて届く
 C21659,,,1.8 V の電源 (SOT-23),XC6206P182MR,JLCPCB,,付いて届く
@@ -15,25 +14,23 @@ C57112,,,コンデンサー 10 nF 0603,0603B103K500NT,JLCPCB,,付いて届く
 C95841,,,コンデンサー 10 µF 0805,CL21B106KOQNNNE,JLCPCB,,付いて届く。センサーの仕様書が X7R の品を求めている
 C14663,,,コンデンサー 0.1 µF 0603,CC0603KRX7R9BB104,JLCPCB,,付いて届く。センサーの仕様書が X7R の品を求めている
 C15849,,,コンデンサー 1 µF 0603,CL10A105KB8NNNC,JLCPCB,,付いて届く
+C262553,,,FFC のコネクター (0.5 mm ピッチ 6 極、下面接点),AFC07-S06FCA-00,JLCPCB,,付いて届く
+C15127,,,電池と左右の電源を切り替えるトランジスター (SOT-23),AO3401A,JLCPCB,,付いて届く
+C8545,,,USB で電池をつなぐトランジスター (SOT-23),2N7002,JLCPCB,,付いて届く
+C22935,,,抵抗 1 MΩ 0603,0603WAF1004T5E,JLCPCB,,付いて届く
+C4190,,,抵抗 2.2 kΩ 0603,0603WAF2201T5E,JLCPCB,,付いて届く
+C81598,,,ダイオード (SOD-123),1N4148W,JLCPCB,,2-diodes から後の段階で頼む
+C47023,,,キーを読む IC (SOIC 28 ピン),MCP23017-E/SO,JLCPCB,,3-ic から後の段階で頼む
+C5156480,,,MX スイッチ用ソケット,CPG151101S11-16,JLCPCB,,4-sockets で頼む。Standard の実装が要り、在庫が無いときは取り寄せになる
 ,SW_MX_Hotswap,,MX スイッチ用ソケット,CPG151101S11-16,TALP KEYBOARD,https://shop.talpkeyboard.com/products/mx-kailh-pcbsocket-10,10 個入り
 ,D_SOD-123_Long,1N4148W,ダイオード (SOD-123),1N4148W,秋月電子,https://akizukidenshi.com/catalog/g/g116985/,40 個入り。基板の線のある側に、本体の線を合わせる
-,DIP-28_W7.62mm,MCP23017-E/SP,キーを読む IC (DIP 28 ピン),MCP23017-E/SP,秋月電子,https://akizukidenshi.com/catalog/g/g109486/,切り欠きのある側を、基板の印に合わせる。ソケットを使うと天井に当たるため、直接はんだ付けする
-,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,1uF,コンデンサー 1 µF (2.0 x 1.25 mm),CL21B105KPFNNNE,秋月電子,https://akizukidenshi.com/catalog/g/g107549/,40 個入り。向きは無い。買えないときは、同じ大きさで 1 µF、10 V 以上の物を使う
-,PinPair_P2.54mm,,ピンヘッダー 2 ピン,ピンヘッダー 1×40,秋月電子,https://akizukidenshi.com/catalog/g/g100167/,口の基板と左右の基板に通す。1 本 (40 ピン) を 2 ピンずつに切る。はんだ付けの後、上は樹脂ごと切る
+,DIP-28_W7.62mm,MCP23017-E/SP,キーを読む IC (DIP 28 ピン),MCP23017-E/SP,秋月電子,https://akizukidenshi.com/catalog/g/g109486/,裏から差し、切り欠きのある側を基板の印に合わせる。ソケットを使うと底板に近づきすぎるため、直接はんだ付けする
 ,XIAO_nRF52840,,無線モジュール,Seeed Studio XIAO nRF52840,秋月電子,https://akizukidenshi.com/catalog/g/g117341/,付ける前に、単体で動くことを確かめる
 ,SW_Slide_SK-12D11VG3,,電源スイッチ,SK-12D11VG3,秋月電子,https://akizukidenshi.com/catalog/g/g115703/,裏に出た足は 1 mm に切る
-,SOT-23_Long,IRLML6402,電池と左右の電源を切り替えるトランジスター (SOT-23),IRLML6402TRPBF,秋月電子,https://akizukidenshi.com/catalog/g/g102553/,10 個入り
-,SOT-23_Long,2N7002K,USB で電池をつなぐトランジスター (SOT-23),2N7002K,秋月電子,https://akizukidenshi.com/catalog/g/g104256/,40 個入り。本体に K72 と書いてある。同じ形の IRLML6402 と取り違えない
-,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,1M,抵抗 1 MΩ (2.0 x 1.25 mm),RG2012P-105-B-T5,秋月電子,https://akizukidenshi.com/catalog/g/g111799/,5 個入り。向きは無い
-,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,10k,抵抗 10 kΩ (2.0 x 1.25 mm),RG2012N-103-B-T5,秋月電子,https://akizukidenshi.com/catalog/g/g111797/,5 個入り。向きは無い
 ,SW_Tact_THBP07-043,,リセットボタン,THBP07-043CW,秋月電子,https://akizukidenshi.com/catalog/g/g114890/,5 個入り。裏に出た足は 1 mm に切る
-,JST_ZH_S6B-ZR-3.4_1x06_Horizontal,,センサー用コネクター JST ZH 6 極,S6B-ZR-3.4,秋月電子,https://akizukidenshi.com/catalog/g/g114164/,裏に出た足は 1 mm に切る
 ,JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal,,電池用コネクター JST PH 2 極 (横型),S2B-PH-K-S,秋月電子,https://akizukidenshi.com/catalog/g/g112633/,
-,WirePads_1x04,,電線をはんだ付けする穴,,,,四角い穴が 1 番
-,WirePads_1x05,,電線をはんだ付けする穴,,,,四角い穴が 1 番
-,WirePads_1x06,,電線をはんだ付けする穴,,,,ZH 6 極のプラグが付いた電線を使う。四角い穴が 1 番
 ,PMW3610DM-SUDU,,トラックボールのセンサーとレンズ,PMW3610DM-SUDU + LM18-LSI,TALP KEYBOARD,https://shop.talpkeyboard.com/products/pmw3610dm-sudu-lm18-lsi,
 ,SW_ChocV2_Hotswap,,Choc 用ソケット,CPG135001S30,TALP KEYBOARD,https://shop.talpkeyboard.com/products/choc-kailh-pcbsocket-10,10 個入り
-,-,1,電線 (AWG28、10 色 x 1 m),耐熱電子ワイヤ 1 m x 10 色,秋月電子,https://akizukidenshi.com/catalog/g/g111640/,主基板とプラグ基板 2 枚、クリック基板をつなぐ
-,-,1,ZH 6 極のプラグが付いた電線 200 mm,コネクター付コード ZH 6P,秋月電子,https://akizukidenshi.com/catalog/g/g105719/,センサー基板に使う。長さに合わせて切る
+,-,2,左右のプラグ用の FFC、30 mm (0.5 mm ピッチ 6 極、両端の接点が同じ面),05-06-A-0030-A-4-06-4-T,共立エレショップ,https://eleshop.jp/shop/g/g4244119/,海外の倉庫から届く。両端の接点が反対の面にある D タイプは使えない
+,-,2,センサーとクリック用の FFC、76 mm (0.5 mm ピッチ 6 極、両端の接点が同じ面),05-06-A-0076-A-4-06-4-T,共立エレショップ,https://eleshop.jp/shop/g/g4244121/,海外の倉庫から届く。両端の接点が反対の面にある D タイプは使えない
 ,-,1,保護回路付き LiPo 電池 (3.7 V)、PH 2 極のコネクター付き,,,,40 x 26 x 6 mm 以内。国内で在庫のある店はまだ見つけていない。無くても、USB-C をつなげば動く

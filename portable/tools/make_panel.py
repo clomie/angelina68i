@@ -1,7 +1,8 @@
-"""プラグ基板 2 枚、口の基板 2 枚、センサー基板 1 枚を、1 枚の板に並べる。JLCPCB に部品の実装を頼むときに使う。KiCad 付属の Python で実行する。
+"""中央に入る 5 枚 (主基板、クリック基板、センサー基板、プラグ基板 2 枚) を、1 枚の板に並べる。JLCPCB に部品の実装を頼むときに使う。KiCad 付属の Python で実行する。
 
 板は枠と桟でつなぎ、それぞれの基板をミシン目の付いた短い橋で支える。
-部品の番号は基板どうしで重なるため、基板ごとに 100 ずつずらす (プラグ基板の J1 は J101 と J201、口の基板の J1 は J301 と J401、センサー基板の U1 は U501)。
+部品の番号は基板どうしで重なるため、基板ごとに 100 ずつずらす (プラグ基板の J1 は J101 と J201、センサー基板の U1 は U301)。
+主基板は、頼む部品が裏にあるので裏返して並べる。どの部品も板の表に来て、片面の実装で済む。
 """
 import json
 import math
@@ -13,17 +14,19 @@ from make_pcb import APP, MM, poly, text, vec, write_project  # noqa: F401
 from small import ORIGIN, THICKNESS
 
 RAIL = 5
-SIZE = (88, 57)  # 板の大きさ
-# 名前、部品番号に足す数、板の上での原点、角度、橋の位置 (基板の座標での縁の点と、橋の向き)。
+SIZE = (100, 96)  # 板の大きさ。縦も横も 100 mm を超えると、板の値段が上がる
+# 名前、部品番号に足す数、板の上での原点、角度、裏返すか、実装しない部品、橋の位置 (基板の座標での縁の点と、橋の向き)。
+# プラグは基板の縁から 7.3 mm 出るため、その先をほかの基板と枠から離してある。
+# 橋は、折るときに割れやすいコンデンサーから離してある。
 PIECES = [
-    ('plug', 100, (16.7, 17.4), 0, [((-8.7, -3.3), (-1, 0)), ((-8.7, 3.3), (-1, 0))]),
-    ('plug', 200, (16.7, 39.6), 0, [((-8.7, -3.3), (-1, 0)), ((-8.7, 3.3), (-1, 0))]),
-    ('port', 300, (36.7, 30.3), 0, [((5.1, -12.2), (1, 0)), ((5.1, 6), (1, 0))]),
-    ('port', 400, (56.3, 26.7), 180, [((5.1, -12.2), (1, 0)), ((5.1, 6), (1, 0))]),
-    ('sensor', 500, (72.6, 27.95), 90, [((-18.8, -4), (-1, 0)), ((-18.8, 3), (-1, 0)), ((17.7, -4), (1, 0)), ((17.7, 3), (1, 0))]),
+    ('plug', 100, (83.2, 56.6), 90, False, ('J3',), [((-7.8, -3.3), (-1, 0)), ((-7.8, 3.3), (-1, 0))]),
+    ('plug', 200, (51.4, 56.6), 90, False, ('J2',), [((-7.8, -3.3), (-1, 0)), ((-7.8, 3.3), (-1, 0))]),
+    ('sensor', 300, (47, 81.5), 0, False, (), [((-16.2, 2.5), (-1, 0)), ((17.7, -1.4), (1, 0)), ((2, 7.3), (0, 1))]),
+    ('centre', 400, (67.6, 7), 0, True, (), [((-5, 0.3), (0, -1)), ((5, 0.3), (0, -1)), ((-25.2, 23), (-1, 0)), ((24.4, 23.3), (1, 0))]),
+    ('click', 500, (14.6, 44.4), 270, False, (), [((-25, 7.4), (0, 1)), ((25, 7.4), (0, 1)), ((-37, 4.5), (-1, 0)), ((37, 4.5), (1, 0))]),
 ]
-# 枠の内側に残す桟 (x0, y0, x1, y1)。両側の橋を切り取っても 1 本につながったまま残る幅にする。
-BARS = [(44.8, 1, 48.2, 56)]
+# 枠の内側に残す桟 (x0, y0, x1, y1)。橋を切り取っても、すべてが 1 つにつながったまま残る。
+BARS = [(36.9, 1, 39.8, 70), (25.4, 66.8, 99, 70), (63, 48.2, 71.6, 70), (25.4, 66.8, 28.6, 95), (66.9, 66.8, 99, 95), (1, 83.6, 28.6, 95)]
 TAB, BITE, PITCH = 4.4, 0.6, 0.9
 # 穴の中心を縁から外へずらし、基板の銅との間を 0.25 mm 以上空ける。
 BITE_OUT = 0.26
@@ -41,8 +44,10 @@ def frame(w, h, bars):
     return shape
 
 
-def turn(x, y, at, angle):
+def turn(x, y, at, angle, flip=False):
+    """基板の座標の点を、板の座標に直す。裏返すときは、先に左右を入れ替える。"""
     a = math.radians(angle)
+    x = -x if flip else x
     return at[0] + x * math.cos(a) + y * math.sin(a), at[1] - x * math.sin(a) + y * math.cos(a)
 
 
@@ -100,8 +105,8 @@ def marks(board, w, h):
         fp.Add(p)
 
 
-def copy(panel, name, step, at, angle):
-    """基板の部品・線・ベタ・文字を板へ写し、外形を返す。ネットの名前には、基板ごとの番号を付ける。"""
+def copy(panel, name, step, at, angle, flip, bare):
+    """基板の部品・線・ベタ・文字を板へ写し、外形を返す。ネットの名前には、基板ごとの番号を付ける。bare の部品には、実装しない印を付ける。"""
     source = pcbnew.LoadBoard(os.path.join(ROOT, name, name + '.kicad_pcb'))
     nets = {}
     for net in source.GetNetInfo().NetsByName().values():
@@ -116,6 +121,8 @@ def copy(panel, name, step, at, angle):
     outline.AddOutline(shape.Outline(0))
 
     def put(item):
+        if flip:
+            item.Flip(vec(*ORIGIN), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         item.Move(shift)
         item.Rotate(pivot, pcbnew.EDA_ANGLE(angle, pcbnew.DEGREES_T))
         panel.Add(item)
@@ -126,6 +133,7 @@ def copy(panel, name, step, at, angle):
         ref = new.GetReference()
         head = ref.rstrip('0123456789')
         new.SetReference(f'{head}{int(ref[len(head):]) + step}')
+        new.SetDNP(ref in bare)
         for p in new.Pads():
             if p.GetNetname():
                 p.SetNet(nets[p.GetNetname()])
@@ -149,6 +157,8 @@ def copy(panel, name, step, at, angle):
     for d in source.GetDrawings():
         if d.Type() == pcbnew.PCB_TEXT_T:
             put(pcbnew.PCB_TEXT(d))
+    if flip:
+        outline.Mirror(vec(*ORIGIN), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
     outline.Move(shift)
     outline.Rotate(pcbnew.EDA_ANGLE(angle, pcbnew.DEGREES_T), pivot)
     return outline
@@ -161,7 +171,7 @@ def relax(target):
     settings = data['board']['design_settings']
     # 橋の付け根を丸める計算の誤差で、元の基板で 0.3 mm あった銅と縁の間が 0.001 mm ほど縮む。
     settings['rules']['min_copper_edge_clearance'] = 0.29
-    # プラグ基板と口の基板の縁のミシン目は、電線の穴とコネクターの占有範囲に掛かる。本体には当たらない。
+    # プラグ基板の縁のミシン目は、コネクターの占有範囲に掛かる。本体には当たらない。
     settings['rule_severities']['npth_inside_courtyard'] = 'ignore'
     json.dump(data, open(path, 'w'), ensure_ascii=False, indent=2)
 
@@ -172,18 +182,18 @@ def build(target):
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, 'fp-lib-table'), 'w') as f:
         f.write('(fp_lib_table\n  (version 7)\n  (lib (name "portable")(type "KiCad")(uri "${KIPRJMOD}/../lib/portable.pretty")(options "")(descr ""))\n)\n')
-    write_project(target, small=True)
+    write_project(target)
     panel = pcbnew.BOARD()
     panel.SetFileName(os.path.join(folder, target + '.kicad_pcb'))
     panel.GetDesignSettings().SetBoardThickness(MM(THICKNESS))
     solid = frame(w, h, BARS)
     whole, pieces, bridges = pcbnew.SHAPE_POLY_SET(solid), [], pcbnew.SHAPE_POLY_SET()
-    for name, step, at, angle, tabs in PIECES:
-        outline = copy(panel, name, step, at, angle)
+    for name, step, at, angle, flip, bare, tabs in PIECES:
+        outline = copy(panel, name, step, at, angle, flip, bare)
         pieces.append((name, outline))
         whole.BooleanAdd(outline)
         for edge, way in tabs:
-            start, tip = turn(*edge, at, angle), turn(edge[0] + way[0], edge[1] + way[1], at, angle)
+            start, tip = turn(*edge, at, angle, flip), turn(edge[0] + way[0], edge[1] + way[1], at, angle, flip)
             way = (round(tip[0] - start[0]), round(tip[1] - start[1]))
             link = bridge(solid, start, way)
             whole.BooleanAdd(link)
@@ -224,9 +234,9 @@ def build(target):
             s.SetWidth(MM(0.1))
             panel.Add(s)
     marks(panel, w, h)
-    text(panel, 'angelina68i portable rev 0.2', w / 2, 2.5, pcbnew.F_SilkS, 1.2)
+    text(panel, 'angelina68i portable rev 0.3', w / 2, 2.5, pcbnew.F_SilkS, 1.2)
     pcbnew.SaveBoard(panel.GetFileName(), panel, True)
-    write_project(target, small=True)
+    write_project(target)
     relax(target)
     print(f'{target}: 板 {w} x {h} mm、切り抜き {whole.HoleCount(0)} か所、部品 {sum(1 for f in panel.GetFootprints() if f.GetReference())} 個')
 

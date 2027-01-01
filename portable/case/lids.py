@@ -46,14 +46,14 @@ def side_lid(s):
 def centre_lid():
     part = plate(CENTRE)
     for s in (1, -1):
-        # プラグ基板を後ろから支える柱。左右の手を押し付ける力を受けるので、下は横に長い壁にする。
-        # 間に幅 34 mm の電池が入るように、壁と台は x 17.5 より外に置く
-        part += props(rect(8.2, 2.4, (s * 21.6, port_y - 8.2)) + rect(8.2, 2.4, (s * 21.6, port_y + 8.2)), 4)
-        part += props(rect(3.2, 2.4, (s * 21, port_y - 8.2)) + rect(3.2, 2.4, (s * 21, port_y + 8.2)), port_z - 0.7)
-        # プラグ基板を下から支える台。基板から 0.4 mm 離し、基板ごと少し動けるようにする。
-        # 基板の裏には x 23.8 と 26.05 にはんだ付けの穴があるため、盛り上がったはんだに当たらないように x 22 で終える
-        part += props(rect(4.5, 5, (s * 19.75, port_y)), port_z - 2.95)
+        for y in (port_y - 8.65, port_y + 8.65):
+            # プラグ基板の耳を、中央の側から支える柱。左右の手を押し付ける力を受けるので、下は横に長い壁にする。
+            # 壁は、電池とその横を通る線から離すために x 17.5 より外に置き、FFC のコネクターの下で止める
+            part += props(rect(8.2, 3.6, (s * 21.6, y)), plug_z - 2.55)
+            part += props(rect(1.65, 3.5, (s * 22.125, y)), plug_z + 0.85)
+            # 耳を下から支える台。基板から 0.4 mm 離し、基板ごと少し動けるようにする
+            part += props(rect(2.4, 3.5, (s * 24.1, y)), plug_z - 0.4)
     # 主基板を下から支える。後ろの 2 つは、ケーブルを差した口が上下に押されたときに基板がしなるのを防ぐ
-    rests = [(-22.3, -31), (8.5, -8.6), (-8.5, -8.6)]
+    rests = [(-22, -28), (9.6, -8.6), (-9.6, -8.6)]
     part += props(copies(circle(6), rests), 2) + props(copies(circle(4), rests), main_top - small_t - 0.1)
     return part - screw_holes(centre_screws)

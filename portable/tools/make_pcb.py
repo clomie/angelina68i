@@ -16,7 +16,7 @@ APP = kicad.start()
 import pcbnew  # noqa: E402
 
 import sexpr  # noqa: E402
-from hands import HANDS, LINKS, PORT_X, ROOT, dims, old_keys, to_board  # noqa: E402
+from hands import BACK, EXPANDERS, HANDS, PORT_TAB, ROOT, old_keys, to_board  # noqa: E402
 from xiao import XIAO_METAL  # noqa: E402
 
 MM = pcbnew.FromMM
@@ -90,9 +90,13 @@ def smooth(shape):
 
 
 def board_shape(spec):
+    def box(w, h, x, y):
+        return poly([to_board(x + sx * w / 2, y + sy * h / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     shape = poly([to_board(x, y) for x, y in rounded(spec['outline'])])
-    for w, h, x, y in spec['notches']:
-        shape.BooleanSubtract(poly([to_board(x + sx * w / 2, y + sy * h / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
+    w, h, x, y = PORT_TAB
+    shape.BooleanAdd(box(w, h, spec['side'] * x, y))
+    for notch in spec['notches']:
+        shape.BooleanSubtract(box(*notch))
     return smooth(shape)
 
 
@@ -109,19 +113,11 @@ def placements(hand, spec):
         dx, dy = spec.get('diode_at', {}).get(k['num'], (-7.35, 2.0))
         a = math.radians(rot)
         out[f'D{k["num"]}'] = (x + dx * math.cos(a) + dy * math.sin(a), y - dx * math.sin(a) + dy * math.cos(a), rot + 90, True)
-    for ref, (x, y, rot, back) in spec['parts'].items():
-        out[ref] = (*to_board(side * x, y), rot, back)
+    turn = 0 if side > 0 else 180
+    for ref, part in {**BACK, **EXPANDERS}.items():
+        x, y, rot = spec.get('moved', {}).get(ref, part[-1])
+        out[ref] = (*to_board(side * x, y), rot + turn, True)
     return out
-
-
-# ダイオードとソケットは裏に、ほかの部品は表に付ける。
-# IC の本体は口の基板のすぐ外側にある。基板は 2 mm 外側へずらして入れるため、そのときにも、キーを囲う壁に当たらない所を選んだ。
-# 左右の口の基板は同じ設計で、左手では 180 度回して使う。そのため、穴の並びも 180 度回る。
-DIP_X, DIP_Y = dims.chip_x, dims.chip_y
-for turn, spec in ((0, HANDS['right']), (180, HANDS['left'])):
-    way = 1 if turn == 0 else -1
-    spec['parts'] = {'U1': (DIP_X - 3.81, DIP_Y + 16.51 * way, turn, False), 'C1': (33.45, -62.5, turn, False),
-                     **{ref: (PORT_X + x, dims.port_y + y * way, turn, False) for ref, (_, (x, y)) in LINKS.items()}}
 
 
 def place(board, fp, x, y, rot, back):
@@ -130,6 +126,13 @@ def place(board, fp, x, y, rot, back):
     if back:
         fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
     fp.SetOrientationDegrees(rot)
+
+
+def centre(fp, x, y):
+    """端子の範囲の真ん中が (x, y) に来るように動かす。DIP のフットプリントは、原点が 1 番の端子にある。"""
+    at = [p.GetPosition() for p in fp.Pads()]
+    middle = pcbnew.VECTOR2I(*((min(v) + max(v)) // 2 for v in ([p.x for p in at], [p.y for p in at])))
+    fp.Move(vec(x, y) - middle)
 
 
 def text(board, value, x, y, layer, size=1.0, rot=0):
@@ -188,7 +191,7 @@ def keep_clear(board, module):
         zone(board, poly(on_module(module, x - w / 2 - 0.3, y - h / 2 - 0.3, x + w / 2 + 0.3, y + h / 2 + 0.3)), (pcbnew.F_Cu,), keepout=True, name='module-metal')
 
 
-def write_project(hand, small=False):
+def write_project(hand):
     path = os.path.join(ROOT, hand, hand + '.kicad_pro')
     data = json.load(open(path)) if os.path.exists(path) else {}
     data.setdefault('meta', {'filename': hand + '.kicad_pro', 'version': 3})
@@ -199,9 +202,8 @@ def write_project(hand, small=False):
         'min_text_height': 0.7, 'min_text_thickness': 0.1,
         # 線がベタを横切って、端子とベタをつなぐ所が 1 本になることがある。端子は線でもつないでいるため、1 本を許す。
         'min_resolved_spokes': 1})
-    if small:
-        # 部品の印刷のうち基板の外に出る部分は、製造時に切り落とされるため、警告しない。
-        ds.setdefault('rule_severities', {})['silk_edge_clearance'] = 'ignore'
+    # 部品の印刷のうち基板の外に出る部分は、製造時に切り落とされるため、警告しない。
+    ds.setdefault('rule_severities', {})['silk_edge_clearance'] = 'ignore'
     data['net_settings'] = {'classes': [{'name': 'Default', 'clearance': RULES['clearance'], 'track_width': RULES['track'],
                                          'via_diameter': RULES['via'], 'via_drill': RULES['via_drill'], 'priority': 2147483647,
                                          'pcb_color': 'rgba(0, 0, 0, 0.000)', 'schematic_color': 'rgba(0, 0, 0, 0.000)', 'wire_width': 6, 'bus_width': 12, 'line_style': 0,
@@ -210,9 +212,10 @@ def write_project(hand, small=False):
     json.dump(data, open(path, 'w'), ensure_ascii=False, indent=2)
 
 
-def assemble(name, where, screws, shape, hide, small=False):
-    """回路図の部品を where の位置に置き、ねじ穴と外形を付けた基板を返す。hide は、部品の番号を基板に印刷しない部品を選ぶ関数である。"""
-    write_project(name, small)
+def assemble(name, where, screws, shape, hide, centred=()):
+    """回路図の部品を where の位置に置き、ねじ穴と外形を付けた基板を返す。hide は、部品の番号を基板に印刷しない部品を選ぶ関数、
+    centred は、原点ではなく端子の真ん中で位置を決める部品である。"""
+    write_project(name)
     parts, pins = netlist(name)
     board = pcbnew.BOARD()
     board.SetFileName(os.path.join(ROOT, name, name + '.kicad_pcb'))
@@ -227,6 +230,9 @@ def assemble(name, where, screws, shape, hide, small=False):
         fp = pcbnew.FootprintLoad(folder, fp_name)
         fp.SetFPID(pcbnew.LIB_ID(lib, fp_name))
         place(board, fp, *where[ref])
+        if ref in centred:
+            centre(fp, *where[ref][:2])
+            fp.Reference().SetPosition(vec(*where[ref][:2]))
         fp.SetReference(ref)
         fp.SetValue(part['value'])
         fp.SetPath(pcbnew.KIID_PATH('/' + part['path']))
@@ -269,9 +275,10 @@ def assemble(name, where, screws, shape, hide, small=False):
 def build(hand):
     spec = HANDS[hand]
     board = assemble(hand, placements(hand, spec), [to_board(x, y) for x, y in spec['screws']], board_shape(spec),
-                     lambda ref: ref[0] == 'D' or ref in ('C1', *LINKS))
+                     lambda ref: ref[0] == 'D' or ref in BACK, centred=EXPANDERS)
     side = spec['side']
-    text(board, f'angelina68i portable {spec["mark"]} rev 0.2', *to_board(side * 48.6, -57), pcbnew.F_SilkS, 1.2, 90)
+    text(board, f'angelina68i portable {spec["mark"]} rev 0.3', *to_board(side * 48.6, -57), pcbnew.F_SilkS, 1.2, 90)
+    text(board, 'FIT U1 OR U2, NOT BOTH', *to_board(side * 52.5, -57.5), pcbnew.B_SilkS, 1, 90)
     pcbnew.SaveBoard(board.GetFileName(), board, True)
     write_project(hand)
     return board

@@ -286,8 +286,8 @@
 		(layer "F.Fab")
 	)
 	(fp_line
-		(start -5.55 -3.9)
-		(end 5.55 -3.9)
+		(start -4.4 -3.9)
+		(end 4.4 -3.9)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -295,8 +295,8 @@
 		(layer "F.CrtYd")
 	)
 	(fp_line
-		(start 5.55 -3.9)
-		(end 5.55 11)
+		(start 4.4 -3.9)
+		(end 4.4 -1.2)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -304,8 +304,8 @@
 		(layer "F.CrtYd")
 	)
 	(fp_line
-		(start 5.55 11)
-		(end -5.55 11)
+		(start 4.4 -1.2)
+		(end 5.55 -1.2)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -313,8 +313,80 @@
 		(layer "F.CrtYd")
 	)
 	(fp_line
-		(start -5.55 11)
-		(end -5.55 -3.9)
+		(start 5.55 -1.2)
+		(end 5.55 3.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start 5.55 3.7)
+		(end 4.4 3.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start 4.4 3.7)
+		(end 4.4 11)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start 4.4 11)
+		(end -4.4 11)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start -4.4 11)
+		(end -4.4 3.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start -4.4 3.7)
+		(end -5.55 3.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start -5.55 3.7)
+		(end -5.55 -1.2)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start -5.55 -1.2)
+		(end -4.4 -1.2)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start -4.4 -1.2)
+		(end -4.4 -3.9)
 		(stroke
 			(width 0.05)
 			(type solid)

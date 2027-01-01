@@ -5,7 +5,7 @@ import uuid
 
 import kicad
 import sexpr
-from hands import EXPANDER, HANDS, LINKS, ROOT, old_keys
+from hands import BACK, EXPANDER, EXPANDERS, HANDS, ROOT, old_keys
 from sexpr import Q
 
 NS = uuid.UUID('6f0b3c52-5d0e-4f7c-9a53-68a1b2c3d4e5')
@@ -123,8 +123,8 @@ def build(hand):
     keys = [k for k in old_keys() if (k['num'] > 32) == right]
     cols = sorted({k['col'] for k in keys}, reverse=right)
 
-    def part(ref, lib_id, value, footprint, at, nets, rot=0, text_at=None):
-        s.add(lib_id, ref, value, at, rot, footprint, nets, text_at=text_at)
+    def part(ref, lib_id, value, footprint, at, nets, rot=0, text_at=None, lcsc=None):
+        s.add(lib_id, ref, value, at, rot, footprint, nets, {'LCSC': lcsc} if lcsc else {}, text_at=text_at)
 
     # キーの行列。行を 1 本ずつ L にすると、押したキーの列が、スイッチとダイオードを通って L になる。
     x0, y0, dx, dy = 25.4, 30.48, 45.72, 17.78
@@ -134,9 +134,9 @@ def build(hand):
         y = y0 + dy * k['row']
         mid = f'/K{k["num"]}'
         part(f'SW{k["num"]}', 'Switch:SW_Push', f'MX {k["unit"]}', 'portable:SW_MX_Hotswap', (x, y), {'2': f'COL{k["col"]}', '1': mid},
-             rot=180, text_at=(x - 5, y - 5.5))
+             rot=180, text_at=(x - 5, y - 5.5), lcsc='C5156480')
         part(f'D{k["num"]}', 'Device:D', '1N4148W', 'portable:D_SOD-123_Long', (x + 16.51, y), {'2': mid, '1': f'ROW{k["row"]}'},
-             rot=180, text_at=(x + 14, y - 5.5))
+             rot=180, text_at=(x + 14, y - 5.5), lcsc='C81598')
 
     # キーを読む IC。中央の MCU が、I2C で読み書きする。
     ux, uy = 60.96, 160.02
@@ -144,17 +144,15 @@ def build(hand):
     nets.update({str(EXPANDER[n]): net for n, net in (('VDD', 'VDD'), ('RESET', 'VDD'), ('VSS', 'GND'), ('A1', 'GND'), ('A2', 'GND'), ('SCL', 'SCL'), ('SDA', 'SDA'),
                                                      ('INTA', 'INT'), ('INTB', None), ('A0', spec['address']))})
     nets.update({'11': None, '14': None})
-    part('U1', 'portable:MCP23017', 'MCP23017-E/SP', 'Package_DIP:DIP-28_W7.62mm', (ux, uy), nets, text_at=(ux - 10, uy - 17))
-    s.note('A0 で I2C の住所を変える。左手は GND で 0x20、右手は VDD で 0x21 になる。\nGPA7 と GPB7 は出力専用なので、読む側の列をつながない。\nINTA だけを使う。両方の側の変化が INTA に出るように、ファームウェアで IOCON の MIRROR を 1 にする。', (ux - 40, uy + 30), 1.5)
-    bx, by = 144.78, 139.7
-    # 電源の残りを抜く抵抗は、口の基板にある。この容量を変えると、抜ける時間も変わる。
-    part('C1', 'Device:C', '1uF', 'Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder', (bx, by), {'1': 'VDD', '2': 'GND'}, text_at=(bx + 2.54, by - 1))
-
-    # 中央とつなぐ口は、重ねて付ける口の基板にある。
-    for i, (ref, (link, _)) in enumerate(LINKS.items()):
-        part(ref, 'Connector_Generic:Conn_01x02', 'TO PORT', 'portable:PinPair_P2.54mm', (bx + 38.1 + 30.48 * i, by),
-             {str(n + 1): net for n, net in enumerate(link)}, text_at=(bx + 36 + 30.48 * i, by - 5))
-    s.note('口の基板を重ね、ピンヘッダーの足を両方の基板に通してはんだ付けする。', (bx - 12, by + 19), 1.5)
+    for i, (ref, (value, footprint, lcsc, _)) in enumerate(EXPANDERS.items()):
+        x = ux + 81.28 * i
+        part(ref, 'portable:MCP23017', value, footprint, (x, uy), nets, text_at=(x - 10, uy - 17), lcsc=lcsc)
+    s.note('U1 と U2 は同じ IC で、どちらか片方だけを付ける。U1 は手ではんだ付けする DIP、U2 は JLCPCB に頼む SOIC である。\nA0 で I2C の住所を変える。左手は GND で 0x20、右手は VDD で 0x21 になる。\nGPA7 と GPB7 は出力専用なので、読む側の列をつながない。\nINTA だけを使う。両方の側の変化が INTA に出るように、ファームウェアで IOCON の MIRROR を 1 にする。', (ux - 40, uy + 30), 1.5)
+    # 中央とつなぐ口と、そのまわりの部品
+    bx, by = 223.52, 139.7
+    for i, (ref, (lib_id, value, footprint, lcsc, link, _)) in enumerate(BACK.items()):
+        x, y = (bx, by + 15.24) if ref == 'J1' else (bx + 45.72 + 30.48 * ((i - 1) % 4), by + 30.48 * ((i - 1) // 4))
+        part(ref, lib_id, value, footprint, (x, y), {p: link.get(p) for p in s.lib.pins(lib_id)}, text_at=(x - 7.62, y - 20.32 if ref == 'J1' else y - 8.89), lcsc=lcsc)
 
     s.flag('VDD', (bx + 25.4, by + 45.72))
     s.flag('GND', (bx, by + 45.72))

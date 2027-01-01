@@ -50,11 +50,11 @@ def ball_cup():
     roots = [(13.516, 4.03), (-13.516, 4.03), (13.33, -6.82), (-13.33, -6.82)]
     part = add(part, between(union(slot(a, b, 6.2) for a, b in zip(roots, cup_screws)), 3.8, 6.4))
 
-    # センサー基板を留める所。後ろにはプラグ基板があるので、手前に付ける
+    # センサー基板を留める所。後ろにはプラグ基板があるので、手前に付ける。左の柱は、FFC のコネクターの場所を空けるために上へ寄せてある
     def on_sensor(shape, start, end):
         return along((0, 0, ball_z), sensor_dir, shape, start, end)
 
-    posts = [(-9.6, 0), (15.1, 0.6)]
+    posts = [(-9.6, 3.25), (15.1, 0.6)]
     part = add(part, on_sensor(rect(15.4, 10, (1.2, 0), corner=1), 13, lens_seat_r))  # レンズの底が当たる平らな台
     part = add(part, on_sensor(copies(circle(5.6), posts), 10, mount))  # 基板を留める柱
     part = add(part, on_sensor(slot((6, 0.2), posts[1], 5.4) + slot((-3, 0), posts[0], 5.4), 10, lens_seat_r))  # 柱を受けに結ぶ腕
@@ -92,5 +92,7 @@ def ball_cup():
     part = cut(part, between(rect(13.7, 5, (1.2, -21.65)), 12.6, 14.2))  # レンズの上の天井を平らにし、薄い縁を残さない
 
     part = cut(part, between(circle(16), 2.4, 6.4))  # 底は開けて、ほこりを落とす
+    # クリック基板への FFC が、底の穴の真下を通る。浮き上がってもボールに触れないように、穴の下に棒を 1 本渡す
+    part = add(part, between(rect(18, 2.4), 0.4, 1.7), between(rect(18, 2.4) - rect(15.4, 2.4), 0.4, 3))
     part = cut(part, on_sensor(copies(circle(1.6), posts), mount - 4.4, mount + 1))  # センサー基板のねじの下穴
     return finish(cut(part, between(copies(circle(2.4), cup_screws), 3.8, 20)))

@@ -96,7 +96,6 @@ def longer_parts():
     # これより長くすると、キーのソケットの角に近づきすぎる。
     longer('Diode_SMD', 'D_SOD-123', 0.35, [line((-2.7, -0.7), (-2.7, 0.7), 'F.SilkS', 0.2)] +
            [line((-1.0, y), (1.0, y), 'F.SilkS', 0.12) for y in (-1.02, 1.02)])
-    longer('Package_TO_SOT_SMD', 'SOT-23', 0.5)
 
 
 SMD_B = ('B.Cu', 'B.Paste', 'B.Mask')
@@ -141,21 +140,6 @@ def xiao():
     footprint('XIAO_nRF52840', 'Seeed Studio XIAO nRF52840 を基板の表に手ではんだ付けする', ['smd'], body, (-3, 0), 'F.SilkS')
 
 
-def wire_pads(count):
-    """電線を通してはんだ付けする穴。AWG28 の電線 (外径 0.8 mm) の芯が通る。"""
-    top = count - 1
-    body = [pad(str(i + 1), 'thru_hole', 'roundrect' if i == 0 else 'circle', (0, 2 * i - top), (1.5, 1.5), HOLE, 0.8, 0.2 if i == 0 else None) for i in range(count)]
-    body += rect(-1, -top - 1, 1, top + 1, 'F.CrtYd', 0.05)
-    footprint(f'WirePads_1x{count:02d}', f'電線を直接はんだ付けする {count} 個の穴', ['through_hole'], body, (0, -top - 1.8), 'F.SilkS')
-
-
-def pin_pair():
-    """口の基板と左右の基板を重ねて、2.54 mm ピッチのピンヘッダーを通す穴。原点は 1 番の穴で、2 番は +x にある。"""
-    body = [pad(str(i + 1), 'thru_hole', 'roundrect' if i == 0 else 'circle', (2.54 * i, 0), (1.7, 1.7), HOLE, 1.0, 0.2 if i == 0 else None) for i in range(2)]
-    body += rect(-1.2, -1.2, 3.74, 1.2, 'F.CrtYd', 0.05) + rect(-1.27, -1.27, 3.81, 1.27, 'F.Fab', 0.1)
-    footprint('PinPair_P2.54mm', '重ねた 2 枚の基板に通す、2 本のピンヘッダーの穴', ['through_hole'], body, (1.27, 0), 'F.Fab')
-
-
 def screw():
     body = [pad('', 'np_thru_hole', 'circle', (0, 0), (2.4, 2.4), HOLE, 2.4)]
     for layer in ('F.CrtYd', 'B.CrtYd'):
@@ -180,7 +164,9 @@ def usb_plug():
         for x, y in ((1.5, 0.25), (1.8, 2.5)):
             body.append(pad('SH', 'thru_hole', 'circle', (x * side, y), (1, 1), ('*.Cu', 'B.Mask'), 0.5))
             body.append(pad('', 'smd', 'circle', (x * side, y), (0.7, 0.7), ('F.Mask',)))
-    body += rect(-4.125, -2.43, 4.125, 10.75, 'F.Fab', 0.1) + rect(-5.55, -3.9, 5.55, 11, 'F.CrtYd', 0.05)
+    body += rect(-4.125, -2.43, 4.125, 10.75, 'F.Fab', 0.1)
+    # 信号の端子のまわりは、両側の FFC のコネクターと近い。占有範囲を、部品の形に合わせて狭くする。
+    body += loop([(-4.4, -3.9), (4.4, -3.9), (4.4, -1.2), (5.55, -1.2), (5.55, 3.7), (4.4, 3.7), (4.4, 11), (-4.4, 11), (-4.4, 3.7), (-5.55, 3.7), (-5.55, -1.2), (-4.4, -1.2)], 'F.CrtYd', 0.05)
     footprint('USB_C_Plug_HRO_TYPE-C-31-G-10', '基板の面に載せる USB-C プラグ (LCSC C5370430)', ['smd'], body, (0, -4.5), 'F.SilkS')
 
 
@@ -203,19 +189,12 @@ def tact():
     footprint('SW_Tact_THBP07-043', '横から押すタクトスイッチ THBP07-043CW', ['through_hole'], body, (0, -4.6), 'F.SilkS')
 
 
-def zh():
-    """JST の図面 (S6B-ZR-3.4) から取った。ケーブルは +y 側から入る。"""
-    body = [pad(str(i + 1), 'thru_hole', 'roundrect' if i == 0 else 'circle', (1.5 * i - 3.75, 0), (1.15, 1.15), HOLE, 0.7, 0.2 if i == 0 else None) for i in range(6)]
-    body += rect(-5.25, -1.4, 5.25, 4.6, 'F.Fab', 0.1) + rect(-5.5, -1.65, 5.5, 4.85, 'F.CrtYd', 0.05)
-    footprint('JST_ZH_S6B-ZR-3.4_1x06_Horizontal', '1.5 mm ピッチ 6 極の横向きコネクター S6B-ZR-3.4', ['through_hole'], body, (0, -2.4), 'F.SilkS')
-
-
 def sensor():
     """PixArt の仕様書の図 5 から取った。原点は光学中心で、本体を基板の部品面から見た向きである。"""
     body = [pad(str(i + 1), 'thru_hole', 'rect' if i == 0 else 'circle', (3.18 - 1.78 * i, -5.35), (1.15, 1.15), HOLE, 0.75) for i in range(8)]
     body += [pad(str(i + 9), 'thru_hole', 'circle', (-10.17 + 1.78 * i, 5.35), (1.15, 1.15), HOLE, 0.75) for i in range(8)]
     body += rect(-11.2, -4.35, 6.0, 4.35, 'Edge.Cuts', 0.1)
-    body += rect(-11.5, -5.05, 4.7, 5.05, 'F.Fab', 0.1) + rect(-11.75, -6.2, 6.25, 6.2, 'F.CrtYd', 0.05)
+    body += rect(-11.5, -5.05, 4.7, 5.05, 'F.Fab', 0.1) + rect(-11.75, -6.2, 4.95, 6.2, 'F.CrtYd', 0.05)
     body += [line((-0.6, 0), (0.6, 0), 'F.Fab', 0.1), line((0, -0.6), (0, 0.6), 'F.Fab', 0.1)]
     # 反対の面に付くレンズの底の範囲。
     body += rect(-7.65, -4.13, 5.25, 4.13, 'B.Fab', 0.1)
@@ -306,10 +285,8 @@ def symbol():
 def main():
     shutil.rmtree(PRETTY, ignore_errors=True)
     os.makedirs(PRETTY)
-    for make in (switch, xiao, pin_pair, screw, usb_plug, slide, tact, zh, longer_parts, sensor, choc, symbol):
+    for make in (switch, xiao, screw, usb_plug, slide, tact, longer_parts, sensor, choc, symbol):
         make()
-    for count in (4, 5, 6):
-        wire_pads(count)
 
 
 if __name__ == '__main__':

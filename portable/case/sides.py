@@ -53,9 +53,6 @@ def side_case(s):
     hollow = grow(grow(room - solid, -0.7), 0.7)  # 1.4 mm より細い所は埋める
     part = cut(part, between(hollow, plate_top - plate_t, deck_z))
 
-    # 基板を外側へずらして入れるときに、キーを読む IC の足の肩がキーの囲いの壁に当たらないようにする
-    part = cut(part, between(rect(chip_x + 4.65 + port_shift - 37, 36.9, (s * (chip_x + 4.65 + port_shift + 37) / 2, chip_y)), pcb_top, pcb_top + 5.6))
-
     # スイッチの穴。位置と角度は angelina68i と同じ
     part = cut(part, between(union(rect(14, 14, (x, y), turn=t) for x, y, _, t in keys), plate_top - plate_t - 0.2, plate_top))
 
@@ -106,4 +103,4 @@ def ports(s):
     """内側の面に開ける、中央のプラグを差す USB-C の口の穴。"""
     x = [s * (joint_x + d) for d in (-1, 1.35, 3)]
     hole = between_x(rect(9.8, 4, (port_y, port_z), corner=1.9), x[0], x[2])
-    return hole + between_x(rect(18.8, 5.4, (port_y, port_z - 0.4)), x[1], x[2])  # 口の基板が当たらないための逃げ
+    return hole + between_x(rect(14, pcb_t + 0.6, (port_y, pcb_z + pcb_t / 2)), x[1], x[2])  # 内側へ張り出した基板の縁が入るくぼみ
