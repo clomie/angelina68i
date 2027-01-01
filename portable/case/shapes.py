@@ -237,11 +237,6 @@ def fillet_profile(r, top):
     return polygon([(-1, top + 1), (-1, top - r), (0, top - r), (r, top - r), (r, top), (r, top + 1)]) - circle(2 * r, (r, top - r))
 
 
-def chamfer_profile(c):
-    """下の縁を c だけ斜めに落とすために削り取る形。"""
-    return polygon([(-1, -1), (c + 1, -1), (-1, c + 1)])
-
-
 def rounded_polygon(points, radii):
     """半径の違う角を持つ、小さな多角形。"""
     shape = polygon(points)

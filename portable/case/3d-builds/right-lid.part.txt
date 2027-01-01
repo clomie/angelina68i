@@ -1,18 +1,15 @@
 partdown 3
 part "右手底板" {
   // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
-  // 形の体積は 36016.02 mm3 である。
+  // 形の体積は 37047.15 mm3 である。
   material "PA12"
   color "#8f9190"
   made by print(process: "MJF")
   or made by print(process: "SLS")
-  or made by laser, material "ABS"
+  or made by injection_mold, material "ABS"
   body = import("right_lid.step")
   frame base = place(origin: [0 mm, 0 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame screw_seats = place(body.bottom, at: [[45.5 mm, 12 mm], [156.9 mm, 19.5 mm], [153.9 mm, 57.5 mm], [93.9 mm, 44 mm], [56.4 mm, 67 mm], [130.9 mm, 91.5 mm]])
-  frame edge_seats = place(body.bottom, at: [[43.2 mm, 1.8 mm], [64.4 mm, 1.8 mm], [115.4 mm, 1.8 mm], [192.8 mm, 31 mm], [192.8 mm, 72 mm], [97.9 mm, 107.2 mm], [74.4 mm, 116.7 mm]])
-  frame rest = place(origin: [58 mm, -118 mm, -1.404348 mm], z: [0, -0.108696, -1], x: [1, 0, 0])
-  frame rear_inner = place(origin: [37.7 mm, -20.5 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame rear_outer = place(origin: [185 mm, -18.2 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame front_outer = place(origin: [186 mm, -90 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seats = place(body.near([47.7 mm, -12 mm, 0 mm]), at: [[45.5 mm, 12 mm], [156.9 mm, 19.5 mm], [153.9 mm, 57.5 mm], [93.9 mm, 44 mm], [56.4 mm, 67 mm], [130.9 mm, 91.5 mm]])
+  frame edge_seats = place(body.near([38.88 mm, -8.452174 mm, -11.71172 mm]), at: [[43.2 mm, 1.101783 mm], [64.4 mm, 1.101783 mm], [115.4 mm, 1.101783 mm], [192.8 mm, 30.473772 mm], [192.8 mm, 71.715263 mm], [97.9 mm, 107.122592 mm], [74.4 mm, 116.678547 mm]])
+  frame pad_places = place(body.near([32.4 mm, -17 mm, -10.782609 mm]), at: [[36 mm, 9.699956 mm], [188 mm, 5.676396 mm], [188 mm, 89.165268 mm], [57 mm, 111.294848 mm]])
 }

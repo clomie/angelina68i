@@ -5,14 +5,13 @@ python3 build.py [部品の名前 …]    名前を省くと、全部を書き�
 import json
 import os
 import sys
-from math import atan, degrees, sqrt
+from math import atan, cos, degrees
 
-from build123d import Pos, Rot, Unit, export_step, export_stl
+from build123d import Rot, Unit, export_step, export_stl
 
 import dims
 from ball import ball_cup, ball_ring
 from centre import centre_case
-from feet import foot
 from keys import LEFT_KEYS, RIGHT_KEYS
 from lids import centre_lid, side_lid
 from sides import side_case
@@ -30,7 +29,6 @@ SHAPES = {
     'centre-lid': centre_lid,
     'ball-cup': ball_cup,
     'ball-ring': ball_ring,
-    **{'foot-' + name: lambda spot=spot: foot(*spot) for name, spot in dims.foot_spots.items()},
 }
 
 
@@ -62,20 +60,17 @@ def check_joint(solids):
         print('centre-case と %s の間は、最小 %.2f mm' % (side, gap))
 
 
-def check_ground(solids):
-    """手前の台と足の下の面が、机と平行な 1 つの平面にそろい、それより下に出る物が無いかを確かめる。"""
-    level = Rot(degrees(atan(dims.slope)), 0, 0)  # 接地面を水平にする向き
-    want = -dims.ground(0) / sqrt(1 + dims.slope ** 2)
-    kinds = {'rear_inner': 'foot-inner', 'rear_outer': 'foot-outer', 'front_outer': 'foot-front', 'foot_right': 'foot-centre', 'foot_left': 'foot-centre'}
-    for side, feet, rests in (('right', dims.right_feet, 1), ('left', dims.left_feet, 1), ('centre', dims.centre_feet, 2)):
-        touching = [(side + '-case', solids[side + '-case'], 0), (side + '-lid', solids[side + '-lid'], rests)]
-        touching += [(kinds[name], Pos(*at, 0) * solids[kinds[name]], 1) for name, (at, _) in feet.items()]
-        for name, solid, count in touching:
-            solid = level * solid
-            soles = [f for f in solid.faces() if f.area > 100 and f.normal_at().Z < -0.99999 and abs(f.center().Z - want) < 0.01]
-            if len(soles) != count or solid.bounding_box().min.Z < want - 0.01:
-                sys.exit('%s の %s が、接地面にそろっていない' % (side, name))
-    print('手前の台と足の下の面は、1 つの平面にそろっている')
+def check_bottom(solids):
+    """本体と底板の下の面が、机と平行な 1 つの平面にそろい、それより下に出る物が無いかを確かめる。"""
+    tilt = atan(dims.slope)
+    want = dims.bottom(0) * cos(tilt)
+    for side in ('right', 'left', 'centre'):
+        for name in (side + '-case', side + '-lid'):
+            level = Rot(degrees(tilt), 0, 0) * solids[name]  # 底の面を水平にする
+            flat = [f for f in level.faces() if f.area > 100 and f.normal_at().Z < -0.99999 and abs(f.center().Z - want) < 0.01]
+            if not flat or level.bounding_box().min.Z < want - 0.01:
+                sys.exit('%s の下の面が、底の面にそろっていない' % name)
+    print('本体と底板の下の面は、1 つの平面にそろっている')
 
 
 def main(names):
@@ -97,7 +92,7 @@ def main(names):
         volumes[name] = round(solid.volume, 2)
     if not names:
         check_joint(solids)
-        check_ground(solids)
+        check_bottom(solids)
         with open(os.path.join(OUT, 'volumes.json'), 'w') as f:  # 3D Builds の形が古くなっていないかを見るため
             json.dump(volumes, f, indent=1)
 

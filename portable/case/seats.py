@@ -15,6 +15,16 @@ def on_bottom(points, near=None):
     return 'place(%s, at: [%s])' % (face, ', '.join(point((x, -y)) for x, y in points))
 
 
+def on_sole(points):
+    """傾いた底の面の上の、点の列。面の上の原点は、部品の原点から面へ下ろした垂線の足になる。"""
+    lean = sqrt(1 + slope * slope)
+    origin_y = bottom(0) * slope / lean ** 2
+    x, y = points[0]
+    at = ', '.join(point((x, (origin_y - y) * lean)) for x, y in points)
+    inside = (0.9 * x, y - 6, bottom(y - 6))  # 穴をよけて、面を選ぶための点
+    return 'place(body.near(%s), at: [%s])' % (point(inside), at)
+
+
 def number(v):
     return '%.12g' % (round(v, 6) + 0.0)  # -0 を 0 にそろえる
 
@@ -41,20 +51,24 @@ def side_case(s):
     }
 
 
-def sole(x, y):
-    """足や手前の台の、ゴム足を貼る面。"""
-    return place((x, y, -ground(y)), (0, -slope, -1))
-
-
-def lid(screws, rests, feet, edge=()):
-    """底板。左右の底板は、縁だけ短いねじを使うため、縁のねじの位置を分けて渡す。"""
+def side_lid(inner, edge, pads):
+    """左右の底板。内側のねじの頭は、穴の奥の z = 0 に来る。"""
+    x, y = inner[0]
     return {
         **BASE,
-        'screw_seats': on_bottom(screws),
-        **({'edge_seats': on_bottom(edge)} if edge else {}),
-        **{'rest%s' % (i or ''): sole(*at) for i, at in enumerate(rests)},
-        **{name: place((*at, 0)) for name, (at, _) in feet.items()},
+        'screw_seats': on_bottom(inner, near=(x + 2.2, y, 0)),
+        'edge_seats': on_sole(leaning(edge)),
+        'pad_places': on_sole(pads),
     }
+
+
+centre_lid = {
+    **BASE,
+    'screw_seats': on_sole(leaning(centre_screws)),
+    'pad_places': on_sole(centre_pads),
+    # 電池は、主基板の下で、長い辺を前後に向けて底板に貼る
+    'battery_seat': place((0, battery_y, bottom(battery_y) + floor_t + 0.1), (0, slope, 1), (0, 1, -slope)),
+}
 
 
 centre_case = {
@@ -87,7 +101,3 @@ ball_cup = {
     'bearing_axes': 'spin(%s, count: 3, about: z)' % place((0, bearing_r * 0.788011, ball_z - bearing_r * 0.615661), (0, -0.788011, 0.615661)),
     'screw_seats': on_bottom(cup_screws, near=(21.8, 9.2, 3.8)),
 }
-
-
-def foot(at_y):
-    return {**BASE, 'sole': place((0, 0, -ground(at_y)), (0, -slope, -1))}

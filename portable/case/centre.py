@@ -1,6 +1,7 @@
 """中央のケース。"""
 from build123d import Axis, Plane, chamfer, fillet, mirror
 
+from base import drill, stand
 from dims import *  # noqa: F403
 from outlines import CENTRE
 from rear import rear_openings
@@ -43,7 +44,7 @@ def tenons(part):
 
 def centre_case():
     check_board_height()
-    part = tenons(between(CENTRE.face(), 0, body_h))
+    part = tenons(between(CENTRE.face(), deep, body_h))
     room = CENTRE.inset(wall).face()
 
     # ---- 内側に残す所。高さによって残す物が変わる
@@ -68,7 +69,7 @@ def centre_case():
     side_beams = both(rect(11.124, 49, (23.162, -68.5)) + rect(9.724, 38, (23.862, -27))) - circle(41.2, (0, ball_y))
 
     low = room - blocks - cross_low - lid_posts
-    part = cut(part, between(low, 0, main_top))
+    part = cut(part, between(room - lid_posts, deep, block_low), between(room - blocks - lid_posts, block_low, 0), between(low, 0, main_top))
     part = cut(part, between(low - main_posts, main_top, pcb_top))
     part = cut(part, between(low - main_posts - cup_posts, pcb_top, 9.9))
     high = room - blocks - cross_wall - lid_posts - main_posts - cup_posts - hold_ribs - click_block - key_posts
@@ -81,9 +82,10 @@ def centre_case():
     part = cut(part, between(both(rect(5.6, 5.6, (15.85, port_y - 0.2))), port_z + 0.7, port_z + 2.1))
     # 傾けたセンサー基板 (幅 36.5 mm) が、側面の梁の間を下から通る
     part = cut(part, between(rect(38, 7.2, (-0.6, -88.6)) + rect(6, 11, (15.4, -80)), 0.1, deck_z))
+    # 基板の上の縁が入る、天井のくぼみ。縁との間を 0.5 mm 空ける
+    part = cut(part, between(rect(38, 4, (-0.6, sensor_edge[0] - 0.3)), deck_z - 0.1, sensor_edge[1] + 0.5))
     # センサーのケーブルが左へ出る場所と、クリック基板へ行くケーブルの通り道
-    part = cut(part, between(rect(4.2, 5.2, (-22, -89.6)) + rect(2.6, 4, (-21.2, -85.5)), 0, 10.6))
-    part = cut(part, between(CENTRE.inset(rebate).face(), 0, floor_t))  # 底板を落とし込む段
+    part = cut(part, between(rect(4.2, 5.2, (-22, -89.6)) + rect(2.6, 4, (-21.2, -85.5)), block_low - 0.5, 10.6))
 
     part = cut(part, between(circle(ball_hole, (0, ball_y)), body_h - 3, body_h))  # 押さえ輪が通る穴
 
@@ -105,7 +107,7 @@ def centre_case():
     part = cut(part, *rear_openings(main_switch_x, main_reset_x, main_top))
 
     # ---- ねじの下穴。柱の下面から上へ開ける
-    part = cut(part, between(copies(circle(1.6), centre_screws), floor_t, plate_top - 1))
+    part = cut(part, drill(circle(1.6), leaning(centre_screws), floor_t - 0.5, lid_screw + 0.6))
     part = cut(part, between(copies(circle(1.6), cup_at), pcb_top, pcb_top + 5.2))
     part = cut(part, between(copies(circle(1.6), MAIN_POSTS), main_top, main_top + 5.2))
     part = cut(part, between(copies(circle(1.6), KEY_POSTS), click_pcb, click_pcb + 4.4))
@@ -113,4 +115,4 @@ def centre_case():
     # ---- 縁の丸み。左右と合わさる辺は小さくする
     part = cut(part, CENTRE.rim(fillet_profile(soft_edge, body_h), (0, 3), (3, 4)))
     part = cut(part, CENTRE.rim(fillet_profile(0.4, body_h), (1, 2, 4, 5), (2, 5)))
-    return finish(cut(part, CENTRE.rim(chamfer_profile(0.3), range(6), range(2, 6))))
+    return finish(stand(part, CENTRE))

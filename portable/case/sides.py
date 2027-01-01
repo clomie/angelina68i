@@ -1,10 +1,10 @@
 """左右のケース。"""
 from build123d import chamfer
 
+from base import drill, stand
 from dims import *  # noqa: F403
 from keys import FILLS, LEFT_KEYS, RIGHT_KEYS, U
 from outlines import LEFT, RIGHT
-from rear import groove_sill
 from shapes import *  # noqa: F403
 
 
@@ -30,10 +30,10 @@ def wells(s, keys):
 def side_case(s):
     """s は右手が 1、左手が -1。"""
     outline, keys, inner = (RIGHT, RIGHT_KEYS, right_inner) if s > 0 else (LEFT, LEFT_KEYS, left_inner)
-    part = cut(between(outline.face(), 0, body_h), sockets(s))
+    part = cut(between(outline.face(), deep, body_h), sockets(s))
     part = chamfer(mouths(part, s), 0.4)  # 溝の口を広げ、突起の根元の丸みを逃がす。大きくすると、後ろの薄い壁に力が集まる
 
-    # 内側の空間。連結の突起を受けるかたまりは、天板から底板まで残す
+    # 内側の空間。連結の突起を受けるかたまりは、天板から溝の下まで残す
     blocks = rect(17, 13.2, (s * 34.5, -2.6)) + rect(3.2, 8.2, (s * 41.6, -0.1)) + rect(11.3, 9.7, (s * 31.65, -89.15))
     # 基板より上では、後ろの溝の手前の壁を厚くし、溝の奥の磁石も囲う。基板の高さでは切り欠きに当たるため広げない
     end = joint_x + rear_len + 0.4 + magnet_t + 1.6
@@ -41,7 +41,7 @@ def side_case(s):
     posts = edge_posts(s)
     inner_posts = copies(circle(4.8), inner)  # 基板を上から押さえる柱
     room = outline.inset(wall).face()
-    part = cut(part, between(room - blocks - posts, 0, pcb_top))
+    part = cut(part, between(room - posts, deep, block_low), between(room - blocks - posts, block_low, pcb_top))
     part = cut(part, between(room - high_blocks - posts - inner_posts, pcb_top + 0.2, plate_top - plate_t))
     part = cut(part, between(room - blocks - posts - inner_posts, pcb_top, pcb_top + 0.2))
 
@@ -56,10 +56,6 @@ def side_case(s):
     # 基板を外側へずらして入れるときに、キーを読む IC の足の肩がキーの囲いの壁に当たらないようにする
     part = cut(part, between(rect(chip_x + 4.65 + port_shift - 37, 36.9, (s * (chip_x + 4.65 + port_shift + 37) / 2, chip_y)), pcb_top, pcb_top + 5.6))
 
-    # 底板は壁の内側に落とし込み、横から継ぎ目を見せない
-    # 後ろの溝の口の下だけは縁を厚く残す。片手で持ち上げると、突起がここを押し下げる
-    part = cut(part, between(outline.inset(rebate).face() - groove_sill(s), 0, floor_t))
-
     # スイッチの穴。位置と角度は angelina68i と同じ
     part = cut(part, between(union(rect(14, 14, (x, y), turn=t) for x, y, _, t in keys), plate_top - plate_t - 0.2, plate_top))
 
@@ -67,12 +63,13 @@ def side_case(s):
 
     # 柱の下面から上へ開ける、ねじの下穴
     part = cut(part, between(copies(circle(1.6), inner), pcb_top, plate_top - 1))
-    part = cut(part, between(copies(circle(1.6), right_edge if s > 0 else left_edge), floor_t, edge_screw + 1.4))
+    part = cut(part, drill(circle(1.6), leaning(right_edge if s > 0 else left_edge), floor_t - 0.5, lid_screw + 0.6))
 
     # 縁の丸み。中央と合わさる辺は小さくする
     part = cut(part, outline.rim(fillet_profile(soft_edge, body_h), (0, 1, 2, 3), (1, 2, 3, 4)))
     part = cut(part, outline.rim(fillet_profile(0.4, body_h), (4, 5), (5,)))
-    return finish(cut(part, outline.rim(chamfer_profile(0.3), range(6), range(1, 6))))
+    # 底板は壁の内側に落とし込み、横から継ぎ目を見せない
+    return finish(stand(part, outline))
 
 
 def sockets(s):

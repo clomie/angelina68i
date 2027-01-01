@@ -1,17 +1,15 @@
 partdown 3
 part "中央底板" {
   // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
-  // 形の体積は 15546.08 mm3 である。
+  // 形の体積は 17551.01 mm3 である。
   material "PA12"
   color "#8f9190"
   made by print(process: "MJF")
   or made by print(process: "SLS")
-  or made by laser, material "ABS"
+  or made by injection_mold, material "ABS"
   body = import("centre_lid.step")
   frame base = place(origin: [0 mm, 0 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame screw_seats = place(body.bottom, at: [[22.9 mm, 1.8 mm], [-22.9 mm, 1.8 mm], [22.9 mm, 89.2 mm], [-23.3 mm, 82 mm], [22.9 mm, 68 mm], [-22.9 mm, 68 mm], [43.5 mm, 124.9 mm], [-43.5 mm, 124.9 mm]])
-  frame rest = place(origin: [33 mm, -119 mm, -1.295652 mm], z: [0, -0.108696, -1], x: [1, 0, 0])
-  frame rest1 = place(origin: [-33 mm, -119 mm, -1.295652 mm], z: [0, -0.108696, -1], x: [1, 0, 0])
-  frame foot_right = place(origin: [14 mm, -15 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame foot_left = place(origin: [-14 mm, -15 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seats = place(body.near([20.61 mm, -8.452174 mm, -11.71172 mm]), at: [[22.9 mm, 1.101783 mm], [-22.9 mm, 1.101783 mm], [22.9 mm, 89.016571 mm], [-23.3 mm, 81.774163 mm], [22.9 mm, 67.691703 mm], [-22.9 mm, 67.691703 mm], [43.5 mm, 124.926845 mm], [-43.5 mm, 124.926845 mm]])
+  frame pad_places = place(body.near([12.6 mm, -13 mm, -11.217391 mm]), at: [[14 mm, 5.676396 mm], [-14 mm, 5.676396 mm], [33 mm, 116.324299 mm], [-33 mm, 116.324299 mm]])
+  frame battery_seat = place(origin: [0 mm, -33.5 mm, -6.88913 mm], z: [0, 0.108696, 1], x: [0, 1, -0.108696])
 }
