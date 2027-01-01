@@ -42,10 +42,11 @@ part "ボール受け" {
   let joint_x = 27.874 mm
   let centre_x = 27.724 mm
   let slide = 0.25 mm
-  let rear_len = 10 mm
+  let rear_len = 13 mm
   let front_len = 5 mm
-  let rear_y = -3.2 mm
+  let rear_y = -3.5 mm
   let rear_width = 8.6 mm
+  let rear_corner = 2.2 mm
   let front_y = -89.2 mm
   let sill = 4 mm
   let rear_low = 5.6 mm
@@ -54,7 +55,7 @@ part "ボール受け" {
   let magnet_d = 5 mm
   let magnet_t = 3 mm
   let magnet_hole = 5.25 mm
-  let rear_magnet_z = 9.6 mm
+  let rear_magnet_z = 10.9 mm
   let front_magnet_z = 8 mm
   let ball_y = -65 mm
   let ball_hole = 42.6 mm
@@ -74,6 +75,7 @@ part "ボール受け" {
   let mount = 23.2 mm
   let lift = 15 mm
   let foot_pad_t = 1.5 mm
+  let edge_screw = 6 mm
   body = import("ball_cup.step")
   frame base = place(origin: [0 mm, 0 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
   frame sensor_face = place(origin: [0 mm, -20.484384 mm, 8.50826 mm], z: [0, -0.882948, -0.469472], x: [1, 0, 0])

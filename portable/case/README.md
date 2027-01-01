@@ -31,7 +31,7 @@ portable/.venv/bin/pip install -r portable/case/requirements.txt
 portable/.venv/bin/python portable/case/build.py
 ```
 
-`build.py` は、スイッチの穴が基板のスイッチと同じ位置・向き・幅かも確かめる。
+`build.py` は、スイッチの穴が基板のスイッチと同じ位置・向き・幅かと、中央の突起と左右の溝の間に 0.1 mm 以上のすき間があるかも確かめる。
 
 ## 寸法の変更
 

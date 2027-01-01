@@ -20,7 +20,7 @@ def tenons(part):
     """左右へ差し込む突起。位置はこの突起で決まり、先端の磁石が引き寄せる。"""
     root = 25.224
     for s in (1, -1):
-        for y, width, low, length, corner, magnet_z in ((rear_y, rear_width, rear_low, rear_len, 1.4, rear_magnet_z), (front_y, 7, front_low, front_len, 1, front_magnet_z)):
+        for y, width, low, length, corner, magnet_z in ((rear_y, rear_width, rear_low, rear_len, rear_corner, rear_magnet_z), (front_y, 7, front_low, front_len, 1, front_magnet_z)):
             end = root + length + 2.65
             tenon = between_x(rect(width, key_high - low, (y, (low + key_high) / 2), corner=corner), s * root, s * end)
             tip = tenon.faces().sort_by(Axis.X)[-1 if s > 0 else 0]
@@ -38,7 +38,7 @@ def tenons(part):
     # 手前の突起の上の角を斜めに落とす。左右の溝の奥の角に合わせる
     end = joint_x + front_len
     relief = both(polygon([(end - 2.5, -93.2), (end + 1, -93.2), (end + 1, -89.7)]))
-    return cut(part, between(relief, front_low + 6.5, key_high + 1))
+    return cut(part, between(relief, front_low + 5.8, key_high + 1))
 
 
 def centre_case():

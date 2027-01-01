@@ -393,9 +393,11 @@
    "title": "左右の底板をねじで留める",
    "inputs": [
     "right.screws.length = 10 mm",
-    "left.screws.length = 10 mm"
+    "left.screws.length = 10 mm",
+    "right.edge_screws.length = 6 mm",
+    "left.edge_screws.length = 6 mm"
    ],
-   "note": "左右のケースの中には、電線も電池も無い。\nM2 × {right.screws.length as length} の皿ねじを、片側に {right.screws.count} 本使う。\nすべてのねじを軽く入れてから、順に締める。\n樹脂のねじ山は壊れやすい。頭が底板とそろったら止める。",
+   "note": "左右のケースの中には、電線も電池も無い。\n皿ねじは 2 種類ある。縁の {right.edge_screws.count} 本は M2 × {right.edge_screws.length as length}、内側の {right.screws.count} 本は M2 × {right.screws.length as length} を使う (片側の本数)。\n縁に長いねじを入れない。後ろの溝の磁石に当たり、ケースが割れることがある。\nすべてのねじを軽く入れてから、順に締める。\n樹脂のねじ山は壊れやすい。頭が底板とそろったら止める。",
    "moves": [
     {
      "add": "right.lid",
@@ -432,7 +434,29 @@
      "with": "screwdriver"
     },
     {
+     "add": "right.edge_screws",
+     "on": "right.lid",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
      "add": "left.screws",
+     "on": "left.lid",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "left.edge_screws",
      "on": "left.lid",
      "from": [
       0,

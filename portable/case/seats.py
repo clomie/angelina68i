@@ -41,10 +41,12 @@ def side_case(s):
     }
 
 
-def lid(screws, pads, feet):
+def lid(screws, pads, feet, edge=()):
+    """底板。左右の底板は、縁だけ短いねじを使うため、縁のねじの位置を分けて渡す。"""
     return {
         **BASE,
         'screw_seats': on_bottom(screws),
+        **({'edge_seats': on_bottom(edge)} if edge else {}),
         'pad_places': on_bottom(pads),
         **{name: place((*at, 0)) for name, (at, _) in feet.items()},
     }

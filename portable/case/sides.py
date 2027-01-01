@@ -31,11 +31,13 @@ def side_case(s):
     """s は右手が 1、左手が -1。"""
     outline, keys, inner = (RIGHT, RIGHT_KEYS, right_inner) if s > 0 else (LEFT, LEFT_KEYS, left_inner)
     part = cut(between(outline.face(), 0, body_h), sockets(s))
-    part = chamfer(mouths(part, s), 0.8)  # 溝の口を広げ、突起の根元の丸みを逃がす
+    part = chamfer(mouths(part, s), 0.4)  # 溝の口を広げ、突起の根元の丸みを逃がす。大きくすると、後ろの薄い壁に力が集まる
 
     # 内側の空間。連結の突起を受けるかたまりは、天板から底板まで残す
     blocks = rect(17, 13.2, (s * 34.5, -2.6)) + rect(3.2, 8.2, (s * 41.6, -0.1)) + rect(11.3, 9.7, (s * 31.65, -89.15))
-    high_blocks = blocks + rect(17, 1.2, (s * 34.5, -9.2))  # 基板より上では、後ろの溝の手前の壁を約 2 mm にする。基板の高さでは切り欠きに当たるため広げない
+    # 基板より上では、後ろの溝の手前の壁を厚くし、溝の奥の磁石も囲う。基板の高さでは切り欠きに当たるため広げない
+    end = joint_x + rear_len + 0.4 + magnet_t + 1.6
+    high_blocks = blocks + rect(end - 26, 16.1, (s * (end + 26) / 2, -4.55))
     posts = edge_posts(s)
     inner_posts = copies(circle(4.8), inner)  # 基板を上から押さえる柱
     room = outline.inset(wall).face()
@@ -65,7 +67,7 @@ def side_case(s):
 
     # 柱の下面から上へ開ける、ねじの下穴
     part = cut(part, between(copies(circle(1.6), inner), pcb_top, plate_top - 1))
-    part = cut(part, between(copies(circle(1.6), right_edge if s > 0 else left_edge), floor_t, plate_top - 1))
+    part = cut(part, between(copies(circle(1.6), right_edge if s > 0 else left_edge), floor_t, edge_screw + 1.4))
 
     # 縁の丸み。中央と合わさる辺は小さくする
     part = cut(part, outline.rim(fillet_profile(soft_edge, body_h), (0, 1, 2, 3), (1, 2, 3, 4)))
@@ -76,7 +78,7 @@ def side_case(s):
 def sockets(s):
     """中央の突起を受ける溝。"""
     inside = s * (joint_x - 1)  # 面の 1 mm 手前から切り始める
-    rear = rect(rear_width + 2 * slide, key_high - rear_low + 2 * slide, (rear_y, (rear_low + key_high) / 2), corner=1.6)
+    rear = rect(rear_width + 2 * slide, key_high - rear_low + 2 * slide, (rear_y, (rear_low + key_high) / 2), corner=rear_corner + 0.2)
     front = rect(7 + 2 * slide, 6.6 + 2 * slide, (front_y, front_low + 3.3), corner=1)
     end = joint_x + front_len + 0.3
     # 手前の溝の上半分は奥の角を斜めに落とし、親指キーを囲う壁を約 2 mm 残す

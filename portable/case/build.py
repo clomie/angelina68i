@@ -52,16 +52,25 @@ def check_keys():
     print('スイッチの穴は、基板のスイッチと合っている (位置の差は最大 %.4f mm)' % worst)
 
 
+def check_joint(solids):
+    """中央の突起が左右の溝に入り、どこでも 0.1 mm 以上のすき間があるかを確かめる。"""
+    for side in ('right-case', 'left-case'):
+        gap = solids['centre-case'].distance_to(solids[side])
+        if gap < 0.1:
+            sys.exit('centre-case と %s の間が %.3f mm しか無い' % (side, gap))
+        print('centre-case と %s の間は、最小 %.2f mm' % (side, gap))
+
+
 def main(names):
     check_keys()
     for kind in ('step', 'stl'):
         os.makedirs(os.path.join(OUT, kind), exist_ok=True)
-    volumes = {}
+    volumes, solids = {}, {}
     for name in names or SHAPES:
         part = SHAPES[name]()
         if not part.is_valid or len(part.solids()) != 1:
             sys.exit('%s の形が壊れている: 立体 %d 個、有効 %s' % (name, len(part.solids()), part.is_valid))
-        solid = part.solids()[0]
+        solid = solids[name] = part.solids()[0]
         solid.label = name
         # 日時を固定し、同じ形なら同じ内容のファイルにする
         export_step(solid, os.path.join(OUT, 'step', name + '.step'), Unit.MM, write_pcurves=False, timestamp='2000-01-01T00:00:00')
@@ -70,6 +79,7 @@ def main(names):
         print('%-13s %6.1f x %6.1f x %5.1f mm  %6.2f cm3' % (name, size.X, size.Y, size.Z, solid.volume / 1000))
         volumes[name] = round(solid.volume, 2)
     if not names:
+        check_joint(solids)
         with open(os.path.join(OUT, 'volumes.json'), 'w') as f:  # 3D Builds の形が古くなっていないかを見るため
             json.dump(volumes, f, indent=1)
 
