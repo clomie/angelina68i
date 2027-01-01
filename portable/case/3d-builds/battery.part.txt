@@ -4,7 +4,7 @@ part "電池" {
   mass 16 g
   bought
   designation "保護回路付きリチウムポリマー電池 (3.7 V)、42 × 30 × 7 mm 以内、PH 2 極のコネクター付き"
-  // why: 中央の主基板と底板の間に入る大きさで描いてある。長さ 50 mm、幅 34 mm、厚さ 5 mm の物も、4 mm 手前に貼れば入る。
+  // why: 中央の主基板と底板の間に入る大きさで描いてある。これより長い物は、ボール受けの下を通る FFC のたるみの場所をふさぐ。
   // rough: 国内で在庫のある店をまだ見つけていない。質量は、この大きさの電池から見込んだ値である。
   sketch cell_plan on xy { outline = rect(42 mm, 30 mm, corner: 1.5 mm) }
   cell = extrude(cell_plan, 7 mm)

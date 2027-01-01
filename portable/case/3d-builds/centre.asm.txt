@@ -12,7 +12,7 @@ assembly "中央" {
   use module = part("module.part")
   use battery = part("battery.part")
   use plug_right = part("plug-board.part")
-  use plug_left = part("plug-board.part")
+  use plug_left = part("plug-board.part", side: -1)
   use click_board = part("click-board.part")
   use click_switches = part("click-switch.part", copies: 2)
   use click_right = part("click-cap.part")

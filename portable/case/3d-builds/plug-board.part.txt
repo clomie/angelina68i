@@ -3,12 +3,14 @@ part "プラグ基板" {
   material "FR-4" (density: 1850 kg/m3)
   color "#3f6b57"
   bought
-  designation "プラグ基板 rev 0.2 (部品をすべて実装した状態で発注)"
+  designation "プラグ基板 rev 0.3 (部品をすべて実装した状態で発注。FFC のコネクターは、主基板を向く側だけに付く)"
   // why: ケースに固定せず、枠の中で左右と下へ約 0.4 mm、上へ 0.2 mm 動く。印刷の誤差があっても左右の口に入るはず。
   // 右手用と左手用は同じ基板である。USB-C の形のプラグに、3.3 V と、キーを読むための信号を通す。5 V と USB の信号は通らない。
   use case = part("right-case.part")
+  param side: count = 1 "右手用は 1、左手用は -1"
   let board_t = case.small_t
-  sketch board_plan on xy { outline = polygon([[-8.7 mm, -6 mm], [2.7 mm, -6 mm], [2.7 mm, -9.4 mm], [5.2 mm, -9.4 mm], [5.2 mm, -6 mm], [7 mm, -6 mm], [7 mm, 6 mm], [5.2 mm, 6 mm], [5.2 mm, 9.4 mm], [2.7 mm, 9.4 mm], [2.7 mm, 6 mm], [-8.7 mm, 6 mm]], corner: [0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm, 0.5 mm, 0.6 mm, 0.5 mm]) }
+  // 前後に出た耳の、外側の縁がケースの壁に、内側の縁が底板の柱に掛かり、抜き差しの力を受ける。
+  sketch board_plan on xy { outline = polygon([[-7.8 mm, 9.4 mm], [1 mm, 9.4 mm], [1 mm, 6 mm], [3.05 mm, 6 mm], [3.05 mm, 9.4 mm], [5.2 mm, 9.4 mm], [5.2 mm, 6 mm], [7 mm, 6 mm], [7 mm, -6 mm], [5.2 mm, -6 mm], [5.2 mm, -9.4 mm], [3.05 mm, -9.4 mm], [3.05 mm, -6 mm], [1 mm, -6 mm], [1 mm, -9.4 mm], [-7.8 mm, -9.4 mm]], corner: [0.5 mm, 0.5 mm, 1 mm, 1 mm, 0.5 mm, 0.5 mm, 1 mm, 0.5 mm, 0.5 mm, 1 mm, 0.5 mm, 0.5 mm, 1 mm, 1 mm, 0.5 mm, 0.5 mm]) }
   board = extrude(board_plan, board_t, down: true)
   sketch shell_plan on yz(1.12 mm) { outline = rect(8.25 mm, 2.4 mm, center: [0, 1.35 mm], corner: 1.15 mm) }
   plug_shell = extrude(shell_plan, 13.18 mm)
@@ -20,15 +22,15 @@ part "プラグ基板" {
   sketch solder_plan on board.bottom { bumps = repeat(circle(d: 1 mm), at: [[3.8 mm, 1.5 mm], [3.8 mm, -1.5 mm], [6.05 mm, 1.8 mm], [6.05 mm, -1.8 mm]]) }
   solder_bumps = extrude(solder_plan, 0.3 mm)
   color plug_shell + shell_feet + plug_mouth + solder_bumps "#c9ccce"
-  // 中央の主基板へ行く電線 5 本をはんだ付けする穴。奥から GND、3.3 V、割り込み、SDA、SCL。
-  wire_holes = hole(board.top, at: [[-7.4 mm, 4 mm], [-7.4 mm, 2 mm], [-7.4 mm, 0 mm], [-7.4 mm, -2 mm], [-7.4 mm, -4 mm]], d: 0.8 mm)
-  // 逆流を止めるダイオード、静電気の保護、抵抗 5 個。
-  sketch diode_plan on board.top { outline = rect(3.7 mm, 1.7 mm, center: [-3.9 mm, 4.7 mm]) }
-  diode = extrude(diode_plan, 1.2 mm)
-  sketch guard_plan on board.top { outline = rect(2.9 mm, 2.8 mm, center: [-3 mm, 0]) }
-  guard = extrude(guard_plan, 1.2 mm)
-  sketch chip_plan on board.top { chips = repeat(rect(1.6 mm, 0.8 mm), at: [[-1.87 mm, 2.8 mm], [-4.88 mm, 2.8 mm], [-4.88 mm, -2.5 mm], [-4.88 mm, -4.05 mm], [-1.87 mm, -2.6 mm]]) }
-  chips = extrude(chip_plan, 0.6 mm)
-  color diode + guard + chips "#2b2b2e"
+  // 主基板へ行く FFC のコネクター。口は奥を向き、接点は基板の側にある。反対の縁にも同じ場所があり、左手用ではそちらに付ける。
+  sketch link_plan on board.top { outline = rect(7.5 mm, 4 mm, center: [-3.25 mm, side * -7.3 mm]) }
+  link = extrude(link_plan, 2 mm)
+  sketch latch_plan on board.top { outline = rect(8.6 mm, 0.4 mm, center: [-3.25 mm, side * -9.5 mm]) }
+  link_latch = extrude(latch_plan, 2 mm)
+  // 静電気の保護。
+  sketch guard_plan on board.top { outline = rect(2.8 mm, 2.9 mm, center: [-3.4 mm, 0]) }
+  guard = extrude(guard_plan, 1.45 mm)
+  color link "#ece7da"
+  color guard + link_latch "#2b2b2e"
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

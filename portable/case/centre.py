@@ -10,7 +10,7 @@ from shapes import *  # noqa: F403
 CLICK_KEYS = [(14.29, -115), (-14.29, -115)]
 KEY_POSTS = [(34, -118), (-34, -118), (-1, -100.4)]  # クリック基板を留める柱
 MAIN_POSTS = [(-22.2, -18.4), (22.2, -18.4), (21.4, -28.2)]  # 主基板を留める柱
-MAIN_STOPS = [(-13.5, -10.5), (13.5, -10.5), (-22, -28)]  # 主基板を上から押さえる柱。ねじは通らない
+MAIN_STOPS = [(-13.5, -13.3), (13.5, -10.5), (-22, -28)]  # 主基板を上から押さえる柱。ねじは通らない。基板を手前へ 3 mm ずらして入れるときに、リセットボタンとスイッチが当たらない所に置く
 
 
 def both(shape):
@@ -101,6 +101,8 @@ def centre_case():
     for s in (1, -1):
         part = cut(part, between_x(rect(13, 5, (port_y, port_z + 0.85), corner=0.3), s * 24.7, s * 29))
     part = cut(part, *rear_openings(main_switch_x, main_reset_x, main_top))
+    # 主基板を下から入れるときに、電源スイッチのつまみが通る溝。壁の内側の面 (y -0.5) から 0.8 mm 掘り、つまみの穴まで続ける
+    part = cut(part, between(rect(5.2, 1.8, (main_switch_x, -0.6)), deep, main_top + knob_rise))
 
     # ---- ねじの下穴。柱の下面から上へ開ける
     part = cut(part, drill(circle(1.6), leaning(centre_screws), floor_t - 0.5, lid_screw + 0.6))
