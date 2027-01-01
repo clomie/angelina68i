@@ -79,7 +79,7 @@ def sockets(s):
     """中央の突起を受ける溝。"""
     inside = s * (joint_x - 1)  # 面の 1 mm 手前から切り始める
     rear = rect(rear_width + 2 * slide, key_high - rear_low + 2 * slide, (rear_y, (rear_low + key_high) / 2), corner=rear_corner + 0.2)
-    front = rect(7 + 2 * slide, 6.6 + 2 * slide, (front_y, front_low + 3.3), corner=1)
+    front = rect(7 + 2 * slide, 6.6 + 2 * slide, (front_y, front_low + 3.3), corner=0.3)  # 角の丸みを大きくすると、突起の角に当たる
     end = joint_x + front_len + 0.3
     # 手前の溝の上半分は奥の角を斜めに落とし、親指キーを囲う壁を約 2 mm 残す
     top = polygon([(inside, front_y - 3.5 - slide), (s * (end - 2.1), front_y - 3.5 - slide), (s * end, front_y - 1.4 - slide),

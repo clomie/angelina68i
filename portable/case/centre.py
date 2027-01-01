@@ -38,7 +38,7 @@ def tenons(part):
     # 手前の突起の上の角を斜めに落とす。左右の溝の奥の角に合わせる
     end = joint_x + front_len
     relief = both(polygon([(end - 2.5, -93.2), (end + 1, -93.2), (end + 1, -89.7)]))
-    return cut(part, between(relief, front_low + 5.8, key_high + 1))
+    return cut(part, between(relief, front_low + 6.5, key_high + 1))
 
 
 def centre_case():
