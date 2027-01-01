@@ -25,7 +25,7 @@ CASE = {
     'port@left': lambda x, y: (-PORT_X - x, dims.port_y + y, dims.pcb_top + THICKNESS),
     'sensor': lambda x, y: (x, BALL[0] - SENSOR_FACE * math.cos(TILT) + y * math.sin(TILT),
                             BALL[1] - SENSOR_FACE * math.sin(TILT) - y * math.cos(TILT)),
-    'click': lambda x, y: (-x, -115 - y, 10.95),
+    'click': lambda x, y: (-x, -115 - y, dims.click_pcb - THICKNESS),
 }
 
 
