@@ -73,11 +73,14 @@ def leads():
     centre, plug, port = load('centre'), load('plug'), load('port')
     for ref, name, other in (('J1', 'sensor', 'J1'), ('J2', 'plug', 'J2'), ('J3', 'plug', 'J2'), ('J4', 'click', 'J1')):
         a, b = pins(centre, ref), pins(load(name), other)
-        # 割り込みの線は、中央の側だけ左右で名前を分けてある。
-        plain = {n: 'INT' if net in ('INT_L', 'INT_R') else net for n, net in a.items()}
+        # 割り込みの線と左右の電源は、中央の側だけ名前が違う。
+        plain = {n: {'INT_L': 'INT', 'INT_R': 'INT', '3V3_HANDS': '3V3'}.get(net, net) for n, net in a.items()}
         check(plain == b, f'centre {ref} は {a}、{name} {other} は {b}')
         print(f'centre {ref} – {name} {other}: ' + '、'.join(f'{n} {net}' for n, net in sorted(a.items()) if net))
     check((pins(centre, 'J2')['3'], pins(centre, 'J3')['3']) == ('INT_R', 'INT_L'), '割り込みの線が、左右で分かれていない')
+    # 左右の電源は、Q3 を通ってだけ出る。ソースが 3.3 V の側に無いと、Q3 の中のダイオードを通って、切っても電源が届く。
+    check([pins(centre, j)['2'] for j in ('J2', 'J3')] == ['3V3_HANDS'] * 2 and pins(centre, 'Q3') == {'1': 'HANDS_OFF', '2': '3V3', '3': '3V3_HANDS'}, '左右の電源が Q3 を通っていないか、Q3 の向きが逆である')
+    check(pins(centre, 'U1')[str(XIAO['D7'])] == 'HANDS_OFF' and set(pins(centre, 'R3').values()) == {'HANDS_OFF', 'GND'}, 'D7 が Q3 を切れないか、何も出していないときに Q3 が入らない')
 
     # プラグと口。電源だけは、プラグの側と口の側でネットの名前が違う。
     tip, mouth = named(plug, 'J1'), named(port, 'J1')

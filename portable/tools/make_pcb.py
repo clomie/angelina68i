@@ -120,7 +120,7 @@ def placements(hand, spec):
 DIP_X, DIP_Y = dims.chip_x, dims.chip_y
 for turn, spec in ((0, HANDS['right']), (180, HANDS['left'])):
     way = 1 if turn == 0 else -1
-    spec['parts'] = {'U1': (DIP_X - 3.81, DIP_Y + 16.51 * way, turn, False), 'C1': (32.2, -62.5, turn, False),
+    spec['parts'] = {'U1': (DIP_X - 3.81, DIP_Y + 16.51 * way, turn, False), 'C1': (32.2, -62.5, turn, False), 'R1': (33.6, -67.5, 270, False),
                      **{ref: (PORT_X + x, dims.port_y + y * way, turn, False) for ref, (_, (x, y)) in LINKS.items()}}
 
 

@@ -59,13 +59,13 @@ CLICK_LINK = ['GND', 'CELL', 'CLICK_L', 'CLICK_R']
 
 
 def side_link(side):
-    """左右のプラグへ行く電線。割り込みの線だけは、左右で別の端子につなぐ。"""
-    return [f'INT_{side}' if net == 'INT' else net for net in PLUG_LINK]
+    """左右のプラグへ行く電線。割り込みの線は、左右で別の端子につなぐ。電源は、中央から切れる 3.3 V につなぐ。"""
+    return [{'INT': f'INT_{side}', '3V3': '3V3_HANDS'}.get(net, net) for net in PLUG_LINK]
 
 
 # 中央のモジュールの端子。センサーの速い信号は、無線の感度に影響しにくい P0.04 と P0.05 に割り当てる。
 CENTRE_PINS = {'D0': 'INT_L', 'D1': 'CLICK_L', 'D2': 'CLICK_R', 'D3': 'CS', 'D4': 'SCLK', 'D5': 'SDIO', 'D6': 'MOTION',
-               'D8': 'SDA', 'D9': 'SCL', 'D10': 'INT_R'}
+               'D7': 'HANDS_OFF', 'D8': 'SDA', 'D9': 'SCL', 'D10': 'INT_R'}
 MODULE = {str(n): CENTRE_PINS.get(name) for name, n in XIAO.items()}
 MODULE.update({str(XIAO[n]): net for n, net in (('3V3', '3V3'), ('GND', 'GND'), ('VBUS', 'VBUS'), ('RST', 'RST'), ('BAT+', 'BATT'))})
 
@@ -74,7 +74,7 @@ MODULE.update({str(XIAO[n]): net for n, net in (('3V3', '3V3'), ('GND', 'GND'), 
 BOARDS = {
     'centre': {
         'module': 'U1', 'flags': ('GND',),
-        'wide': ('CELL', 'BATT', '3V3'),
+        'wide': ('CELL', 'BATT', '3V3', '3V3_HANDS'),
         # 配線プログラムに渡す指定。意味は tools/route/main.go の input に書いてある。
         'title': '中央の主基板', 'mark': 'CENTRE rev 0.2', 'mark_at': (-11, 31.5, 0),
         'outline': [(-25.2, 10, 0.5), (-20.2, 10, 0.5), (-20.2, 0.95, 0.5), (-10.2, 0.95, 0.3), (-10.2, 0.3, 0.3),
@@ -93,6 +93,9 @@ BOARDS = {
             'R1': ('Device:R', '1M', 'Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal', None, {'1': 'CELL', '2': 'PWR_GATE'}, (-18.2, 19.6, 0)),
             # USB-C を抜いた後に、モジュールの中のダイオードから漏れる電流で Q2 が入ったままになるのを防ぐ。
             'R2': ('Device:R', '10k', 'Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal', None, {'1': 'VBUS', '2': 'GND'}, (10.6, 19.9, 0)),
+            # 左右の IC が固まったときに、D7 を H にして左右の電源だけを切る。D7 が何も出していない間は、R3 が Q3 を入れておく。
+            'Q3': ('Transistor_FET:Q_PMOS_GSD', 'IRLML6402', 'portable:SOT-23_Long', None, {'1': 'HANDS_OFF', '2': '3V3', '3': '3V3_HANDS'}, (14.2, 24.6, 90)),
+            'R3': ('Device:R', '10k', 'Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal', None, {'1': 'HANDS_OFF', '2': 'GND'}, (11, 22.4, 270)),
             'SW2': ('Switch:SW_Push', 'RESET', 'portable:SW_Tact_THBP07-043', None, {'1': 'RST', '2': 'GND'}, (dims.main_reset_x, -dims.main_reset_y, 180)),
             'J1': ('Connector_Generic:Conn_01x06', 'TO SENSOR', 'portable:JST_ZH_S6B-ZR-3.4_1x06_Horizontal', None, numbered(SENSOR_BUS), (4, 29.2, 0)),
             # ここから先は電線を直接はんだ付けする。

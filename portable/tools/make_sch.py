@@ -149,6 +149,9 @@ def build(hand):
     bx, by = 144.78, 139.7
     part('C1', 'Device:C', '100nF', 'Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm', (bx, by), {'1': 'VDD', '2': 'GND'}, text_at=(bx + 2.54, by - 1))
 
+    # 外したときや中央が電源を切ったときに、コンデンサーに残った電気を約 2 秒で抜く。残っていると、IC が正しく初期化されないことがある。
+    part('R1', 'Device:R', '510k', 'Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal', (bx, by + 22.86), {'1': 'VDD', '2': 'GND'}, text_at=(bx + 2.54, by + 21.86))
+
     # 中央とつなぐ口は、重ねて付ける口の基板にある。
     for i, (ref, (link, _)) in enumerate(LINKS.items()):
         part(ref, 'Connector_Generic:Conn_01x02', 'TO PORT', 'portable:PinPair_P2.54mm', (bx + 38.1 + 30.48 * i, by),

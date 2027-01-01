@@ -21,10 +21,11 @@ C15849,,,コンデンサー 1 µF 0603,CL10A105KB8NNNC,JLCPCB,,付いて届く
 ,PinPair_P2.54mm,,ピンヘッダー 2 ピン,ピンヘッダー 1×40,秋月電子,https://akizukidenshi.com/catalog/g/g100167/,口の基板と左右の基板に通す。1 本 (40 ピン) を 2 ピンずつに切る。はんだ付けの後、上は樹脂ごと切る
 ,XIAO_nRF52840,,無線モジュール,Seeed Studio XIAO nRF52840,秋月電子,https://akizukidenshi.com/catalog/g/g117341/,付ける前に、単体で動くことを確かめる
 ,SW_Slide_SK-12D11VG3,,電源スイッチ,SK-12D11VG3,秋月電子,https://akizukidenshi.com/catalog/g/g115703/,裏に出た足は 1 mm に切る
-,SOT-23_Long,IRLML6402,電池を切り替えるトランジスター (SOT-23),IRLML6402TRPBF,秋月電子,https://akizukidenshi.com/catalog/g/g102553/,10 個入り
+,SOT-23_Long,IRLML6402,電池と左右の電源を切り替えるトランジスター (SOT-23),IRLML6402TRPBF,秋月電子,https://akizukidenshi.com/catalog/g/g102553/,10 個入り
 ,TO-92_Inline_Wide,2N7000,USB で電池をつなぐトランジスター,2N7000,秋月電子,https://akizukidenshi.com/catalog/g/g109723/,平らな面を基板の印に合わせ、足を 2.5 mm の間隔に広げて差す。裏に出た足は 1 mm に切る
 ,R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal,1M,足の付いた抵抗 1 MΩ,カーボン抵抗 1/6 W 1 MΩ,秋月電子,https://akizukidenshi.com/catalog/g/g116105/,100 本入り。向きは無い。裏に出た足は 1 mm に切る
 ,R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal,10k,足の付いた抵抗 10 kΩ,カーボン抵抗 1/6 W 10 kΩ,秋月電子,https://akizukidenshi.com/catalog/g/g116103/,100 本入り。向きは無い。裏に出た足は 1 mm に切る
+,R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal,510k,足の付いた抵抗 510 kΩ,カーボン抵抗 1/6 W 510 kΩ,秋月電子,https://akizukidenshi.com/catalog/g/g116514/,100 本入り。向きは無い。裏に出た足は 1 mm に切る
 ,SW_Tact_THBP07-043,,リセットボタン,THBP07-043CW,秋月電子,https://akizukidenshi.com/catalog/g/g114890/,5 個入り。裏に出た足は 1 mm に切る
 ,JST_ZH_S6B-ZR-3.4_1x06_Horizontal,,センサー用コネクター JST ZH 6 極,S6B-ZR-3.4,秋月電子,https://akizukidenshi.com/catalog/g/g114164/,裏に出た足は 1 mm に切る
 ,JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal,,電池用コネクター JST PH 2 極 (横型),S2B-PH-K-S,秋月電子,https://akizukidenshi.com/catalog/g/g112633/,
