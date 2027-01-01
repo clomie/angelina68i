@@ -17,6 +17,7 @@
 | `build.py` | STEP と STL を書き出す |
 | `builds3d.py`・`parts.py`・`seats.py` | 3D Builds に渡すファイルを作る |
 | `3d-builds/` | 3D Builds の設計ファイルの控え |
+| `options.md` | ケースの作り方の比較 (立体造形の材料、FR-4 のサンドイッチなど) |
 
 ## 書き出し
 
