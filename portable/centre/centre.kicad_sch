@@ -871,8 +871,9 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Transistor_FET:2N7000"
+		(symbol "Transistor_FET:Q_NMOS_GSD"
 			(pin_names
+				(offset 0)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -891,7 +892,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "2N7000"
+			(property "Value" "Q_NMOS_GSD"
 				(at 5.08 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -902,21 +903,8 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
-				(at 5.08 -1.905 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(italic yes)
-					)
-					(justify left)
-				)
-			)
-			(property "Datasheet" "https://www.vishay.com/docs/70226/70226.pdf"
-				(at 5.08 -3.81 0)
+			(property "Footprint" ""
+				(at 5.08 2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -924,10 +912,9 @@
 					(font
 						(size 1.27 1.27)
 					)
-					(justify left)
 				)
 			)
-			(property "Description" "0.2A Id, 200V Vds, N-Channel MOSFET, 2.6V Logic Level, TO-92"
+			(property "Datasheet" ""
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -938,7 +925,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "N-Channel MOSFET Logic-Level"
+			(property "Description" "N-MOSFET transistor, gate/source/drain"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -949,7 +936,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "TO?92*"
+			(property "ki_keywords" "transistor NMOS N-MOS N-MOSFET"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -960,7 +947,7 @@
 					)
 				)
 			)
-			(symbol "2N7000_0_1"
+			(symbol "Q_NMOS_GSD_0_1"
 				(polyline
 					(pts
 						(xy 0.254 1.905)
@@ -1118,10 +1105,8 @@
 				)
 				(polyline
 					(pts
-						(xy 2.794 0.508)
 						(xy 2.921 0.381)
 						(xy 3.683 0.381)
-						(xy 3.81 0.254)
 					)
 					(stroke
 						(width 0)
@@ -1147,11 +1132,11 @@
 					)
 				)
 			)
-			(symbol "2N7000_1_1"
-				(pin passive line
-					(at 2.54 -5.08 90)
+			(symbol "Q_NMOS_GSD_1_1"
+				(pin input line
+					(at -5.08 0 0)
 					(length 2.54)
-					(name "S"
+					(name "G"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1166,10 +1151,10 @@
 						)
 					)
 				)
-				(pin input line
-					(at -5.08 0 0)
+				(pin passive line
+					(at 2.54 -5.08 90)
 					(length 2.54)
-					(name "G"
+					(name "S"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2848,7 +2833,7 @@
 		(uuid "808b35cd-305d-5283-bb34-d5944e7e0001")
 	)
 	(symbol
-		(lib_id "Transistor_FET:2N7000")
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
 		(at 50.8 132.08 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -2865,7 +2850,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2N7000"
+		(property "Value" "2N7002K"
 			(at 38.1 122.65 0)
 			(effects
 				(font
@@ -2874,7 +2859,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline_Wide"
+		(property "Footprint" "portable:SOT-23_Long"
 			(at 50.8 132.08 0)
 			(effects
 				(font
@@ -2912,9 +2897,9 @@
 			)
 		)
 	)
-	(global_label "GND"
+	(global_label "VBUS"
 		(shape bidirectional)
-		(at 53.34 137.16 270)
+		(at 45.72 132.08 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -2923,9 +2908,9 @@
 		)
 		(uuid "45a3692a-197a-5b6a-85fe-cb1ab986bf70")
 	)
-	(global_label "VBUS"
+	(global_label "GND"
 		(shape bidirectional)
-		(at 45.72 132.08 180)
+		(at 53.34 137.16 270)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -2972,7 +2957,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 50.8 157.48 0)
 			(effects
 				(font
@@ -3056,7 +3041,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 50.8 177.8 0)
 			(effects
 				(font
@@ -3238,7 +3223,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 50.8 228.6 0)
 			(effects
 				(font

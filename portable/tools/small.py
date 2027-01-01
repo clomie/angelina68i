@@ -37,6 +37,8 @@ def numbered(nets, **extra):
     return {**{str(i + 1): net for i, net in enumerate(nets)}, **extra}
 
 
+# 手ではんだ付けする抵抗。こて先を当てられるように、端子が外側へ長いものを使う。
+R0805_HAND = 'Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder'
 C0603 = 'Capacitor_SMD:C_0603_1608Metric'
 C0805 = 'Capacitor_SMD:C_0805_2012Metric'
 R0603 = 'Resistor_SMD:R_0603_1608Metric'
@@ -89,13 +91,13 @@ BOARDS = {
             # Q1 のソースは電池の側に置く。逆にすると、Q1 の中のダイオードを通って、切っていても電池が減る。
             'Q1': ('Transistor_FET:Q_PMOS_GSD', 'IRLML6402', 'portable:SOT-23_Long', None, {'1': 'PWR_GATE', '2': 'CELL', '3': 'BATT'}, (-14, 15.5, 180)),
             # USB-C をつないでいる間は、スイッチを切っていても Q2 が Q1 を入れる。そのため、満充電まで充電できる。
-            'Q2': ('Transistor_FET:2N7000', '2N7000', 'Package_TO_SOT_THT:TO-92_Inline_Wide', None, {'1': 'GND', '2': 'VBUS', '3': 'PWR_GATE'}, (11.8, 9.2, 0)),
-            'R1': ('Device:R', '1M', 'Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal', None, {'1': 'CELL', '2': 'PWR_GATE'}, (-18.2, 19.6, 0)),
+            'Q2': ('Transistor_FET:Q_NMOS_GSD', '2N7002K', 'portable:SOT-23_Long', None, {'1': 'VBUS', '2': 'GND', '3': 'PWR_GATE'}, (14.34, 9.2, 0)),
+            'R1': ('Device:R', '1M', R0805_HAND, None, {'1': 'CELL', '2': 'PWR_GATE'}, (-14.39, 19.6, 0)),
             # USB-C を抜いた後に、モジュールの中のダイオードから漏れる電流で Q2 が入ったままになるのを防ぐ。
-            'R2': ('Device:R', '10k', 'Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal', None, {'1': 'VBUS', '2': 'GND'}, (10.6, 19.9, 0)),
+            'R2': ('Device:R', '10k', R0805_HAND, None, {'1': 'VBUS', '2': 'GND'}, (14.41, 19.9, 0)),
             # 左右の IC が固まったときに、D7 を H にして左右の電源だけを切る。D7 が何も出していない間は、R3 が Q3 を入れておく。
             'Q3': ('Transistor_FET:Q_PMOS_GSD', 'IRLML6402', 'portable:SOT-23_Long', None, {'1': 'HANDS_OFF', '2': '3V3', '3': '3V3_HANDS'}, (14.2, 24.6, 90)),
-            'R3': ('Device:R', '10k', 'Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal', None, {'1': 'HANDS_OFF', '2': 'GND'}, (11, 22.4, 270)),
+            'R3': ('Device:R', '10k', R0805_HAND, None, {'1': 'HANDS_OFF', '2': 'GND'}, (11, 26.2, 270)),
             'SW2': ('Switch:SW_Push', 'RESET', 'portable:SW_Tact_THBP07-043', None, {'1': 'RST', '2': 'GND'}, (dims.main_reset_x, -dims.main_reset_y, 180)),
             'J1': ('Connector_Generic:Conn_01x06', 'TO SENSOR', 'portable:JST_ZH_S6B-ZR-3.4_1x06_Horizontal', None, numbered(SENSOR_BUS), (4, 29.2, 0)),
             # ここから先は電線を直接はんだ付けする。
@@ -103,7 +105,9 @@ BOARDS = {
             'J3': (wires(5)[0], 'TO LEFT PLUG', wires(5)[1], None, numbered(side_link('L')), (-17.5, 26, 180)),
             'J4': (wires(4)[0], 'TO CLICK', wires(4)[1], None, numbered(CLICK_LINK), (-21.5, 21.5, 0)),
         },
-        'texts': [('RIGHT', 19.6, 26, 90), ('LEFT', -15.4, 26, 90), ('CLICK', -23.6, 21.5, 90), ('SENSOR', 4, 26.2, 0)],
+        # 2 種類のトランジスターは形が同じなので、型番の数字を印刷して取り違えを防ぐ。
+        'texts': [('RIGHT', 19.6, 26, 90), ('LEFT', -15.4, 26, 90), ('CLICK', -23.6, 21.5, 90), ('SENSOR', 4, 26.2, 0),
+                  ('6402', -14.6, 12.3, 0), ('7002', 14.34, 6.7, 0), ('6402', 14.2, 27.7, 0), ('1M', -14.39, 21.1, 0), ('10k', 14.41, 18.4, 0), ('10k', 11, 23.6, 0)],
     },
     'plug': {
         # 広い所の前の縁がケースの壁に掛かり、プラグが抜けるのを止める。基板ごと上下左右に約 0.4 mm 動く。
@@ -157,7 +161,9 @@ BOARDS = {
             'J2': header('J1'), 'J3': header('J2'), 'J4': header('J3'),
             'U1': ('portable:USBLC6-2SC6', 'USBLC6-2SC6', SOT236, 'C7519',
                    {'1': 'SDA', '2': 'GND', '3': 'SCL', '4': 'SCL', '5': 'VDD', '6': 'SDA'}, (1.0, -8.1, 90)),
-            'C1': ('Device:C', '1uF', C0603, 'C15849', {'1': 'VDD', '2': 'GND'}, (4.2, -8.1, 90)),
+            'C1': ('Device:C', '100nF', C0603, 'C14663', {'1': 'VDD', '2': 'GND'}, (4.2, -8.1, 90)),
+            # 外したときや中央が電源を切ったときに、左右の基板のコンデンサー (1 uF) と C1 に残った電気を約 2 秒で抜く。残っていると、IC が正しく初期化されないことがある。
+            'R3': ('Device:R', '510k', R0603, 'C23192', {'1': 'VDD', '2': 'GND'}, (4.2, 10.9, 270)),
             # 割り込みの線を、CC の 2 つの端子へ別々の抵抗でつなぐ。理由はプラグ基板の R4 と R5 と同じである。
             'R1': ('Device:R', '150', R0603, 'C22808', {'2': 'CC1', '1': 'INT'}, (1.6, 11.7, 0)),
             'R2': ('Device:R', '150', R0603, 'C22808', {'2': 'CC2', '1': 'INT'}, (1.6, 10.2, 0)),

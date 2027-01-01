@@ -20,10 +20,10 @@ part "口の基板" {
   // 左右の基板とつなぐピンヘッダー 2 ピンを 3 個。はんだ付けの後に、上は樹脂ごと、下は基板から 1 mm の所で切った形で描く。
   sketch pin_plan on xy(-case.pcb_t - 1 mm) { pins = repeat(circle(d: 0.7 mm), at: [[0.9 mm, 14.9 mm], [3.44 mm, 14.9 mm], [0.9 mm, 12.2 mm], [3.44 mm, 12.2 mm], [-0.15 mm, -7.65 mm], [2.39 mm, -7.65 mm]]) }
   pins = extrude(pin_plan, case.pcb_t + case.small_t + 3 mm)
-  // 静電気の保護、コンデンサー、抵抗 2 個。
+  // 静電気の保護、コンデンサー、抵抗 3 個。抵抗の 1 個は、電源が切れたときに左右の基板に残った電気を抜く。
   sketch guard_plan on board.top { outline = rect(2.8 mm, 2.9 mm, center: [1 mm, 8.1 mm]) }
   guard = extrude(guard_plan, 1.2 mm)
-  sketch chip_plan on board.top { chips = rect(0.8 mm, 1.6 mm, center: [4.2 mm, 8.1 mm]) + repeat(rect(1.6 mm, 0.8 mm), at: [[1.6 mm, -11.7 mm], [1.6 mm, -10.2 mm]]) }
+  sketch chip_plan on board.top { chips = repeat(rect(0.8 mm, 1.6 mm), at: [[4.2 mm, 8.1 mm], [4.2 mm, -10.9 mm]]) + repeat(rect(1.6 mm, 0.8 mm), at: [[1.6 mm, -11.7 mm], [1.6 mm, -10.2 mm]]) }
   chips = extrude(chip_plan, 0.6 mm)
   color usb + usb_legs + usb_mouth + pins "#c9ccce"
   color guard + chips "#2b2b2e"

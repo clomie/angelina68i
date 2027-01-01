@@ -92,7 +92,7 @@ def leads():
     # プラグの 3.3 V は、逆流を止めるダイオードと、短絡の電流を抑える抵抗を順に通ってだけ出る。ダイオードは端子 2 から 1 へ流れる。
     check(pins(plug, 'D1') == {'1': 'FEED', '2': '3V3'}, 'プラグ基板の D1 の向きが違う')
     for board, ref, ends in ((plug, 'R1', {'FEED', 'VPLUG'}), (plug, 'R2', {'SDA', '3V3'}), (plug, 'R3', {'SCL', '3V3'}), (plug, 'R4', {'INT', 'CC1'}), (plug, 'R5', {'INT', 'CC2'}),
-                             (port, 'R1', {'INT', 'CC1'}), (port, 'R2', {'INT', 'CC2'})):
+                             (port, 'R1', {'INT', 'CC1'}), (port, 'R2', {'INT', 'CC2'}), (port, 'R3', {'VDD', 'GND'})):
         check(set(pins(board, ref).values()) == ends, f'{board.GetFileName()} の {ref} が {ends} をつないでいない')
     # 口の CC は、割り込みの抵抗のほかにつながない。5.1 kΩ で GND へつなぐと、充電器や PC が 5 V を出す。
     ends = [(fp.GetReference(), p.GetNumber()) for fp in port.GetFootprints() for p in fp.Pads() if p.GetNetname().lstrip('/') in ('CC1', 'CC2')]
@@ -102,7 +102,7 @@ def leads():
     # Q1 の中のダイオードは、ドレインからソースへ電流を通す。ソースが電池の側に無いと、切っていても電池が減る。
     check(module[str(XIAO['BAT+'])] == 'BATT' and pins(centre, 'Q1') == {'1': 'PWR_GATE', '2': 'CELL', '3': 'BATT'}, '電池が Q1 を通っていないか、Q1 の向きが逆である')
     check(set(pins(centre, 'SW1').values()) == {'PWR_GATE', 'GND', None}, '電源スイッチが、Q1 のゲートを GND につないでいない')
-    check(module[str(XIAO['VBUS'])] == 'VBUS' and pins(centre, 'Q2') == {'1': 'GND', '2': 'VBUS', '3': 'PWR_GATE'}, 'USB につないだときに、Q2 が Q1 を入れない')
+    check(module[str(XIAO['VBUS'])] == 'VBUS' and pins(centre, 'Q2') == {'1': 'VBUS', '2': 'GND', '3': 'PWR_GATE'}, 'USB につないだときに、Q2 が Q1 を入れない')
     check(set(pins(centre, 'R1').values()) == {'CELL', 'PWR_GATE'} and set(pins(centre, 'R2').values()) == {'VBUS', 'GND'}, 'ゲートの抵抗の接続が違う')
 
 

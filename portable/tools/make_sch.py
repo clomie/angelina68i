@@ -147,10 +147,8 @@ def build(hand):
     part('U1', 'portable:MCP23017', 'MCP23017-E/SP', 'Package_DIP:DIP-28_W7.62mm', (ux, uy), nets, text_at=(ux - 10, uy - 17))
     s.note('A0 で I2C の住所を変える。左手は GND で 0x20、右手は VDD で 0x21 になる。\nGPA7 と GPB7 は出力専用なので、読む側の列をつながない。\nINTA だけを使う。両方の側の変化が INTA に出るように、ファームウェアで IOCON の MIRROR を 1 にする。', (ux - 40, uy + 30), 1.5)
     bx, by = 144.78, 139.7
-    part('C1', 'Device:C', '100nF', 'Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm', (bx, by), {'1': 'VDD', '2': 'GND'}, text_at=(bx + 2.54, by - 1))
-
-    # 外したときや中央が電源を切ったときに、コンデンサーに残った電気を約 2 秒で抜く。残っていると、IC が正しく初期化されないことがある。
-    part('R1', 'Device:R', '510k', 'Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal', (bx, by + 22.86), {'1': 'VDD', '2': 'GND'}, text_at=(bx + 2.54, by + 21.86))
+    # 電源の残りを抜く抵抗は、口の基板にある。この容量を変えると、抜ける時間も変わる。
+    part('C1', 'Device:C', '1uF', 'Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder', (bx, by), {'1': 'VDD', '2': 'GND'}, text_at=(bx + 2.54, by - 1))
 
     # 中央とつなぐ口は、重ねて付ける口の基板にある。
     for i, (ref, (link, _)) in enumerate(LINKS.items()):

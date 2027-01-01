@@ -8,6 +8,7 @@ C22808,,,抵抗 150 Ω 0603,0603WAF1500T5E,JLCPCB,,付いて届く
 C21190,,,抵抗 1 kΩ 0603,0603WAF1001T5E,JLCPCB,,付いて届く
 C23162,,,抵抗 4.7 kΩ 0603,0603WAF4701T5E,JLCPCB,,付いて届く
 C25804,,,抵抗 10 kΩ 0603,0603WAF1002T5E,JLCPCB,,付いて届く
+C23192,,,抵抗 510 kΩ 0603,0603WAF5103T5E,JLCPCB,,付いて届く
 C21659,,,1.8 V の電源 (SOT-23),XC6206P182MR,JLCPCB,,付いて届く
 C1779,,,コンデンサー 4.7 µF 0805,CL21A475KAQNNNE,JLCPCB,,付いて届く
 C57112,,,コンデンサー 10 nF 0603,0603B103K500NT,JLCPCB,,付いて届く
@@ -17,15 +18,14 @@ C15849,,,コンデンサー 1 µF 0603,CL10A105KB8NNNC,JLCPCB,,付いて届く
 ,SW_MX_Hotswap,,MX スイッチ用ソケット,CPG151101S11-16,TALP KEYBOARD,https://shop.talpkeyboard.com/products/mx-kailh-pcbsocket-10,10 個入り
 ,D_SOD-123_Long,1N4148W,ダイオード (SOD-123),1N4148W,秋月電子,https://akizukidenshi.com/catalog/g/g116985/,40 個入り。基板の線のある側に、本体の線を合わせる
 ,DIP-28_W7.62mm,MCP23017-E/SP,キーを読む IC (DIP 28 ピン),MCP23017-E/SP,秋月電子,https://akizukidenshi.com/catalog/g/g109486/,切り欠きのある側を、基板の印に合わせる。ソケットを使うと天井に当たるため、直接はんだ付けする
-,C_Disc_D3.0mm_W1.6mm_P2.50mm,100nF,コンデンサー 0.1 µF (足の間隔 2.5 mm),積層セラミックコンデンサー 0.1 µF 50 V X7R 2.54 mm ピッチ,秋月電子,https://akizukidenshi.com/catalog/g/g112670/,
+,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,1uF,コンデンサー 1 µF (2.0 x 1.25 mm),CL21B105KPFNNNE,秋月電子,https://akizukidenshi.com/catalog/g/g107549/,40 個入り。向きは無い。買えないときは、同じ大きさで 1 µF、10 V 以上の物を使う
 ,PinPair_P2.54mm,,ピンヘッダー 2 ピン,ピンヘッダー 1×40,秋月電子,https://akizukidenshi.com/catalog/g/g100167/,口の基板と左右の基板に通す。1 本 (40 ピン) を 2 ピンずつに切る。はんだ付けの後、上は樹脂ごと切る
 ,XIAO_nRF52840,,無線モジュール,Seeed Studio XIAO nRF52840,秋月電子,https://akizukidenshi.com/catalog/g/g117341/,付ける前に、単体で動くことを確かめる
 ,SW_Slide_SK-12D11VG3,,電源スイッチ,SK-12D11VG3,秋月電子,https://akizukidenshi.com/catalog/g/g115703/,裏に出た足は 1 mm に切る
 ,SOT-23_Long,IRLML6402,電池と左右の電源を切り替えるトランジスター (SOT-23),IRLML6402TRPBF,秋月電子,https://akizukidenshi.com/catalog/g/g102553/,10 個入り
-,TO-92_Inline_Wide,2N7000,USB で電池をつなぐトランジスター,2N7000,秋月電子,https://akizukidenshi.com/catalog/g/g109723/,平らな面を基板の印に合わせ、足を 2.5 mm の間隔に広げて差す。裏に出た足は 1 mm に切る
-,R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal,1M,足の付いた抵抗 1 MΩ,カーボン抵抗 1/6 W 1 MΩ,秋月電子,https://akizukidenshi.com/catalog/g/g116105/,100 本入り。向きは無い。裏に出た足は 1 mm に切る
-,R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal,10k,足の付いた抵抗 10 kΩ,カーボン抵抗 1/6 W 10 kΩ,秋月電子,https://akizukidenshi.com/catalog/g/g116103/,100 本入り。向きは無い。裏に出た足は 1 mm に切る
-,R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal,510k,足の付いた抵抗 510 kΩ,カーボン抵抗 1/6 W 510 kΩ,秋月電子,https://akizukidenshi.com/catalog/g/g116514/,100 本入り。向きは無い。裏に出た足は 1 mm に切る
+,SOT-23_Long,2N7002K,USB で電池をつなぐトランジスター (SOT-23),2N7002K,秋月電子,https://akizukidenshi.com/catalog/g/g104256/,40 個入り。本体に K72 と書いてある。同じ形の IRLML6402 と取り違えない
+,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,1M,抵抗 1 MΩ (2.0 x 1.25 mm),RG2012P-105-B-T5,秋月電子,https://akizukidenshi.com/catalog/g/g111799/,5 個入り。向きは無い
+,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,10k,抵抗 10 kΩ (2.0 x 1.25 mm),RG2012N-103-B-T5,秋月電子,https://akizukidenshi.com/catalog/g/g111797/,5 個入り。向きは無い
 ,SW_Tact_THBP07-043,,リセットボタン,THBP07-043CW,秋月電子,https://akizukidenshi.com/catalog/g/g114890/,5 個入り。裏に出た足は 1 mm に切る
 ,JST_ZH_S6B-ZR-3.4_1x06_Horizontal,,センサー用コネクター JST ZH 6 極,S6B-ZR-3.4,秋月電子,https://akizukidenshi.com/catalog/g/g114164/,裏に出た足は 1 mm に切る
 ,JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal,,電池用コネクター JST PH 2 極 (横型),S2B-PH-K-S,秋月電子,https://akizukidenshi.com/catalog/g/g112633/,
