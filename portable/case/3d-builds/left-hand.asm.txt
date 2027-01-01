@@ -8,7 +8,8 @@ assembly "左手" {
   use screws = part("screw.part", copies: 6)
   // 縁のねじは短くする。why: 10 mm では、いちばん内側の 1 本が後ろの溝の磁石に当たる。
   use edge_screws = part("screw.part", copies: 7, length: 6 mm)
-  use pads = part("pad.part", copies: 4, d: 8 mm, t: 2.5 mm)
+  // 手前の台と足の下の面は 1 つの平面にそろえてある。ゴム足はすべて同じ物を使い、高さの調整には使わない。
+  use pads = part("pad.part", d: 12 mm, t: 1.5 mm)
   use inner_foot = part("foot-inner.part")
   use outer_foot = part("foot-outer.part")
   use front_foot = part("foot-front.part")
@@ -22,7 +23,7 @@ assembly "左手" {
   joint magnet_front = fixed(case.front_magnet_seat, magnets[1].base, same_way: true)
   joint screw_joint = fixed(lid.screw_seats, screws.head, same_way: true)
   joint edge_screw_joint = fixed(lid.edge_seats, edge_screws.head, same_way: true)
-  joint pad_joint = fixed(lid.pad_places, pads.top)
+  joint pad_joint = fixed(lid.rest, pads.top)
   joint foot_inner = fixed(lid.rear_inner, inner_foot.base, same_way: true)
   joint foot_outer = fixed(lid.rear_outer, outer_foot.base, same_way: true)
   joint foot_front = fixed(lid.front_outer, front_foot.base, same_way: true)

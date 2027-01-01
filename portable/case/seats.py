@@ -41,13 +41,18 @@ def side_case(s):
     }
 
 
-def lid(screws, pads, feet, edge=()):
+def sole(x, y):
+    """足や手前の台の、ゴム足を貼る面。"""
+    return place((x, y, -ground(y)), (0, -slope, -1))
+
+
+def lid(screws, rests, feet, edge=()):
     """底板。左右の底板は、縁だけ短いねじを使うため、縁のねじの位置を分けて渡す。"""
     return {
         **BASE,
         'screw_seats': on_bottom(screws),
         **({'edge_seats': on_bottom(edge)} if edge else {}),
-        'pad_places': on_bottom(pads),
+        **{'rest%s' % (i or ''): sole(*at) for i, at in enumerate(rests)},
         **{name: place((*at, 0)) for name, (at, _) in feet.items()},
     }
 
@@ -85,4 +90,4 @@ ball_cup = {
 
 
 def foot(at_y):
-    return {**BASE, 'sole': place((0, 0, -foot_height(at_y)), (0, -slope, -1))}
+    return {**BASE, 'sole': place((0, 0, -ground(at_y)), (0, -slope, -1))}

@@ -27,11 +27,11 @@ def foot(title, name):
 
 PRINTED = {
     'right-case': Printed('右手ケース', CASE_GREY, CASE_MADE, seats.side_case(1), SHARED),
-    'right-lid': Printed('右手底板', CASE_GREY, LID_MADE, seats.lid(dims.right_inner, dims.right_pads, dims.right_feet, dims.right_edge)),
+    'right-lid': Printed('右手底板', CASE_GREY, LID_MADE, seats.lid(dims.right_inner, dims.right_rests, dims.right_feet, dims.right_edge)),
     'left-case': Printed('左手ケース', CASE_GREY, CASE_MADE, seats.side_case(-1), SHARED),
-    'left-lid': Printed('左手底板', CASE_GREY, LID_MADE, seats.lid(dims.left_inner, dims.left_pads, dims.left_feet, dims.left_edge)),
+    'left-lid': Printed('左手底板', CASE_GREY, LID_MADE, seats.lid(dims.left_inner, dims.left_rests, dims.left_feet, dims.left_edge)),
     'centre-case': Printed('中央ケース', CASE_GREY, CASE_MADE, seats.centre_case, SHARED),
-    'centre-lid': Printed('中央底板', CASE_GREY, LID_MADE, seats.lid(dims.centre_screws, dims.centre_pads, dims.centre_feet)),
+    'centre-lid': Printed('中央底板', CASE_GREY, LID_MADE, seats.lid(dims.centre_screws, dims.centre_rests, dims.centre_feet)),
     'ball-cup': Printed('ボール受け', SMALL_GREY, MJF + [RESIN], seats.ball_cup, SHARED),
     'ball-ring': Printed('ボール押さえ輪', SMALL_GREY, MJF + ['turn, material "6061-T6"'], seats.BASE),
     'foot-centre': foot('中央の足', 'centre'),

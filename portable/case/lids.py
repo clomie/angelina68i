@@ -20,23 +20,28 @@ def plate(outline):
     return between(outline.inset(rebate + LID_GAP).face(), 0, floor_t)
 
 
-def openings(screws, pads, feet):
-    """ねじ穴 (皿もみ付き)、足の取り付け穴、ゴム足のくぼみ。"""
+def front_rests(points):
+    """手前の低い台。下の面は足と同じ平面にそろい、ゴム足を貼る。"""
+    below = polygon([(-200, -ground(-200)), (0, -ground(0)), (0, -40), (-200, -40)])
+    return between(copies(circle(rest_d), points), -8, 0.5) - between_x(below, -FAR, FAR)
+
+
+def openings(screws, feet):
+    """ねじ穴 (皿もみ付き) と、足の取り付け穴。"""
     top_r, r = 2.1, 1.15
     screw = between(circle(2 * r), 0, FAR) + Pos(0, 0, (top_r - r) / 2) * Cone(top_r, r, top_r - r)
     cut = union(Pos(x, y, 0) * screw for x, y in screws)
-    cut += between(union(Pos(*at) * Rot(0, 0, turn) * keyhole() for at, turn in feet.values()), 0, FAR)
-    return cut + between(copies(circle(8.4), pads), 0, 0.5)
+    return cut + between(union(Pos(*at) * Rot(0, 0, turn) * keyhole() for at, turn in feet.values()), 0, FAR)
 
 
 def side_lid(s):
     """左右の底板。s は右手が 1、左手が -1。"""
-    inner, edge, pads, feet = (right_inner, right_edge, right_pads, right_feet) if s > 0 else (left_inner, left_edge, left_pads, left_feet)
+    inner, edge, rests, feet = (right_inner, right_edge, right_rests, right_feet) if s > 0 else (left_inner, left_edge, left_rests, left_feet)
     part = plate(RIGHT if s > 0 else LEFT)
     part += between(copies(circle(4.8), inner), floor_t, pcb_z)  # 基板を下から支える柱
     # 足の頭は基板の下を通る。通り道は、基板の裏の部品 (高さ 1.8 mm まで) に当たらない所を選んである
     part -= between(groove_sill(s, LID_GAP), 0, floor_t)
-    return part - openings(inner + edge, pads, feet)
+    return part - openings(inner + edge, feet) + front_rests(rests)
 
 
 def centre_lid():
@@ -51,4 +56,4 @@ def centre_lid():
     part += between(copies(circle(4), [(-22.3, -31), (8.5, -8.6), (-8.5, -8.6)]), floor_t, main_top - small_t - 0.1)
     part -= between(rect(37.8, 3, (-0.55, -82.9), corner=0.5), floor_t - 0.9, floor_t)  # 傾けたセンサー基板の下の縁を逃がすくぼみ
     part -= between(circle(15, (0, ball_y)), floor_t - 0.7, floor_t)  # ボールの下の端を逃がすくぼみ
-    return part - openings(centre_screws, centre_pads, centre_feet)
+    return part - openings(centre_screws, centre_feet) + front_rests(centre_rests)
