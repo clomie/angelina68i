@@ -523,7 +523,7 @@
 			)
 		)
 	)
-	(symbol "XC6206P182MR"
+	(symbol "NCP563SQ18"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -535,7 +535,7 @@
 				)
 			)
 		)
-		(property "Value" "XC6206P182MR"
+		(property "Value" "NCP563SQ18"
 			(at 0 6.35 0)
 			(effects
 				(font
@@ -570,7 +570,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "XC6206P182MR_0_1"
+		(symbol "NCP563SQ18_0_1"
 			(rectangle
 				(start -10.16 5.08)
 				(end 10.16 -2.54)
@@ -583,7 +583,7 @@
 				)
 			)
 		)
-		(symbol "XC6206P182MR_1_1"
+		(symbol "NCP563SQ18_1_1"
 			(pin passive line
 				(at -12.7 2.54 0)
 				(length 2.54)
@@ -594,7 +594,25 @@
 						)
 					)
 				)
-				(number "3"
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 0 0)
+				(length 2.54)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -612,7 +630,7 @@
 						)
 					)
 				)
-				(number "2"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)

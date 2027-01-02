@@ -3,17 +3,19 @@ part "接点の基板" {
   material "FR-4" (density: 1850 kg/m3)
   color "#3f6b57"
   bought
-  designation "接点の基板 rev 0.4 (細かい部品と FFC のコネクターを実装した状態で発注。磁石付きの接点は手ではんだ付け。FFC のコネクターは、主基板を向く側だけに付く)"
-  // 右手用と左手用は同じ基板である。磁石付きの接点に、3.3 V と、キーを読むための信号を通す。部品面は +z で、ケースの中では下を向く。
+  designation "接点の基板 rev 0.5、厚さ 1.2 mm (板だけを注文し、部品はすべて手ではんだ付け)"
+  // 右手用と左手用は同じ基板で、左手では 180 度回して使う。磁石付きの接点に、3.3 V と、キーを読むための信号を通す。部品面は +z で、ケースの中では下を向く。
   // why: ケースに固定せず、上下と前後へ約 0.3 mm、外へ 0.4 mm 動けるようにする。印刷の誤差があっても左右の接点に合うはず。
   // 接点のつばがケースの壁の内側に当たって外へ抜けない。接点の後ろは、底板の柱が支える。
   use case = part("right-case.part")
-  param side: count = 1 "右手用は 1、左手用は -1"
   // why: 合体した状態で、相手の接点に触れる長さにしてある。1 mm にすると外した状態の長さになり、合体したときに相手と重なる。
   param pin_out = 0.3 mm in 0.3..1 mm "ピンが面から出る長さ"
   let board_t = case.small_t
-  sketch board_plan on xy { outline = polygon([[-7.5 mm, 11.8 mm], [5.2 mm, 11.8 mm], [5.2 mm, -11.8 mm], [-7.5 mm, -11.8 mm]], corner: [0.5 mm, 0.5 mm, 0.5 mm, 0.5 mm]) }
+  // why: 内側の角は、ボール受けをよけるために落としてある。接点の本体は、基板の前後の縁から 0.5 mm ほど出る。
+  sketch board_plan on xy { outline = polygon([[-8.6 mm, 5.6 mm], [-1.6 mm, 11.8 mm], [5.2 mm, 11.8 mm], [5.2 mm, -11.8 mm], [-1.6 mm, -11.8 mm], [-8.6 mm, -5.6 mm]], corner: [0.5 mm, 0.5 mm, 0.5 mm, 0.5 mm, 0.5 mm, 0.5 mm]) }
   board = extrude(board_plan, board_t, down: true)
+  // 主基板へ行く電線 5 本の穴。部品面から差し、反対の面ではんだ付けする。
+  wire_holes = hole(board.top, at: [[-6 mm, -4 mm], [-6 mm, -2 mm], [-6 mm, 0], [-6 mm, 2 mm], [-6 mm, 4 mm]], d: 0.8 mm)
   // 磁石付きの接点 (Hong Cheng HC-CX-PH254、6 極、直角、ピン側)。
   // 足は部品面から 1.65 mm 下まで届き、厚さ 1.2 mm の基板の裏へ約 0.45 mm 出る。図面の値である。
   sketch leg_plan on xy(-1.65 mm) { legs = repeat(circle(d: 0.7 mm), at: [[2.074 mm, 6.35 mm], [2.074 mm, 3.81 mm], [2.074 mm, 1.27 mm], [2.074 mm, -1.27 mm], [2.074 mm, -3.81 mm], [2.074 mm, -6.35 mm]]) }
@@ -33,15 +35,9 @@ part "接点の基板" {
   color contact "#2b2b2e"
   color magnets "#c9ccce"
   color pins + legs_down + legs_out "#d6b25e"
-  // 主基板へ行く FFC のコネクター。口は奥を向き、接点は基板の側にある。反対の縁にも同じ場所があり、左手用ではそちらに付ける。
-  sketch link_plan on board.top { outline = rect(7.5 mm, 4 mm, center: [-3.25 mm, side * -7.3 mm]) }
-  link = extrude(link_plan, 2 mm)
-  sketch latch_plan on board.top { outline = rect(8.6 mm, 0.4 mm, center: [-3.25 mm, side * -9.5 mm]) }
-  link_latch = extrude(latch_plan, 2 mm)
   // 静電気の保護。
-  sketch guard_plan on board.top { outline = rect(2.8 mm, 2.9 mm, center: [-3.4 mm, 0]) }
+  sketch guard_plan on board.top { outline = rect(2.9 mm, 3 mm, center: [-2.2 mm, 0]) }
   guard = extrude(guard_plan, 1.45 mm)
-  color link "#ece7da"
-  color guard + link_latch "#3a3d40"
+  color guard "#3a3d40"
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

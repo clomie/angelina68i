@@ -32,11 +32,8 @@ jobs:
           cp /usr/share/kicad/template/fp-lib-table /usr/share/kicad/template/sym-lib-table "$HOME/.config/kicad/10.0/"
       - name: 設計チェック
         run: portable/tools/check.sh
-      # 並べた板は、それぞれの基板から作り直す。基板だけを直して並べ直すのを忘れても、古い板を注文せずに済む。
       - name: 発注用データの書き出し
-        run: |
-          python3 portable/tools/make_panel.py
-          python3 portable/tools/make_fab.py
+        run: python3 portable/tools/make_fab.py
       - uses: actions/upload-artifact@v7
         with:
           name: portable-fab

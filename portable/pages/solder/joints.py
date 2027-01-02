@@ -1,4 +1,4 @@
-"""部品ごとに、はんだ付けする端子の数と間隔を表示し、端子の形を shapes.json に書く。KiCad 付属の Python で実行する。
+"""部品ごとに、はんだ付けする端子の数と間隔を表示し、端子の形を shapes.json に、基板ごとの数を joints.json に書く。KiCad 付属の Python で実行する。
 
 表示した数は、page.html に手で書く箇所の数を確かめるために使う。
 """
@@ -19,8 +19,8 @@ APP = kicad.start()
 import pcbnew  # noqa: E402
 
 mm = pcbnew.ToMM
-shapes = {}
-for n in ('right', 'left', 'centre', 'link', 'port', 'sensor', 'click'):
+shapes, totals = {}, {}
+for n in ('right', 'left', 'centre', 'link', 'sensor', 'click'):
     b = pcbnew.LoadBoard(str(ROOT / n / f'{n}.kicad_pcb'))
     g = collections.OrderedDict()
     for fp in b.GetFootprints():
@@ -66,4 +66,6 @@ for n in ('right', 'left', 'centre', 'link', 'port', 'sensor', 'click'):
             f'{len(refs):3d} 個 x {len(P):2d} 箇所 (穴 {th})  最小の間隔 {best[0]:.2f}  端子の短い辺 {best[1]:.2f}  {name}  {" ".join(refs[:6])}{"…" if len(refs) > 6 else ""}'
         )
     print('  合計', tot)
+    totals[n] = tot
 (WORK / 'shapes.json').write_text(json.dumps(shapes))
+(WORK / 'joints.json').write_text(json.dumps(totals))

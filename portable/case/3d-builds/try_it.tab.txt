@@ -21,13 +21,13 @@
  },
  "magnets": {
   "centre.magnets": {
-   "grade": "N52"
+   "grade": "N35"
   },
   "left.magnets": {
-   "grade": "N52"
+   "grade": "N35"
   },
   "right.magnets": {
-   "grade": "N52"
+   "grade": "N35"
   }
  },
  "joints": {

@@ -14,7 +14,7 @@ def build(name):
     s = Sheet(name, f'angelina68i portable {spec["title"]}')
     s.note(spec['title'], (25.4, 15.24), 2.5)
     x, y = 50.8, 45.72
-    for ref, (lib_id, value, footprint, lcsc, nets, _) in spec['parts'].items():
+    for ref, (lib_id, value, footprint, nets, _) in spec['parts'].items():
         pins = s.lib.pins(lib_id)
         top, bottom = max(p[1] for p in pins.values()), min(p[1] for p in pins.values())
         height = max(top - bottom, 5.08) + 15.24
@@ -22,7 +22,7 @@ def build(name):
             x, y = x + 71.12, 45.72
         # 端子が KiCad の格子 (1.27 mm) に乗るように、位置を丸める。
         at = (x, round((y + top) / 2.54) * 2.54)
-        s.add(lib_id, ref, value, at, 0, footprint, {p: nets.get(p) for p in pins}, {'LCSC': lcsc} if lcsc else {}, text_at=(x - 12.7, y - 6.35))
+        s.add(lib_id, ref, value, at, 0, footprint, {p: nets.get(p) for p in pins}, text_at=(x - 12.7, y - 6.35))
         y += height
     for i, net in enumerate(spec.get('flags', ())):
         s.flag(net, (355.6, 45.72 + 12.7 * i))

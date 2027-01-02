@@ -48,7 +48,7 @@ def centre_lid():
     for s in (1, -1):
         for y in (port_y - 10.2, port_y + 10.2):
             # 接点の本体を後ろから支える柱。左右を付けるときに押す力と、接点のばねの力を受けるので、下は横に長い壁にする。
-            # 壁は、電池とその横を通る線から離すために x 17.5 より外に置き、FFC のコネクターの下で止める
+            # 壁は、電池とその横を通る電線から離すために x 17.5 より外に置き、接点の基板の部品の下で止める
             back = centre_x - contact_body - 0.1
             part += props(rect(back - 17.5, 3.8, (s * (back + 17.5) / 2, y)), link_z - 2.6)
             part += props(rect(1.9, 3.8, (s * (back - 0.95), y)), link_z - contact_play)  # 基板も下から支える

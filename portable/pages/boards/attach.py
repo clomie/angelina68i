@@ -19,12 +19,14 @@ import pcbnew  # noqa: E402
 T = pcbnew.ToMM
 have = {p.stem for p in (WORK / 'models').glob('*.step')}
 out = {}
-for b in ('right', 'left', 'centre', 'link', 'port', 'sensor', 'click'):
+for b in ('right', 'left', 'centre', 'link', 'sensor', 'click'):
     d = pcbnew.LoadBoard(str(ROOT / b / f'{b}.kicad_pcb'))
     parts = {}
     miss = []
     for f in d.GetFootprints():
         n = str(f.GetFPID().GetLibItemName())
+        if n.startswith('WirePads'):
+            continue  # 電線を通す穴には、部品が無い
         if n in have:
             f.Models().clear()
             m = pcbnew.FP_3DMODEL()
@@ -33,15 +35,10 @@ for b in ('right', 'left', 'centre', 'link', 'port', 'sensor', 'click'):
             f.Models().append(m)
         elif not f.Models() and not n.startswith('ScrewHole'):
             miss.append(n)
-        try:
-            lcsc = f.GetFieldText('LCSC')
-        except Exception:
-            lcsc = ''
         p = f.GetPosition()
         parts[f.GetReference()] = {
             'fp': n,
             'value': f.GetValue(),
-            'lcsc': lcsc,
             'x': round(T(p.x), 3),
             'y': round(T(p.y), 3),
             'pads': sum(1 for q in f.Pads() if q.IsOnCopperLayer() and q.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH),

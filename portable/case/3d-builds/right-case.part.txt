@@ -1,18 +1,20 @@
 partdown 3
 part "右手ケース" {
   // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
-  // 形の体積は 54451.85 mm3 である。
+  // 形の体積は 63045.72 mm3 である。
   material "PA12"
   color "#8f9190"
   made by print(process: "MJF")
   or made by print(process: "SLS")
   or made by injection_mold, material "ABS"
   let plate_t = 1.5 mm
+  let plate_rib = 1.5 mm
+  let clip_room = 16 mm
   let wall = 2 mm
   let floor_t = 2 mm
-  let thin_floor = 1.2 mm
-  let pcb_z = 4.8 mm
-  let pcb_t = 1.6 mm
+  let thin_floor = 1.6 mm
+  let pcb_z = 5.2 mm
+  let pcb_t = 1.2 mm
   let small_t = 1.2 mm
   let plate_rise = 5 mm
   let rim_h = 7 mm
@@ -33,11 +35,11 @@ part "右手ケース" {
   let contact_legs = 5.65 mm
   let contact_pin = 1 mm
   let port_y = -43 mm
-  let link_z = 3.6 mm
-  let port_z = 1.6 mm
+  let link_z = 5.2 mm
+  let port_z = 3.2 mm
   let contact_play = 0.3 mm
   let contact_reach = 0.4 mm
-  let link_shift = 2.2 mm
+  let link_shift = 2.9 mm
   let port_recess = 0.1 mm
   let chip_x = 42.1 mm
   let chip_y = -63.5 mm
@@ -64,11 +66,13 @@ part "右手ケース" {
   let rear_low = 3.6 mm
   let front_low = 4.5 mm
   let key_high = 15.2 mm
-  let magnet_d = 5 mm
+  let magnet_d = 6 mm
   let magnet_t = 3 mm
-  let magnet_hole = 5.25 mm
-  let rear_magnet_z = 9.4 mm
-  let front_magnet_z = 8 mm
+  let magnet_hole = 6.25 mm
+  let magnet_gap = 0.1 mm
+  let magnet_depth = 3.1 mm
+  let magnet_z = 14.1 mm
+  let magnet_wall = 1.2 mm
   let ball_y = -65 mm
   let ball_hole = 42.6 mm
   let click_z = 13.35 mm
@@ -93,6 +97,6 @@ part "右手ケース" {
   body = import("right_case.step")
   frame base = place(origin: [0 mm, 0 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
   frame dock = place(origin: [0 mm, 0 mm, 0 mm], z: [1, 0, 0], x: [0, 1, 0])
-  frame rear_magnet_seat = place(origin: [41.274 mm, -3.5 mm, 9.4 mm], z: [1, 0, 0], x: [0, 1, 0])
-  frame front_magnet_seat = place(origin: [33.274 mm, -89.2 mm, 8 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame rear_magnet_seat = place(origin: [27.974 mm, -18 mm, 14.1 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame front_magnet_seat = place(origin: [27.974 mm, -78 mm, 14.1 mm], z: [1, 0, 0], x: [0, 1, 0])
 }

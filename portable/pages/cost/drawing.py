@@ -1,9 +1,8 @@
 """費用のページの図に使う形を、基板データから取り出して drawing.json に書く。KiCad 付属の Python で実行する。
 
-図は 2 つある。map はキーボードを上から透かして見た図、panel は実装を頼む 100 x 100 mm の板の図である。
+図は 2 つある。map はキーボードを上から透かして見た図、flat は傾けずに正面から見た 1 枚ずつの基板の図である。
 1 行が 1 つの図形で、d は mm 単位の SVG のパスである。item は cost.py の費目の番号と対応する。
 """
-import ast
 import json
 import math
 import pathlib
@@ -11,28 +10,23 @@ import pathlib
 import pcbnew
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PAGES = ROOT / 'output/pages'  # 基板の置き方とケーブルの道は、「部品を載せた基板」のデータを使う
+PAGES = ROOT / 'output/pages'  # 基板の置き方と電線の道は、「部品を載せた基板」のデータを使う
 VIEWER = json.loads((PAGES / 'boards/boards.json').read_text())
 CABLES = json.loads((PAGES / 'boards/cables.json').read_text())
 mm = pcbnew.ToMM
-NAME = {'left': 'hands', 'right': 'hands', 'centre': 'main', 'link': 'link', 'port': 'port', 'sensor': 'sensor', 'click': 'click'}
-ORIGIN = (100.0, 100.0)  # 小さな基板の KiCad での原点
-source = (ROOT / 'tools/make_panel.py').read_text()
-PIECES = next(ast.literal_eval(n.value) for n in ast.parse(source).body if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'PIECES')
+NAME = {'left': 'hands', 'right': 'hands', 'centre': 'main', 'link': 'link', 'sensor': 'sensor', 'click': 'click'}
 
 
 def item(board, fp):
-    """部品が、どの費目に入るかを返す。None の部品は、ほかの基板の費目に入るため、端子だけを描く。"""
-    kind, code = str(fp.GetFPID().GetLibItemName()), fp.GetFieldText('LCSC') if fp.HasField('LCSC') else ''
-    if board in ('left', 'right'):
-        return 'socket' if 'Hotswap' in kind else 'ic' if kind.startswith('DIP') else 'diode' if kind.startswith('D_') else 'small'
+    """部品が、どの費目に入るかを返す。None の部品は、ほかの費目に入るため、端子だけを描く。"""
+    kind = str(fp.GetFPID().GetLibItemName())
+    if kind.startswith('WirePads'):
+        return None
     if 'Contact' in kind:
         return 'contact'
-    if board == 'port' and kind.startswith('PinPair'):
-        return None
-    if board == 'sensor' and code in ('C21659', 'C95841'):
-        return {'C21659': 'power', 'C95841': 'c10'}[code]
-    return 'small' if code else 'xiao' if 'XIAO' in kind else 'sensor' if 'PMW' in kind else 'hand'
+    if board in ('left', 'right'):
+        return 'socket' if 'Hotswap' in kind else 'ic' if kind.startswith('DIP') else 'diode' if kind.startswith('D_') else 'small'
+    return 'xiao' if 'XIAO' in kind else 'sensor' if 'PMW' in kind else 'small' if kind.startswith(('C_', 'R_', 'SOT', 'SC-')) else 'hand'
 
 
 def thin(points, tol):
@@ -59,8 +53,6 @@ def load(board):
         out.append(('edge', '', loop(poly.Outline(i))))
         out += [('hole', '', loop(poly.Hole(i, h))) for h in range(poly.HoleCount(i))]
     for fp in b.GetFootprints():
-        if board == 'link' and fp.GetReference() in ('J2', 'J3'):
-            continue  # 左右で付ける側が違うため、下の place で足す
         out += shapes(board, fp)
     return b, out
 
@@ -123,10 +115,10 @@ def draw(view, board, copy, parts, move, digits):
         if layer == 'edge':
             row['box'] = ' '.join(f'{v:.2f}' for v in (box[0], box[1], box[2] - box[0], box[3] - box[1]))
         if layer == 'part':
-            # 同じ費目の部品のうち、いちばん大きい物に記号を付ける。同じ大きさの物が並ぶときは、ほかの記号から離れた物を選ぶ
+            # 同じ費目の部品のうち、いちばん大きい物に記号を付ける。近い大きさの物が並ぶときは、ほかの記号から離れた物を選ぶ
             spots = [extent(s, move) for s in shapes_]
             big = max((q[2] - q[0]) * (q[3] - q[1]) for q in spots)
-            spots = [q for q in spots if (q[2] - q[0]) * (q[3] - q[1]) > .8 * big]
+            spots = [q for q in spots if (q[2] - q[0]) * (q[3] - q[1]) > (.25 if name == 'small' else .8) * big]
             away = lambda q: min((math.dist(q[:2], u) for u in used), default=-math.dist(q[:2], middle))  # noqa: E731
             best = max(spots, key=away)
             used.append(best[:2])
@@ -134,39 +126,29 @@ def draw(view, board, copy, parts, move, digits):
         rows.append(row)
 
 
-# 金額と番号を書く位置 (図の座標)。基板の空いた所を目で選んだ。並べ方を変えたら直す。d は、離れた所に書くときの引き出し線である。
+# 金額と番号を書く位置 (図の座標)。基板の空いた所を目で選んだ。並べ方を変えたら直す。
 LABELS = [
-    ('map', 'hands', 'pill', -112, 46, ''), ('map', 'hands', 'badge', 112, 46, ''), ('map', 'main', 'badge', -2, 30, ''), ('map', 'sensor', 'badge', 0, 90.4, ''), ('map', 'click', 'badge', 0, 118, ''),
-    ('map', 'link', 'badge', -20, 53, ''), ('map', 'link', 'badge', 20, 53, ''), ('map', 'port', 'badge', -33.5, 31, ''), ('map', 'port', 'badge', 33.5, 31, ''), ('map', 'cable', 'badge', 5.75, 70, ''),
-    ('panel', 'panel', 'pill', 84, 42.9, ''), ('panel', 'main', 'pill', 59, 34, ''), ('panel', 'click', 'pill', 15.6, 44.2, ''), ('panel', 'sensor', 'pill', 80.5, 57.6, ''),
-    ('panel', 'link', 'pill', 65, 72.2, 'M55 71L49.5 63M75 73.5L83 78'), ('panel', 'port', 'pill', 55, 79.8, 'M46 80.5L32 87M58 81L60 87')]
+    ('map', 'hands', 'pill', -112, 46), ('map', 'hands', 'badge', 112, 46), ('map', 'main', 'badge', -2, 30), ('map', 'sensor', 'badge', 0, 90.4), ('map', 'click', 'badge', 0, 118),
+    ('map', 'link', 'badge', -20, 53), ('map', 'link', 'badge', 20, 53), ('map', 'cable', 'badge', 12, 66)]
 
 
 boards = {b: load(b) for b in NAME}
-connector = {r: shapes('link', next(f for f in boards['link'][0].GetFootprints() if f.GetReference() == r)) for r in ('J2', 'J3')}
 for i, outline in enumerate(VIEWER['outlines']):
     rows.append({'view': 'map', 'board': '', 'layer': 'case', 'item': '', 'd': path([(x, -y) for x, y, _ in outline], lambda x, y: (x, y), 1)})
 x, y, _, r = VIEWER['ball']
 rows.append({'view': 'map', 'board': '', 'layer': 'ball', 'item': '', 'd': path((x, -y, r), lambda x, y: (x, y), 1)})
 for key, m in VIEWER['place']:
     board, _, side = key.partition('-')
-    parts = boards[board][1] + (connector['J3' if side else 'J2'] if board == 'link' else [])
     # 基板データの y は手前が正なので、ビューアーの行列に渡す前と後で符号を変える。上から見た図にするため、高さは捨てる
-    draw('map', board, int('left' in key), parts, lambda x, y, m=m: (m[0] * x - m[4] * y + m[12], -(m[1] * x - m[5] * y + m[13])), 1)
-for c in (c for c in CABLES if 'yz' in c):  # 電池の線は、後から足す物なので描かない
-    ys = [p[0] for p in c['yz']]
-    rows.append({'view': 'map', 'board': 'cable', 'layer': 'cable', 'item': '', 'd': f"M{c['x'] - 1.75:g} {-max(ys):g}h3.5V{-min(ys):g}h-3.5z"})
-frame = pcbnew.SHAPE_POLY_SET()
-pcbnew.LoadBoard(str(ROOT / 'panel/panel.kicad_pcb')).GetBoardPolygonOutlines(frame, False)
-rows.append({'view': 'panel', 'board': 'panel', 'layer': 'frame', 'item': '', 'd': ''.join(path(loop(c), lambda x, y: (x, y), 2) for c in [frame.Outline(0)] + [frame.Hole(0, h) for h in range(frame.HoleCount(0))])})
-for board, number, at, angle, flip, skip, _ in PIECES:
-    a = math.radians(angle)
-
-    def turn(x, y):
-        x, y = (ORIGIN[0] - x if flip else x - ORIGIN[0]), y - ORIGIN[1]
-        return at[0] + x * math.cos(a) + y * math.sin(a), at[1] - x * math.sin(a) + y * math.cos(a)
-    draw('panel', board, int(number in (200, 700)), boards[board][1] + (connector['J2' if 'J3' in skip else 'J3'] if board == 'link' else []), turn, 2)
-rows += [{'view': v, 'board': b, 'layer': kind, 'item': '', 'x': x, 'y': y, 'd': d} for v, b, kind, x, y, d in LABELS]
+    draw('map', board, int('left' in key), boards[board][1], lambda x, y, m=m: (m[0] * x - m[4] * y + m[12], -(m[1] * x - m[5] * y + m[13])), 1)
+for c in (c for c in CABLES if not c.get('ghost')):  # 電池の線は、後から足す物なので描かない
+    for w in c['w']:
+        points = thin([(p[0], -p[1]) for p in w], .05)
+        rows.append({'view': 'map', 'board': 'cable', 'layer': 'cable', 'item': '', 'd': 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in points)})
+for board in ('centre', 'link', 'sensor'):
+    draw('flat', board, 0, boards[board][1], lambda x, y: (x, y), 2)
+rows += [{'view': v, 'board': b, 'layer': kind, 'item': '', 'x': x, 'y': y} for v, b, kind, x, y in LABELS]
 text = json.dumps({'rows': rows, 'meta': [{'label': 'drawing.py', 'value': pathlib.Path(__file__).read_text(), 'type': 'code', 'lang': 'python'}]}, ensure_ascii=False)
+(PAGES / 'cost').mkdir(exist_ok=True)
 (PAGES / 'cost/drawing.json').write_text(text)
 print(len(rows), '個の図形', len(text) // 1000, 'kB')

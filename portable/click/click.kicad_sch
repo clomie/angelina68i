@@ -176,7 +176,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector_Generic_MountingPin:Conn_01x06_MountingPin"
+		(symbol "Connector_Generic:Conn_01x04"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -187,7 +187,7 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "J"
-				(at 0 7.62 0)
+				(at 0 5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -196,15 +196,14 @@
 					)
 				)
 			)
-			(property "Value" "Conn_01x06_MountingPin"
-				(at 1.27 -10.16 0)
+			(property "Value" "Conn_01x04"
+				(at 0 -7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					(justify left)
 				)
 			)
 			(property "Footprint" ""
@@ -229,7 +228,7 @@
 					)
 				)
 			)
-			(property "Description" "Generic connectable mounting pin connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -251,7 +250,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "Connector*:*_1x??-1MP*"
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -262,27 +261,16 @@
 					)
 				)
 			)
-			(symbol "Conn_01x06_MountingPin_1_1"
+			(symbol "Conn_01x04_1_1"
 				(rectangle
-					(start -1.27 6.35)
-					(end 1.27 -8.89)
+					(start -1.27 3.81)
+					(end 1.27 -6.35)
 					(stroke
 						(width 0.254)
 						(type default)
 					)
 					(fill
 						(type background)
-					)
-				)
-				(rectangle
-					(start -1.27 5.207)
-					(end 0 4.953)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
 					)
 				)
 				(rectangle
@@ -329,40 +317,8 @@
 						(type none)
 					)
 				)
-				(rectangle
-					(start -1.27 -7.493)
-					(end 0 -7.747)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.016 -9.652)
-						(xy 1.016 -9.652)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(text "Mounting"
-					(at 0 -9.271 0)
-					(effects
-						(font
-							(size 0.381 0.381)
-						)
-					)
-				)
 				(pin passive line
-					(at -5.08 5.08 0)
+					(at -5.08 2.54 0)
 					(length 3.81)
 					(name "Pin_1"
 						(effects
@@ -380,7 +336,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 2.54 0)
+					(at -5.08 0 0)
 					(length 3.81)
 					(name "Pin_2"
 						(effects
@@ -398,7 +354,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 0 0)
+					(at -5.08 -2.54 0)
 					(length 3.81)
 					(name "Pin_3"
 						(effects
@@ -416,7 +372,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 -2.54 0)
+					(at -5.08 -5.08 0)
 					(length 3.81)
 					(name "Pin_4"
 						(effects
@@ -426,60 +382,6 @@
 						)
 					)
 					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -5.08 0)
-					(length 3.81)
-					(name "Pin_5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -7.62 0)
-					(length 3.81)
-					(name "Pin_6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -12.7 90)
-					(length 3.048)
-					(name "MountPin"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "MP"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -829,8 +731,8 @@
 		(uuid "81693860-b2dd-5473-9fd3-95ab6ed62c65")
 	)
 	(symbol
-		(lib_id "Connector_Generic_MountingPin:Conn_01x06_MountingPin")
-		(at 50.8 91.44 0)
+		(lib_id "Connector_Generic:Conn_01x04")
+		(at 50.8 88.9 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -855,8 +757,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_FFC-FPC:Jushuo_AFC07-S06FCA-00_1x6-1MP_P0.50_Horizontal"
-			(at 50.8 91.44 0)
+		(property "Footprint" "portable:WirePads_1x04"
+			(at 50.8 88.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -866,17 +768,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 91.44 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C262553"
-			(at 50.8 91.44 0)
+			(at 50.8 88.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -896,15 +788,6 @@
 		)
 		(pin "4"
 			(uuid "98155904-eceb-5d26-a222-29d238756c03")
-		)
-		(pin "5"
-			(uuid "0625b221-e14c-5738-88dd-d8ccc773af79")
-		)
-		(pin "6"
-			(uuid "d21c43e4-1aef-5918-abba-4acc7341c76f")
-		)
-		(pin "MP"
-			(uuid "5361a837-2a78-5e48-bc98-b86cd55388fc")
 		)
 		(instances
 			(project "click"
@@ -937,7 +820,7 @@
 		)
 		(uuid "38a7592d-5bbf-51e8-a0de-77c3b0748164")
 	)
-	(global_label "CELL"
+	(global_label "CLICK_L"
 		(shape bidirectional)
 		(at 45.72 91.44 180)
 		(effects
@@ -948,7 +831,7 @@
 		)
 		(uuid "e1e14b2c-33e3-5e48-b6d8-3a9b2910fa0f")
 	)
-	(global_label "CLICK_L"
+	(global_label "CLICK_R"
 		(shape bidirectional)
 		(at 45.72 93.98 180)
 		(effects
@@ -959,42 +842,9 @@
 		)
 		(uuid "dfe24283-d880-5fad-9149-2e119991a92f")
 	)
-	(global_label "CLICK_R"
-		(shape bidirectional)
-		(at 45.72 96.52 180)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "dc34a0b4-a31f-5bf5-bd02-fb94f36dc137")
-	)
-	(global_label "GND"
-		(shape bidirectional)
-		(at 45.72 99.06 180)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "18977ece-05be-584b-8056-f2f673a61e8e")
-	)
-	(global_label "GND"
-		(shape bidirectional)
-		(at 50.8 104.14 270)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "bd65b200-d11e-50ca-bd06-a6d6b6acb131")
-	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
-		(at 50.8 119.38 0)
+		(at 50.8 109.22 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1002,7 +852,7 @@
 		(dnp no)
 		(uuid "6091eb44-b7a1-5bf9-b177-ea0918772122")
 		(property "Reference" "J2"
-			(at 38.1 113.03 0)
+			(at 38.1 102.87 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1011,7 +861,7 @@
 			)
 		)
 		(property "Value" "BATTERY"
-			(at 38.1 115.03 0)
+			(at 38.1 104.87 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1020,7 +870,7 @@
 			)
 		)
 		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
-			(at 50.8 119.38 0)
+			(at 50.8 109.22 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1030,7 +880,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 119.38 0)
+			(at 50.8 109.22 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1056,7 +906,7 @@
 	)
 	(global_label "CELL"
 		(shape bidirectional)
-		(at 45.72 119.38 180)
+		(at 45.72 109.22 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -1067,7 +917,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 45.72 121.92 180)
+		(at 45.72 111.76 180)
 		(effects
 			(font
 				(size 1.1 1.1)

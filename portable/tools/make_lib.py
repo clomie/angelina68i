@@ -1,8 +1,8 @@
 """自作のフットプリントとシンボルを lib/ に書き出す。lib/portable.pretty は、中身を消してから書き直す。
 
-手はんだする表面実装の部品は、こて先を当てられるように銅を外側へ伸ばす。
-はんだペーストを塗る範囲は元の寸法のまま残し、JLCPCB での実装にも使えるようにする。
+手ではんだ付けする細かい部品は、こて先を当てられるように端子を外側へ伸ばす。
 """
+import math
 import os
 import shutil
 
@@ -13,6 +13,9 @@ from xiao import XIAO, XIAO_BACK, XIAO_GPIO
 
 LIB = os.path.join(ROOT, 'lib')
 PRETTY = os.path.join(LIB, 'portable.pretty')
+SMD_B = ('B.Cu', 'B.Paste', 'B.Mask')
+SMD_F = ('F.Cu', 'F.Paste', 'F.Mask')
+HOLE = ('*.Cu', '*.Mask')
 
 
 def text(kind, value, x, y, layer, size=1.0, hide=False):
@@ -59,14 +62,10 @@ def footprint(name, descr, attr, body, reference_at, reference_layer):
         f.write(dump(head + body) + '\n')
 
 
-def long_pads(number, at, size, grow, shape='rect', ratio=None):
-    """grow は (x, y) の伸ばす長さで、原点から遠い側へだけ伸ばす。はんだペーストの範囲は伸ばさない。"""
-    (x, y), (w, h), (gx, gy) = at, size, grow
-    moved = (x + (gx / 2 if x > 0 else -gx / 2), y + (gy / 2 if y > 0 else -gy / 2))
-    paste = pad('', 'smd', shape, at, size, ('F.Paste',), ratio=ratio)
-    # 角の丸みは、伸ばす前と同じ半径にする。
-    wide = (w + gx, h + gy)
-    return [pad(number, 'smd', shape, moved, wide, ('F.Cu', 'F.Mask'), ratio=ratio and ratio * min(w, h) / min(wide)), paste]
+def long_pad(number, at, size, grow, ratio):
+    """原点から遠い側へ、x の方向にだけ grow 伸ばした端子。角の丸みは、伸ばす前と同じ半径にする。"""
+    (x, y), (w, h) = at, size
+    return pad(number, 'smd', 'roundrect', (x + math.copysign(grow / 2, x), y), (w + grow, h), SMD_F, ratio=ratio * min(w, h) / min(w + grow, h))
 
 
 def longer(lib, name, grow, silk=()):
@@ -76,7 +75,7 @@ def longer(lib, name, grow, silk=()):
     for p in children(source, 'pad'):
         at, size = ([float(v) for v in child(p, key)[1:3]] for key in ('at', 'size'))
         reach = max(reach, abs(at[0]) + size[0] / 2 + grow)
-        body += long_pads(str(p[1]), at, size, (grow, 0), 'roundrect', float(child(p, 'roundrect_rratio')[1]))
+        body.append(long_pad(str(p[1]), at, size, grow, float(child(p, 'roundrect_rratio')[1])))
     tall = 0
     for key in ('fp_line', 'fp_rect', 'fp_poly'):
         for g in children(source, key):
@@ -88,7 +87,7 @@ def longer(lib, name, grow, silk=()):
     reach = round(reach + 0.25, 2)
     body += list(silk) + rect(-reach, -tall, reach, tall, 'F.CrtYd', 0.05)
     body += [[x for x in m if x[0] != 'uuid'] for m in children(source, 'model')]
-    footprint(name + '_Long', f'KiCad 標準の {name} の銅を、手はんだのために外側へ {grow} mm 伸ばしたもの', ['smd'], body, (0, -tall - 0.7), 'F.SilkS')
+    footprint(name + '_Long', f'KiCad 標準の {name} の端子を、手はんだのために外側へ {grow} mm 伸ばしたもの', ['smd'], body, (0, -tall - 0.7), 'F.SilkS')
 
 
 def longer_parts():
@@ -96,11 +95,8 @@ def longer_parts():
     # これより長くすると、キーのソケットの角に近づきすぎる。
     longer('Diode_SMD', 'D_SOD-123', 0.35, [line((-2.7, -0.7), (-2.7, 0.7), 'F.SilkS', 0.2)] +
            [line((-1.0, y), (1.0, y), 'F.SilkS', 0.12) for y in (-1.02, 1.02)])
-
-
-SMD_B = ('B.Cu', 'B.Paste', 'B.Mask')
-SMD_F = ('F.Cu', 'F.Paste', 'F.Mask')
-HOLE = ('*.Cu', '*.Mask')
+    for name in ('SOT-23', 'SOT-23-6', 'SC-82AB'):
+        longer('Package_TO_SOT_SMD', name, 0.5)
 
 
 def switch():
@@ -172,11 +168,13 @@ def contacts():
     contact('受け側', 'FH254')
 
 
-def pin_pair():
-    """口の基板と左右の基板を重ねて、2.54 mm ピッチのピンヘッダーを通す穴。原点は 1 番の穴で、2 番は +x にある。"""
-    body = [pad(str(i + 1), 'thru_hole', 'roundrect' if i == 0 else 'circle', (2.54 * i, 0), (1.7, 1.7), HOLE, 1.0, 0.2 if i == 0 else None) for i in range(2)]
-    body += rect(-1.0, -1.0, 3.54, 1.0, 'F.CrtYd', 0.05) + rect(-1.27, -1.27, 3.81, 1.27, 'F.Fab', 0.1)
-    footprint('PinPair_P2.54mm', '重ねた 2 枚の基板に通す、2 本のピンヘッダーの穴', ['through_hole'], body, (1.27, 0), 'F.Fab')
+def wire_pads():
+    """電線を通してはんだ付けする穴。AWG28 の電線の芯 (直径 0.36 mm) が通る。角度が 0 のとき、1 番が上に来る。"""
+    for count in (4, 5, 6):
+        top = count - 1
+        body = [pad(str(i + 1), 'thru_hole', 'roundrect' if i == 0 else 'circle', (0, 2 * i - top), (1.5, 1.5), HOLE, 0.8, 0.2 if i == 0 else None) for i in range(count)]
+        body += rect(-1, -top - 1, 1, top + 1, 'F.CrtYd', 0.05) + rect(-0.9, -top - 0.9, 0.9, top + 0.9, 'F.Fab', 0.1)
+        footprint(f'WirePads_1x{count:02d}', f'電線を直接はんだ付けする {count} 個の穴', ['through_hole'], body, (0, -top - 1.8), 'F.SilkS')
 
 
 def slide():
@@ -245,7 +243,7 @@ def small_symbols():
     side = lambda names: [(str(EXPANDER[n]), n) for n in names]  # noqa: E731
     return [
         box_symbol('USBLC6-2SC6', 'U', '静電気の保護', [('1', 'IO1'), ('2', 'GND'), ('3', 'IO2')], [('6', 'IO1'), ('5', 'VBUS'), ('4', 'IO2')]),
-        box_symbol('XC6206P182MR', 'U', '1.8 V の電源', [('3', 'VIN')], [('2', 'VOUT'), ('1', 'GND')]),
+        box_symbol('NCP563SQ18', 'U', '1.8 V の電源', [('2', 'VIN'), ('4', 'NC')], [('3', 'VOUT'), ('1', 'GND')]),
         box_symbol('MCP23017', 'U', 'I2C で読み書きする 16 本の端子', side(['VDD', 'RESET', 'SCL', 'SDA', 'INTA', 'INTB', 'A0', 'A1', 'A2', 'VSS']) + [('11', 'NC'), ('14', 'NC')],
                    side([f'GP{b}{i}' for b in 'AB' for i in range(8)])),
         box_symbol('PMW3610DM-SUDU', 'U', 'マウス用センサー', [(str(i + 1), n) for i, n in enumerate(['+VCSEL', 'SDIO', 'SCLK', 'NC', 'NCS', 'VDDIO', 'NRESET', 'MOTION'])],
@@ -292,7 +290,7 @@ def symbol():
 def main():
     shutil.rmtree(PRETTY, ignore_errors=True)
     os.makedirs(PRETTY)
-    for make in (switch, xiao, screw, contacts, pin_pair, slide, tact, longer_parts, sensor, choc, symbol):
+    for make in (switch, xiao, screw, contacts, wire_pads, slide, tact, longer_parts, sensor, choc, symbol):
         make()
 
 

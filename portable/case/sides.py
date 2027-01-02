@@ -4,6 +4,7 @@ from build123d import chamfer
 from base import drill, stand
 from dims import *  # noqa: F403
 from keys import FILLS, LEFT_KEYS, RIGHT_KEYS, U
+from magnets import magnet_blocks, magnet_holes
 from outlines import LEFT, RIGHT
 from shapes import *  # noqa: F403
 
@@ -35,28 +36,33 @@ def side_case(s):
 
     # 内側の空間。連結の突起を受けるかたまりは、天板から溝の下まで残す
     blocks = rect(17, 13.2, (s * 34.5, -2.6)) + rect(3.2, 8.2, (s * 41.6, -0.1)) + rect(11.3, 9.7, (s * 31.65, -89.15))
-    # 基板より上では、後ろの溝の手前の壁を厚くし、溝の奥の磁石も囲う。基板の高さでは切り欠きに当たるため広げない
-    end = joint_x + rear_len + 0.4 + magnet_t + 1.6
+    # 基板より上では、後ろの溝の手前と奥の壁を厚くする。基板の高さでは切り欠きに当たるため広げない
+    end = joint_x + rear_len + 5
     high_blocks = blocks + rect(end - 26, 16.1, (s * (end + 26) / 2, -4.55))
     posts = edge_posts(s)
     inner_posts = copies(circle(4.8), inner)  # 基板を上から押さえる柱
     room = outline.inset(wall).face()
     part = cut(part, between(room - posts, deep, block_low), between(room - blocks - posts, block_low, pcb_top))
-    part = cut(part, between(room - high_blocks - posts - inner_posts, pcb_top + 0.2, plate_top - plate_t))
+    well = wells(s, keys)
+    # 天板は、スイッチのつめが掛かる所だけ薄くし、ほかは下へ厚くする
+    clips = union(rect(clip_room, clip_room, (x, y), turn=t) for x, y, _, t in keys)
+    ribs = grow(grow(grow(well, well_wall) - clips, -0.6), 0.6)  # 1.2 mm より細い所は足さない
+    rib_z = plate_top - plate_t - plate_rib
+    part = cut(part, between(room - high_blocks - posts - inner_posts - ribs, rib_z, plate_top - plate_t))
+    part = cut(part, between(room - high_blocks - posts - inner_posts, pcb_top + 0.2, rib_z))
     part = cut(part, between(room - blocks - posts - inner_posts, pcb_top, pcb_top + 0.2))
 
-    well = wells(s, keys)
     part = cut(part, between(well, plate_top, body_h))
 
     # 縁の中は空洞にして、重さと造形費を抑える。下が開いているので、造形の粉も抜ける
-    solid = grow(well, well_wall) + high_blocks + grow(posts, 0.4) + inner_posts
+    solid = grow(well, well_wall) + high_blocks + grow(posts, 0.4) + inner_posts + magnet_blocks(s, joint_x, 1)
     hollow = grow(grow(room - solid, -0.7), 0.7)  # 1.4 mm より細い所は埋める
     part = cut(part, between(hollow, plate_top - plate_t, deck_z))
 
     # スイッチの穴。位置と角度は angelina68i と同じ
     part = cut(part, between(union(rect(14, 14, (x, y), turn=t) for x, y, _, t in keys), plate_top - plate_t - 0.2, plate_top))
 
-    part = cut(part, magnets(s), ports(s))
+    part = cut(part, magnet_holes(s, joint_x, 1), ports(s))
 
     # 柱の下面から上へ開ける、ねじの下穴
     part = cut(part, between(copies(circle(1.6), inner), pcb_top, plate_top - 1))
@@ -90,13 +96,6 @@ def mouths(part, s):
         near = any(abs(edge.center().Y - y) < half + slide + 0.01 for y, half in ((rear_y, rear_width / 2), (front_y, 3.5)))
         return flat and near and 1 < box.min.Z and box.max.Z < body_h - 1
     return part.edges().filter_by(on_mouth)
-
-
-def magnets(s):
-    """溝の奥に入れる磁石の穴。"""
-    cuts = [between_x(circle(magnet_hole, (y, z)), s * (joint_x + n), s * (joint_x + n + 0.4 + magnet_t))
-            for y, z, n in ((rear_y, rear_magnet_z, rear_len), (front_y, front_magnet_z, front_len))]
-    return cuts[0] + cuts[1]
 
 
 def ports(s):
