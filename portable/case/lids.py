@@ -46,14 +46,14 @@ def side_lid(s):
 def centre_lid():
     part = plate(CENTRE)
     for s in (1, -1):
-        for y in (port_y - 8.65, port_y + 8.65):
-            # プラグ基板の耳を、中央の側から支える柱。左右の手を押し付ける力を受けるので、下は横に長い壁にする。
+        for y in (port_y - 10.2, port_y + 10.2):
+            # 接点の本体を後ろから支える柱。左右を付けるときに押す力と、接点のばねの力を受けるので、下は横に長い壁にする。
             # 壁は、電池とその横を通る線から離すために x 17.5 より外に置き、FFC のコネクターの下で止める
-            part += props(rect(8.2, 3.6, (s * 21.6, y)), plug_z - 2.55)
-            part += props(rect(1.65, 3.5, (s * 22.125, y)), plug_z + 0.85)
-            # 耳を下から支える台。基板から 0.4 mm 離し、基板ごと少し動けるようにする
-            part += props(rect(2.4, 3.5, (s * 24.1, y)), plug_z - 0.4)
+            back = centre_x - contact_body - 0.1
+            part += props(rect(back - 17.5, 3.8, (s * (back + 17.5) / 2, y)), link_z - 2.6)
+            part += props(rect(1.9, 3.8, (s * (back - 0.95), y)), link_z - contact_play)  # 基板も下から支える
     # 主基板を下から支える。後ろの 2 つは、ケーブルを差した口が上下に押されたときに基板がしなるのを防ぐ
     rests = [(-22, -28), (9.6, -8.6), (-9.6, -8.6)]
-    part += props(copies(circle(6), rests), 2) + props(copies(circle(4), rests), main_top - small_t - 0.1)
+    for (x, y), high in zip(rests, (port_z - contact_h / 2 - 1, 2, 2)):  # 左の手前の柱は、接点の本体の高さから上を細くする
+        part += props(circle(6, (x, y)), high) + props(circle(4, (x, y)), main_top - small_t - 0.1)
     return part - screw_holes(centre_screws)

@@ -100,7 +100,5 @@ def magnets(s):
 
 
 def ports(s):
-    """内側の面に開ける、中央のプラグを差す USB-C の口の穴。"""
-    x = [s * (joint_x + d) for d in (-1, 1.35, 3)]
-    hole = between_x(rect(9.8, 4, (port_y, port_z), corner=1.9), x[0], x[2])
-    return hole + between_x(rect(14, pcb_t + 0.6, (port_y, pcb_z + pcb_t / 2)), x[1], x[2])  # 内側へ張り出した基板の縁が入るくぼみ
+    """内側の面に開ける、中央とつなぐ接点の窓。つばより先が入る。"""
+    return between_x(rect(contact_nose_w + 0.5, contact_h + 0.5, (port_y, port_z), corner=0.3), s * (joint_x - 1), s * (joint_x + wall + 1))

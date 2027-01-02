@@ -5,7 +5,7 @@ CASE は、基板の座標をケースの 3D モデルの座標 (x は右、y �
 """
 import math
 
-from hands import dims
+from hands import LINKS, dims, port_to_case
 from xiao import XIAO
 
 # ケースの高さと、レンズからボールまでの距離は、この厚さを前提に決めてある。
@@ -19,8 +19,10 @@ SENSOR_FACE = 17 + 7.4
 
 CASE = {
     'centre': lambda x, y: (x, -y, dims.main_top),
-    'plug@right': lambda x, y: (20 + x, dims.port_y + y, dims.plug_z),
-    'plug@left': lambda x, y: (-20 - x, dims.port_y - y, dims.plug_z),
+    'link@right': lambda x, y: (20 + x, dims.port_y + y, dims.link_z),
+    'link@left': lambda x, y: (-20 - x, dims.port_y - y, dims.link_z),
+    'port@right': lambda x, y: (*port_to_case(1, x, y), dims.link_z),
+    'port@left': lambda x, y: (*port_to_case(-1, x, y), dims.link_z),
     'sensor': lambda x, y: (x, BALL[0] - SENSOR_FACE * math.cos(TILT) + y * math.sin(TILT),
                             BALL[1] - SENSOR_FACE * math.sin(TILT) - y * math.cos(TILT)),
     'click': lambda x, y: (-x, -115 - y, dims.click_pcb - THICKNESS),
@@ -48,12 +50,12 @@ FFC = ('Connector_Generic_MountingPin:Conn_01x06_MountingPin', 'Connector_FFC-FP
 LATCH = 3.65
 # ケーブルの中心の x。FFC は横に曲がらないので、両端のコネクターを同じ x に置く。
 # 配線プログラムの格子に端子が乗るように、0.25 mm の倍数にする。
-SENSOR_X, CLICK_X = -10.75, 6.5
-PLUG_X = -3.25  # プラグ基板の座標
+SENSOR_X, CLICK_X = -10.25, 5.75
+LINK_X = -3.25  # 接点の基板の座標
 
 # ケーブルの心線のネット。ケースの座標で x の小さい方から並べる。
 SENSOR_BUS = ['GND', '3V3', 'SCLK', 'SDIO', 'CS', 'MOTION']
-PLUG_LINK = ['GND', 'VPLUG', 'CC1', 'SDA', 'SCL', 'CC2']
+HAND_LINK = ['GND', 'VOUT', 'INT', 'SDA', 'SCL', 'GND']
 CLICK_LINK = ['GND', 'CELL', 'CELL', 'CLICK_L', 'CLICK_R', 'GND']
 
 
@@ -62,29 +64,40 @@ def ffc(value, nets, at, flip=False):
     return FFC[0], value, FFC[1], FFC[2], numbered(nets[::-1] if flip else nets, MP='GND'), at
 
 
+# 左右と中央をつなぐ、6 極の磁石付きの接点。並びは 1 番からで、合わさる相手の接点では逆の順になる。
+# 外したときに触れやすい両端は GND にする。
+PIN_SIDE = ('Connector_Generic:Conn_01x06', 'portable:Contact_HC-CX_PH254_1x06', 'C56314284')
+HOLE_SIDE = ('Connector_Generic:Conn_01x06', 'portable:Contact_HC-CX_FH254_1x06', 'C56314412')
+HAND_PINS = ['GND', 'VOUT', 'INT', 'SDA', 'SCL', 'GND']
+
+
 def side_link(side):
-    """左右のプラグへ行く心線。I2C の 2 本は左右で共有し、ほかは左右で別のネットにする。"""
-    return [net if net in ('GND', 'SDA', 'SCL') else f'{net}_{side}' for net in PLUG_LINK]
+    """左右の接点へ行く心線。I2C の 2 本は左右で共有し、ほかは左右で別のネットにする。"""
+    return [net if net in ('GND', 'SDA', 'SCL') else f'{net}_{side}' for net in HAND_LINK]
 
 
 def side_parts(side, refs, places):
-    """左右のプラグへ行く線に入れる部品。ほかの機器の 5 V が中央の 3.3 V へ流れ込むのをダイオードで止め、短絡したときの電流を 100 Ω で約 30 mA に抑える。
+    """左右の接点へ行く線に入れる抵抗。
 
-    割り込みの線は、CC の 2 つの端子へ別々の抵抗でつなぐ。延長ケーブルには片方しか通らない物や、片方を約 1 kΩ で GND につないだ物がある。
-    2 つを直接つなぐと、その 1 kΩ に引かれて読めなくなる。
+    左右を外すと、中央の接点のピンが外に出る。金属が触れて短絡したときの電流を、電源は 150 Ω で約 22 mA に、割り込みの線は 1 kΩ で約 3 mA に抑える。
+    150 Ω より小さくすると、短絡が続いたときに 0603 の抵抗の定格 (0.1 W) を超える。
     """
-    (diode, feed, cc1, cc2), (at_diode, at_feed, at_cc1, at_cc2) = refs, places
+    (feed, pull), (at_feed, at_pull) = refs, places
     return {
-        diode: ('Device:D_Schottky', 'B5819W', 'Diode_SMD:D_SOD-123', 'C8598', {'2': '3V3_HANDS', '1': f'FEED_{side}'}, (*at_diode, True)),
-        feed: ('Device:R', '100', R0603, 'C22775', {'1': f'FEED_{side}', '2': f'VPLUG_{side}'}, (*at_feed, True)),
-        cc1: ('Device:R', '1k', R0603, 'C21190', {'1': f'INT_{side}', '2': f'CC1_{side}'}, (*at_cc1, True)),
-        cc2: ('Device:R', '1k', R0603, 'C21190', {'1': f'INT_{side}', '2': f'CC2_{side}'}, (*at_cc2, True)),
+        feed: ('Device:R', '150', R0603, 'C22808', {'1': '3V3_HANDS', '2': f'VOUT_{side}'}, (*at_feed, True)),
+        pull: ('Device:R', '1k', R0603, 'C21190', {'1': f'SENSE_{side}', '2': f'INT_{side}'}, (*at_pull, True)),
     }
 
 
+def header(name):
+    """左右の基板につなぐピンヘッダーの穴。"""
+    nets, at = LINKS[name]
+    return 'Connector_Generic:Conn_01x02', 'TO HAND', 'portable:PinPair_P2.54mm', None, numbered(nets), (*at, 0)
+
+
 # 中央のモジュールの端子。センサーの速い信号は、無線の感度に影響しにくい P0.04 と P0.05 に割り当てる。
-CENTRE_PINS = {'D0': 'INT_L', 'D1': 'CLICK_L', 'D2': 'CLICK_R', 'D3': 'CS', 'D4': 'SCLK', 'D5': 'SDIO', 'D6': 'MOTION',
-               'D7': 'HANDS_OFF', 'D8': 'SDA', 'D9': 'SCL', 'D10': 'INT_R'}
+CENTRE_PINS = {'D0': 'SENSE_L', 'D1': 'CLICK_L', 'D2': 'CLICK_R', 'D3': 'CS', 'D4': 'SCLK', 'D5': 'SDIO', 'D6': 'MOTION',
+               'D7': 'HANDS_OFF', 'D8': 'SDA', 'D9': 'SCL', 'D10': 'SENSE_R'}
 MODULE = {str(n): CENTRE_PINS.get(name) for name, n in XIAO.items()}
 MODULE.update({str(XIAO[n]): net for n, net in (('3V3', '3V3'), ('GND', 'GND'), ('VBUS', 'VBUS'), ('RST', 'RST'), ('BAT+', 'BATT'))})
 
@@ -95,14 +108,14 @@ BOARDS = {
     'centre': {
         # 手ではんだ付けする部品は表に、JLCPCB に頼む部品は裏に付ける。FFC は、基板をケースに留めた後に、底の側から差せる。
         'module': 'U1', 'flags': ('GND',),
-        'wide': ('CELL', 'BATT', '3V3', '3V3_HANDS', 'VPLUG_R', 'VPLUG_L', 'FEED_R', 'FEED_L'),
+        'wide': ('CELL', 'BATT', '3V3', '3V3_HANDS', 'VOUT_R', 'VOUT_L'),
         # 配線プログラムに渡す指定。意味は tools/route/main.go の input に書いてある。
-        'title': '中央の主基板', 'mark': 'CENTRE rev 0.3', 'mark_at': (-14.5, 28.5, 0),
-        # 後ろの USB-C の口を壁の穴へ通すため、基板を手前へ 1.7 mm 以上ずらして入れる。手前の縁は、そのときプラグ基板のコネクターに当たらない位置にする。
+        'title': '中央の主基板', 'mark': 'CENTRE rev 0.4', 'mark_at': (-14.5, 28.5, 0),
+        # 後ろの USB-C の口を壁の穴へ通すため、基板を手前へ 1.7 mm 以上ずらして入れる。接点の基板は高さが重なるので、この基板を留めた後に入れる。
         # 手前の細い張り出しは、クリック基板への FFC が長さ 76 mm で届くようにするためにある。
         'outline': [(-25.2, 10, 0.5), (-20.2, 10, 0.5), (-20.2, 0.95, 0.5), (-10.2, 0.95, 0.3), (-10.2, 0.3, 0.3),
                     (10.2, 0.3, 0.3), (10.2, 0.95, 0.3), (20.2, 0.95, 0.5), (20.2, 10, 0.5), (24.4, 10, 0.5),
-                    (24.4, 30.3, 1), (11, 30.3, 1), (11, 38.8, 1), (2, 38.8, 1), (2, 30.3, 1), (-25.2, 30.3, 1)],
+                    (24.4, 30.3, 1), (10, 30.3, 1), (10, 38.8, 1), (1.5, 38.8, 1), (1.5, 30.3, 1), (-25.2, 30.3, 1)],
         'screws': [(-22.2, 18.4), (22.2, 18.4), (21.4, 28.2)],
         'parts': {
             # モジュールの USB-C の口を後ろの面へ向け、PC につなぐ口として使う。
@@ -122,47 +135,68 @@ BOARDS = {
             # I2C のプルアップ。左右の電源と同じ所につなぎ、左右を切ったときに信号の線から電気が回り込まないようにする。
             'R4': ('Device:R', '2.2k', R0603, 'C4190', {'1': 'SDA', '2': '3V3_HANDS'}, (4.6, 12.5, 0, True)),
             'R5': ('Device:R', '2.2k', R0603, 'C4190', {'1': 'SCL', '2': '3V3_HANDS'}, (4.6, 14.2, 0, True)),
-            **side_parts('R', ('D1', 'R6', 'R7', 'R8'), ((12.2, 17.3, 0), (12.2, 19.5, 0), (12.2, 21.2, 0), (12.2, 22.9, 0))),
-            **side_parts('L', ('D2', 'R9', 'R10', 'R11'), ((-4.4, 27, 180), (-4.4, 29.2, 180), (-0.4, 26.4, 180), (-0.4, 28.1, 180))),
+            **side_parts('R', ('R6', 'R7'), ((12.2, 18.6, 0), (12.2, 20.6, 0))),
+            **side_parts('L', ('R8', 'R9'), ((-4.4, 27.4, 180), (-4.4, 29.2, 180))),
             'SW2': ('Switch:SW_Push', 'RESET', 'portable:SW_Tact_THBP07-043', None, {'1': 'RST', '2': 'GND'}, (dims.main_reset_x, -dims.main_reset_y, 180)),
             'J1': ffc('TO SENSOR', SENSOR_BUS, (SENSOR_X, 22.5 - LATCH, 180, True), flip=True),
-            'J2': ffc('TO RIGHT PLUG', side_link('R'), (20 + PLUG_X, 14.8 - LATCH, 180, True), flip=True),
-            'J3': ffc('TO LEFT PLUG', side_link('L'), (-20 - PLUG_X, 14.8 - LATCH, 180, True), flip=True),
+            'J2': ffc('TO RIGHT', side_link('R'), (20 + LINK_X, 14.8 - LATCH, 180, True), flip=True),
+            'J3': ffc('TO LEFT', side_link('L'), (-20 - LINK_X, 14.8 - LATCH, 180, True), flip=True),
             'J4': ffc('TO CLICK', CLICK_LINK, (CLICK_X, 39 - LATCH, 180, True), flip=True),
         },
-        'texts': [('RIGHT', 16.6, 16.6, 0, True), ('LEFT', -16.6, 16.6, 0, True), ('CLICK', 6.5, 31.4, 0, True), ('SENSOR', -10.7, 28.5, 0, True)],
+        'texts': [('RIGHT', 16.6, 16.6, 0, True), ('LEFT', -16.6, 16.6, 0, True), ('CLICK', CLICK_X, 31.4, 0, True), ('SENSOR', SENSOR_X, 28.5, 0, True)],
     },
-    'plug': {
-        # 耳 (前後に出た所) の外側の縁がケースの壁に、内側の縁が底板の柱に掛かり、抜き差しの力を受ける。基板ごと上下左右に約 0.4 mm 動く。
-        'wide': ('VPLUG',),
+    'link': {
+        # 部品面を下に向けて、中央の両側に入れる。同じ基板を、左では 180 度回して使う。
+        # 接点のつばが、ケースの壁の内側に当たって外へ抜けない。接点の後ろは、底板の柱が支える。基板は上下と前後に少し動き、左右の接点に合う。
+        'wide': ('VOUT',),
         # 静電気の保護部品は、線が端子を通り抜けるようにつなぐ。枝の先に付けると効きが落ちる。
-        'chains': {'SDA': ['J1.A6', 'U1.3', 'U1.4', 'J2.4', 'J3.4'], 'SCL': ['J1.A7', 'U1.1', 'U1.6', 'J2.5', 'J3.5']},
+        'chains': {'SDA': ['J1.4', 'U1.1', 'U1.6', 'J2.4', 'J3.4'], 'SCL': ['J1.5', 'U1.3', 'U1.4', 'J2.5', 'J3.5']},
         'drops': ('U1.2',),
         'seed': 7,
-        'title': 'プラグ基板 (右手用・左手用で共用)', 'mark': 'PLUG rev 0.3', 'mark_at': (-1, 0, 90), 'mark_back': True,
-        'outline': [(-7.8, -9.4, 0.5), (1, -9.4, 0.5), (1, -6, 1), (3.05, -6, 1), (3.05, -9.4, 0.5), (5.2, -9.4, 0.5), (5.2, -6, 1), (7, -6, 0.5),
-                    (7, 6, 0.5), (5.2, 6, 1), (5.2, 9.4, 0.5), (3.05, 9.4, 0.5), (3.05, 6, 1), (1, 6, 1), (1, 9.4, 0.5), (-7.8, 9.4, 0.5)],
+        'title': '接点の基板 (中央の右側用・左側用で共用)', 'mark': 'LINK rev 0.4', 'mark_at': (-1, 0, 90), 'mark_back': True,
+        # 後ろの縁は主基板の手前の縁と向き合う。接点の本体は、基板の前後の縁から 0.5 mm ほど出る。
+        'outline': [(-7.5, -11.8, 0.5), (5.2, -11.8, 0.5), (5.2, 11.8, 0.5), (-7.5, 11.8, 0.5)],
         'screws': [],
         'parts': {
-            # USB-C の形のプラグに、3.3 V と I2C を通す。USB の信号も 5 V も通らない。
-            'J1': ('portable:USB_C_Plug_12P', 'TYPE-C-31-G-10', 'portable:USB_C_Plug_HRO_TYPE-C-31-G-10', 'C5370430',
-                   {'A1': 'GND', 'B12': 'GND', 'SH': 'GND', 'A4': 'VPLUG', 'B9': 'VPLUG', 'A6': 'SDA', 'A7': 'SCL', 'A5': 'CC1', 'B5': 'CC2',
-                    'A10': None, 'A11': None, 'B2': None, 'B3': None}, (3.55, 0, 90)),
-            # 同じ基板を右手用と、180 度回した左手用に使う。コネクターは主基板を向く側だけに付ける。右手用は J2、左手用は J3 である。
-            'J2': ffc('TO CENTRE (RIGHT)', PLUG_LINK, (PLUG_X, 9.7 - LATCH, 0)),
-            'J3': ffc('TO CENTRE (LEFT)', PLUG_LINK, (PLUG_X, LATCH - 9.7, 180)),
+            # 足の列の位置は、合わさる面がケースの側面にそろうように決める。
+            'J1': (PIN_SIDE[0], 'TO HAND', *PIN_SIDE[1:], numbered(HAND_PINS), (dims.centre_x - dims.contact_legs - 20, 0, 90)),
+            # コネクターは主基板を向く側だけに付ける。右側用は J2、左側用は J3 である。
+            'J2': ffc('TO CENTRE (RIGHT)', HAND_LINK, (LINK_X, 9.7 - LATCH, 0)),
+            'J3': ffc('TO CENTRE (LEFT)', HAND_LINK, (LINK_X, LATCH - 9.7, 180)),
             'U1': ('portable:USBLC6-2SC6', 'USBLC6-2SC6', SOT236, 'C7519',
-                   {'1': 'SCL', '2': 'GND', '3': 'SDA', '4': 'SDA', '5': 'VPLUG', '6': 'SCL'}, (-3.4, 0, 180)),
+                   {'1': 'SDA', '2': 'GND', '3': 'SCL', '4': 'SCL', '5': 'VOUT', '6': 'SDA'}, (-3.4, 0, 180)),
         },
-        # コネクターの付いた側の裏に、どちらの手のプラグかが読める。
-        'texts': [('RIGHT', PLUG_X, 7.6, 0, True), ('LEFT', PLUG_X, -7.6, 180, True)],
+        # コネクターの付いた側の裏に、どちらの側の基板かが読める。
+        'texts': [('RIGHT', LINK_X, 8.6, 0, True), ('LEFT', LINK_X, -8.6, 180, True)],
+    },
+    'port': {
+        # 左右の基板の裏に重ねる。部品面は下を向く。同じ基板を、左手では 180 度回して使う。
+        # 接点の足とはんだは、左右の基板の切り欠き (hands.py の PORT_GAP) に入る。
+        'wide': ('VDD',),
+        'chains': {'SDA': ['J1.3', 'U1.1', 'U1.6', 'J2.1'], 'SCL': ['J1.2', 'U1.3', 'U1.4', 'J2.2']},
+        'drops': ('U1.2',),
+        'seed': 0,
+        'title': '口の基板 (右手用・左手用で共用)', 'mark': 'PORT 0.4', 'mark_at': (2, 0, 90), 'mark_back': True,
+        # 外側の縁は、左手の基板を留めるねじの柱と、キーを読む IC をよける位置にある。
+        'outline': [(-3.3, -14.8, 0.5), (2.776, -14.8, 0.5), (2.776, 17.3, 0.5), (-3.3, 17.3, 0.5)],
+        'screws': [],
+        'parts': {
+            'J1': (HOLE_SIDE[0], 'TO CENTRE', *HOLE_SIDE[1:], numbered([{'VOUT': 'VDD'}.get(net, net) for net in HAND_PINS[::-1]]), (0, 0, 270)),
+            **{name: header(name) for name in LINKS},
+            'U1': ('portable:USBLC6-2SC6', 'USBLC6-2SC6', SOT236, 'C7519',
+                   {'1': 'SDA', '2': 'GND', '3': 'SCL', '4': 'SCL', '5': 'VDD', '6': 'SDA'}, (0.6, -9.4, 90)),
+            'C1': ('Device:C', '100nF', C0603, 'C14663', {'1': 'VDD', '2': 'GND'}, (-0.75, 9.3, 270)),
+            # 外したときや中央が電源を切ったときに、左右の基板のコンデンサーに残った電気を約 2 秒で抜く。残っていると、IC が正しく初期化されないことがある。
+            'R1': ('Device:R', '510k', R0603, 'C23192', {'1': 'VDD', '2': 'GND'}, (1.25, 9.3, 270)),
+        },
+        'texts': [],
     },
     'sensor': {
         # 原点はセンサーの光学中心である。上の帯は、センサーのすぐ近くにコンデンサーを置くためにある。
         # 下の帯は、センサーの足から線を引き出すためにある。
         # 仕様書は、CP・CN・VCP の線を 5 mm 未満、幅 0.5 mm より太くするように求めている。
         'wide': ('CP', 'CN', 'VCP', 'VCSEL', '1V8', '3V3'),
-        'title': 'センサー基板', 'mark': 'SENSOR 0.3', 'mark_at': (-15.4, 2.7, 90),
+        'title': 'センサー基板', 'mark': 'SENSOR 0.4', 'mark_at': (-15.4, 2.7, 90),
         'outline': [(-16.2, -9.3, 0.8), (17.7, -9.3, 0.8), (17.7, 7.3, 0.8), (-16.2, 7.3, 0.8)],
         'screws': [(-9.6, -3.25), (15.1, -0.6)],
         'parts': {
@@ -192,9 +226,9 @@ BOARDS = {
         # 部品面はケースの下を向く。スイッチは反対の面から差す。
         # 後ろの広い所は、電池と FFC をつなぐためにある。反対の面に出るはんだが、クリックキーの板に当たらない所に置く。
         'wide': ('CELL',),
-        'title': 'クリック基板', 'mark': 'CLICK rev 0.3', 'mark_at': (9, -10.2, 0),
+        'title': 'クリック基板', 'mark': 'CLICK rev 0.4', 'mark_at': (9, -10.2, 0),
         'outline': [(-37, 7.4, 1), (-37, 0.8, 1), (-31, -8.4, 1), (-20, -8.4, 1), (-20, -20.1, 1), (20, -20.1, 1), (20, -8.4, 1), (31, -8.4, 1), (37, 0.8, 1), (37, 7.4, 1)],
-        'screws': [(34, 3), (-34, 3), (1, -14.6)],
+        'screws': [(34, 3), (-34, 3), (1.75, -14.6)],
         'parts': {
             'SW1': ('Switch:SW_Push', 'LEFT CLICK', 'portable:SW_ChocV2_Hotswap', None, {'1': 'CLICK_L', '2': 'GND'}, (14.29, 0, 0)),
             'SW2': ('Switch:SW_Push', 'RIGHT CLICK', 'portable:SW_ChocV2_Hotswap', None, {'1': 'CLICK_R', '2': 'GND'}, (-14.29, 0, 0)),

@@ -40,7 +40,7 @@ def along(origin, direction, shape, start, end):
 def ball_cup():
     """ボール受け。ボールとセンサーの距離は試作で直すことが多いため、この部品だけ刷り直せるように分けてある。"""
     check_board_height()
-    # 外側は、下が球に沿った殻、上が円筒。下を細くして、右のプラグ基板を避ける
+    # 外側は、下が球に沿った殻、上が円筒。下を細くして、右の接点の基板を避ける
     shell = 19.4
     side = sqrt(shell**2 - (10.2 - ball_z) ** 2)
     profile = circle(2 * shell, (0, ball_z)) & polygon([(0, 2.4), (30, 2.4), (30, 10.2), (0, 10.2)])
@@ -50,7 +50,7 @@ def ball_cup():
     roots = [(13.516, 4.03), (-13.516, 4.03), (13.33, -6.82), (-13.33, -6.82)]
     part = add(part, between(union(slot(a, b, 6.2) for a, b in zip(roots, cup_screws)), 3.8, 6.4))
 
-    # センサー基板を留める所。後ろにはプラグ基板があるので、手前に付ける。左の柱は、FFC のコネクターの場所を空けるために上へ寄せてある
+    # センサー基板を留める所。後ろには接点の基板があるので、手前に付ける。左の柱は、FFC のコネクターの場所を空けるために上へ寄せてある
     def on_sensor(shape, start, end):
         return along((0, 0, ball_z), sensor_dir, shape, start, end)
 

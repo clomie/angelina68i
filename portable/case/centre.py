@@ -8,7 +8,7 @@ from rear import rear_openings
 from shapes import *  # noqa: F403
 
 CLICK_KEYS = [(14.29, -115), (-14.29, -115)]
-KEY_POSTS = [(34, -118), (-34, -118), (-1, -100.4)]  # クリック基板を留める柱
+KEY_POSTS = [(34, -118), (-34, -118), (-1.75, -100.4)]  # クリック基板を留める柱
 MAIN_POSTS = [(-22.2, -18.4), (22.2, -18.4), (21.4, -28.2)]  # 主基板を留める柱
 MAIN_STOPS = [(-13.5, -13.3), (13.5, -10.5), (-22, -28)]  # 主基板を上から押さえる柱。ねじは通らない。基板を手前へ 3 mm ずらして入れるときに、リセットボタンとスイッチが当たらない所に置く
 
@@ -51,7 +51,7 @@ def centre_case():
     # ---- 内側に残す所。高さによって残す物が変わる
     # 突起の根元と、その間の後ろの壁を厚くする。片手で持ち上げると、薄い壁は下の縁から波打つように曲がる
     blocks = both(rect(9.224, 13.2, (25.112, -2.6)) + rect(9.224, 9.7, (25.112, -89.15)) + rect(10, 6, (15.5, 2.5)))
-    # 手前の突起どうしを結ぶ仕切り。連結したまま持ち上げたときに中央が横へ曲がらないようにする。下の切れ目には、クリック基板への FFC (x 6.5、幅 3.5 mm) と電池の線を通す
+    # 手前の突起どうしを結ぶ仕切り。連結したまま持ち上げたときに中央が横へ曲がらないようにする。下の切れ目には、クリック基板への FFC (x 5.75、幅 3.5 mm) と電池の線を通す
     cross_low = rect(27, 1.8, (-13.5, -93.1)) + rect(17, 1.8, (18.5, -93.1))
     cross_wall = rect(54, 1.8, (0, -93.1))
     # 底板のねじの柱
@@ -63,15 +63,15 @@ def centre_case():
 
     # クリックキーの囲いの壁。手前は、外側の壁との細いすき間を埋める
     click_block = rect(59.01 + 2 * well_wall, 20.9 + 2 * well_wall, (0, -115), corner=well_wall) + rect(62, 2.2, (0, -127.1))
-    key_posts = copies(circle(4.8), KEY_POSTS) + both(rect(4, 3.2, (32, -118))) + rect(4.8, 3.2, (-1, -102))
-    hold_ribs = both(rect(14.524, 1.6, (21.462, port_y + 4)) + rect(14.524, 1.6, (21.462, port_y - 4)))  # プラグ基板が浮かないように上から押さえる板
+    key_posts = copies(circle(4.8), KEY_POSTS) + both(rect(4, 3.2, (32, -118))) + rect(4.8, 3.2, (-1.75, -102))
+    hold_ribs = both(rect(8, 1.6, (24.7, port_y + 9.2)) + rect(8, 1.6, (24.7, port_y - 9.2)))  # 接点の基板が浮かないように上から押さえる板。接点の足をよけて、前後の端に置く
     rear_beam = rect(40, 1.8, (0, -33.5))  # 左右の梁を結ぶ
     # 側面の壁の上に沿う梁。ボールの穴で天板が細くなる所を補い、片手で持ち上げたときの曲げを受ける
     side_beams = both(rect(11.124, 49, (23.162, -68.5)) + rect(9.724, 38, (23.862, -27))) - circle(41.2, (0, ball_y))
 
     low = room - blocks - cross_low - lid_posts
     part = cut(part, between(room - lid_posts, deep, block_low), between(room - blocks - lid_posts, block_low, 0), between(low, 0, main_top))
-    part = cut(part, between(low - main_posts, main_top, pcb_top))
+    part = cut(part, between(low - main_posts - hold_ribs, main_top, pcb_top))
     part = cut(part, between(low - main_posts - cup_posts - hold_ribs, pcb_top, 9.9))
     high = room - blocks - cross_wall - lid_posts - main_posts - cup_posts - hold_ribs - click_block - key_posts
     part = cut(part, between(high - rear_beam, 9.9, 11.7))
@@ -97,9 +97,10 @@ def centre_case():
     # ---- 口と窓
     part = cut(part, between_y(rect(9.6, 3.9, (0, usb_z), corner=1.9), 0, 4))  # PC につなぐ、無線モジュールの USB-C の口
     part = cut(part, between(rect(18.6, 1.4, (0, 1.2)), main_top - 0.2, main_top + 1.3))  # モジュールの板の縁が入るくぼみ
-    # 左右の差し込み口へ入るプラグの窓。プラグ基板が上下左右へ約 0.4 mm 動けるように広げてある
+    # 左右へつなぐ接点の窓。接点の先が通り、つばが壁の内側に当たって止まる
     for s in (1, -1):
-        part = cut(part, between_x(rect(13, 5, (port_y, port_z + 0.85), corner=0.3), s * 24.7, s * 29))
+        for width, end in ((contact_nose_w, centre_x + 1), (contact_w, centre_x - wall + contact_reach)):
+            part = cut(part, between_x(rect(width + 2 * contact_play, contact_h + 2 * contact_play, (port_y, port_z), corner=0.3), s * 24.7, s * end))
     part = cut(part, *rear_openings(main_switch_x, main_reset_x, main_top))
     # 主基板を下から入れるときに、電源スイッチのつまみが通る溝。壁の内側の面 (y -0.5) から 0.8 mm 掘り、つまみの穴まで続ける
     part = cut(part, between(rect(5.2, 1.8, (main_switch_x, -0.6)), deep, main_top + knob_rise))

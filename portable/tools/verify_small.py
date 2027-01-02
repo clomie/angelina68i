@@ -21,11 +21,8 @@ from xiao import XIAO  # noqa: E402
 
 MIN_WEB = 0.6
 MOUTH = (0, 2.7)  # 中央の後ろの面を向く、モジュールの USB-C の口の先端 (x と y)
-# プラグを口に差したときに向き合う接点。口は表裏が無いので、裏返した組み合わせも調べる。
-FACES = [{n: n for n in ('A1', 'A4', 'A5', 'A6', 'A7', 'B5', 'B9', 'B12')},
-         {'A1': 'B1', 'A4': 'B4', 'A5': 'B5', 'A6': 'B6', 'A7': 'B7', 'B5': 'A5', 'B9': 'A9', 'B12': 'A12'}]
 # FFC。主基板のコネクター、相手の基板と、そのコネクター、ケースの中での置き方、長さ。
-CABLES = [('J1', 'sensor', 'J1', 'sensor', 76), ('J2', 'plug', 'J2', 'plug@right', 30), ('J3', 'plug', 'J3', 'plug@left', 30), ('J4', 'click', 'J1', 'click', 76)]
+CABLES = [('J1', 'sensor', 'J1', 'sensor', 76), ('J2', 'link', 'J2', 'link@right', 30), ('J3', 'link', 'J3', 'link@left', 30), ('J4', 'click', 'J1', 'click', 76)]
 INSIDE = 3.7  # ケーブルがコネクターに入る深さ (閉じたふたの先から)。図面から読んだ見込みの値である
 SLOT = 0.95  # 基板の面から、コネクターの中のケーブルの中心まで
 
@@ -107,12 +104,12 @@ def socket(board, ref, case):
     return sorted((at[n], nets[n]) for n in at), mouth, way, tuple(-c for c in front)
 
 
-def cables(centre, plug):
+def cables(centre, link):
     """FFC の両端で、心線の並び・接点の面・長さが合うかを、端子の位置から調べる。ケーブルは折り返さず、横にも曲げない。"""
     for ref, name, other, case, length in CABLES:
         mine, mouth, way, touch = socket(centre, ref, 'centre')
-        theirs, mouth2, way2, touch2 = socket(plug if name == 'plug' else load(name), other, case)
-        side = {'plug@right': '_R', 'plug@left': '_L'}.get(case, '')
+        theirs, mouth2, way2, touch2 = socket(link if name == 'link' else load(name), other, case)
+        side = {'link@right': '_R', 'link@left': '_L'}.get(case, '')
         for (a, net), (b, net2) in zip(mine, theirs):
             check(abs(a[0] - b[0]) < 0.01, f'centre {ref} と {name} {other} の心線が、横に {a[0] - b[0]:.2f} mm ずれている')
             check(net == net2 or side and net == net2 + side, f'centre {ref} の {net} が、{name} {other} の {net2} につながる')
@@ -125,35 +122,21 @@ def cables(centre, plug):
 
 
 def leads():
-    """ケーブルとプラグでつなぐ端子のネットを比べる。"""
-    centre, plug = load('centre'), load('plug')
-    cables(centre, plug)
+    """ケーブルでつなぐ端子と、中央の主基板の回路を調べる。"""
+    centre, link = load('centre'), load('link')
+    cables(centre, link)
     module = pins(centre, 'U1')
-    check((module[str(XIAO['D10'])], module[str(XIAO['D0'])]) == ('INT_R', 'INT_L'), '割り込みの線が、左右で分かれていない')
+    check((module[str(XIAO['D10'])], module[str(XIAO['D0'])]) == ('SENSE_R', 'SENSE_L'), '割り込みの線が、左右で分かれていない')
     # 左右の電源は、Q3 を通ってだけ出る。ソースが 3.3 V の側に無いと、Q3 の中のダイオードを通って、切っても電源が届く。
     check(pins(centre, 'Q3') == {'1': 'HANDS_OFF', '2': '3V3', '3': '3V3_HANDS'}, '左右の電源が Q3 を通っていないか、Q3 の向きが逆である')
     check(module[str(XIAO['D7'])] == 'HANDS_OFF' and set(pins(centre, 'R3').values()) == {'HANDS_OFF', 'GND'}, 'D7 が Q3 を切れないか、何も出していないときに Q3 が入らない')
-    # プラグの 3.3 V は、逆流を止めるダイオードと、短絡の電流を抑える抵抗を順に通ってだけ出る。ダイオードは端子 2 から 1 へ流れる。
-    for side, (diode, feed, cc1, cc2) in (('R', ('D1', 'R6', 'R7', 'R8')), ('L', ('D2', 'R9', 'R10', 'R11'))):
-        check(pins(centre, diode) == {'1': f'FEED_{side}', '2': '3V3_HANDS'}, f'主基板の {diode} の向きが違う')
-        for ref, ends in ((feed, {f'FEED_{side}', f'VPLUG_{side}'}), (cc1, {f'INT_{side}', f'CC1_{side}'}), (cc2, {f'INT_{side}', f'CC2_{side}'})):
+    # 外に出るピンの 3.3 V と割り込みの線は、短絡の電流を抑える抵抗を通る。
+    for side, feed, pull in (('R', 'R6', 'R7'), ('L', 'R8', 'R9')):
+        for ref, ends in ((feed, {'3V3_HANDS', f'VOUT_{side}'}), (pull, {f'SENSE_{side}', f'INT_{side}'})):
             check(set(pins(centre, ref).values()) == ends, f'主基板の {ref} が {ends} をつないでいない')
     for ref, ends in (('R4', {'SDA', '3V3_HANDS'}), ('R5', {'SCL', '3V3_HANDS'})):
         check(set(pins(centre, ref).values()) == ends, f'主基板の {ref} が {ends} をつないでいない')
 
-    for name in ('right', 'left'):
-        # プラグと口。電源だけは、プラグの側と口の側でネットの名前が違う。
-        board = load(name)
-        tip, mouth = named(plug, 'J1'), named(board, 'J1')
-        for face in FACES:
-            for n, m in face.items():
-                a, b = tip[n], mouth[m]
-                check({a, b} == {'VPLUG', 'VDD'} or {a, b} <= {'CC1', 'CC2'} or a == b, f'プラグの {n} ({a}) が、{name} の口の {m} ({b}) に当たる')
-        for ref, ends in (('R1', {'INT', 'CC1'}), ('R2', {'INT', 'CC2'}), ('R3', {'VDD', 'GND'})):
-            check(set(pins(board, ref).values()) == ends, f'{name} の {ref} が {ends} をつないでいない')
-        # 口の CC は、割り込みの抵抗のほかにつながない。5.1 kΩ で GND へつなぐと、充電器や PC が 5 V を出す。
-        ends = [(fp.GetReference(), p.GetNumber()) for fp in board.GetFootprints() for p in fp.Pads() if p.GetNetname().lstrip('/') in ('CC1', 'CC2')]
-        check(sorted(ends) == [('J1', 'A5'), ('J1', 'B5'), ('R1', '2'), ('R2', '2')], f'{name} の口の CC に、ほかの部品がつながっている: {ends}')
     # 電池は Q1 を通ってだけモジュールに届く。Q1 は、電源スイッチか USB の 5 V で入る。
     # Q1 の中のダイオードは、ドレインからソースへ電流を通す。ソースが電池の側に無いと、切っていても電池が減る。
     check(module[str(XIAO['BAT+'])] == 'BATT' and pins(centre, 'Q1') == {'1': 'PWR_GATE', '2': 'CELL', '3': 'BATT'}, '電池が Q1 を通っていないか、Q1 の向きが逆である')
@@ -162,21 +145,81 @@ def leads():
     check(set(pins(centre, 'R1').values()) == {'CELL', 'PWR_GATE'} and set(pins(centre, 'R2').values()) == {'VBUS', 'GND'}, 'ゲートの抵抗の接続が違う')
 
 
+def spots(board, ref, to_case):
+    """端子番号ごとの (ケースの座標, ネット) を返す。"""
+    return {p.GetNumber(): (to_case(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)), p.GetNetname().lstrip('/'))
+            for p in board.FindFootprintByReference(ref).Pads() if p.GetNumber()}
+
+
+def faces_down(board, ref, case):
+    """部品を付けた面が、ケースの中で下を向くか。"""
+    origin, u, v = (small(case)(*p) for p in (ORIGIN, (ORIGIN[0] + 1, ORIGIN[1]), (ORIGIN[0], ORIGIN[1] + 1)))
+    front = -cross(minus(u, origin), minus(v, origin))[2]
+    return (front < 0) != board.FindFootprintByReference(ref).IsFlipped()
+
+
+def outline(board, to_case):
+    """基板の外形を、ケースの座標の多角形で返す。"""
+    shape, out = pcbnew.SHAPE_POLY_SET(), pcbnew.SHAPE_POLY_SET()
+    board.GetBoardPolygonOutlines(shape, False)
+    out.NewOutline()
+    chain = shape.Outline(0)
+    for i in range(chain.PointCount()):
+        x, y = to_case(pcbnew.ToMM(chain.CPoint(i).x), pcbnew.ToMM(chain.CPoint(i).y))[:2]
+        out.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
+    return out
+
+
+def joints():
+    """左右と中央の接点が向き合うか、口の基板が左右の基板と重なるかを調べる。"""
+    link, port = load('link'), load('port')
+    for name, side in (('right', 1), ('left', -1)):
+        here, there = 'link@' + name, 'port@' + name
+        # 接点。磁石は、両方の足を上に向けたときだけ引き合う。どちらかが裏返ると、反発する。
+        check(faces_down(link, 'J1', here) and faces_down(port, 'J1', there), f'{name} の接点の足が、上を向いていない')
+        pin, hole = spots(link, 'J1', small(here)), spots(port, 'J1', small(there))
+        for n, (at, net) in pin.items():
+            other, far = min(((q, m) for q, m in hole.values()), key=lambda h: abs(h[0][1] - at[1]))
+            check(abs(other[1] - at[1]) < 0.01 and abs(other[2] - at[2]) < 0.01, f'{name} の接点の {n} 番 ({net}) と、向かいの {far} の位置がずれている')
+            check(net == far or (net, far) == ('VOUT', 'VDD'), f'{name} の接点の {n} 番 ({net}) が、{far} に当たる')
+        p, h = body(link, 'J1', small(here)), body(port, 'J1', small(there))
+        near(max(side * v for v in p[:2]), dims.centre_x, f'{name} の中央の接点の面の x')
+        near(min(side * v for v in h[:2]), dims.joint_x + dims.port_recess, f'{name} の左右の接点の面の x')
+        # 口の基板と左右の基板は、同じ名前のピンヘッダーでつなぐ。
+        board = load(name)
+        for ref in hands.LINKS:
+            a, b = spots(board, ref, hand), spots(port, ref, small(there))
+            for n in a:
+                check(math.dist(a[n][0][:2], b[n][0][:2]) < 0.01 and a[n][1] == b[n][1], f'{name} の {ref} の {n} 番 {a[n]} が、口の基板の {b[n]} と合わない')
+        # 接点の足とはんだは、左右の基板の切り欠きに入る。
+        edge, plate = outline(board, hand), outline(port, small(there))
+        for n, (at, _) in hole.items():
+            spot = pcbnew.VECTOR2I(pcbnew.FromMM(at[0]), pcbnew.FromMM(at[1]))
+            check(not edge.Contains(spot) and edge.Outline(0).Distance(spot) > pcbnew.FromMM(1.15), f'{name} の接点の足 {n} 番が、左右の基板に近い')
+        # 口の基板の下になる所に、裏に付ける部品や、足の出る穴が無い。
+        for fp in board.GetFootprints():
+            if fp.GetReference() in hands.LINKS:
+                continue
+            marks = [g.GetBoundingBox() for g in fp.GraphicalItems() if g.GetLayer() == pcbnew.B_CrtYd] + [p.GetBoundingBox() for p in fp.Pads() if p.IsOnLayer(pcbnew.B_Cu)]
+            for box in marks:
+                ends = [hand(pcbnew.ToMM(x), pcbnew.ToMM(y)) for x in (box.GetLeft(), box.GetRight()) for y in (box.GetTop(), box.GetBottom())]
+                xs, ys = sorted(e[0] for e in ends), sorted(e[1] for e in ends)
+                part = pcbnew.SHAPE_POLY_SET()
+                part.NewOutline()
+                for x, y in ((xs[0], ys[0]), (xs[-1], ys[0]), (xs[-1], ys[-1]), (xs[0], ys[-1])):
+                    part.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
+                part.BooleanIntersection(plate)
+                check(part.Area() == 0, f'{name} の {fp.GetReference()} が、口の基板に当たる')
+        print(f'{name}: 接点の面どうしの間は {min(side * v for v in h[:2]) - max(side * v for v in p[:2]):.2f} mm')
+    check(set(pins(port, 'R1').values()) == {'VDD', 'GND'}, '口の基板の R1 が、残った電気を抜かない')
+
+
 def fits():
-    """差し込み口・プラグ・つまみ・ボタンの位置を、ケースの穴に合わせて決めた値と比べる。"""
-    centre, plug = load('centre'), load('plug')
+    """差し込み口・つまみ・ボタンの位置を、ケースの穴に合わせて決めた値と比べる。"""
+    centre = load('centre')
     x0, x1, _, y1 = body(centre, 'U1', small('centre'))
     near((x0 + x1) / 2, MOUTH[0], '後ろの USB-C の口の中心の x')
     near(y1, MOUTH[1], '後ろの USB-C の口の先端の y')
-    for name, side in (('right', 1), ('left', -1)):
-        x0, x1, y0, y1 = body(load(name), 'J1', hand)
-        ends = [side * v for v in (x0, x1)]
-        p = body(plug, 'J1', small('plug@' + name))
-        tip = max(side * v for v in p[:2])
-        near((p[2] + p[3]) / 2, (y0 + y1) / 2, f'{name} のプラグと口の中心の y')
-        near(min(ends), dims.joint_x + 0.326, f'{name} の口の先端の x')
-        check(5.5 < tip - min(ends) < 6.5, f'{name} のプラグが口に {tip - min(ends):.2f} mm 入る')
-        print(f'{name}: プラグは口に {tip - min(ends):.2f} mm 入る')
     near(body(centre, 'SW1', small('centre'))[3], dims.switch_y + 5.15, '電源のつまみの先端の y')
     near(body(centre, 'SW2', small('centre'))[3], dims.main_reset_y + 3.15, 'リセットボタンの先端の y')
     # つまみを右へ寄せると、電源が入る。
@@ -227,6 +270,7 @@ def holes():
 
 
 leads()
+joints()
 fits()
 lands()
 holes()

@@ -7,7 +7,7 @@ import os
 import shutil
 
 import kicad
-from hands import EXPANDER, ROOT
+from hands import EXPANDER, ROOT, dims
 from sexpr import Q, child, children, dump, parse
 from xiao import XIAO, XIAO_BACK, XIAO_GPIO
 
@@ -149,25 +149,31 @@ def screw():
               (0, 0), 'F.Fab')
 
 
-def usb_plug():
-    """HRO の図面 (TYPE-C-31-G-10) から取った。プラグは +y を向き、先端は y = 10.75、基板の縁は y = 3.45 にある。"""
-    names = ['B2', 'A11', 'A10', 'B3', 'B5', 'A7', 'A6', 'A5', 'A4', 'B9', 'B12', 'A1']
-    body = [p for i, name in enumerate(names) for p in long_pads(name, (-2.75 + 0.5 * i, -2.25), (0.3, 1.8), (0, 0.5))]
-    body += [p for x in (-3.4, 3.4) for p in long_pads('SH', (x, -2.15), (0.5, 2), (0, 0.5))]
-    body += [pad('SH', 'smd', 'rect', (x, y), (1.5, 1.2), SMD_F) for x in (-4.55, 4.55) for y in (-0.35, 2.25)]
-    # 図面では (±1.5, 0.5) と (±1.8, 2.25) に 1.2 mm 角の端子がある。どれも本体の下に隠れ、こて先が届かない。
-    # 手はんだでは基板の裏から溶かし込めるように、それぞれの範囲の中に穴を開ける。
-    # ペーストは 2 つの穴の間に塗る。溶けたはんだが穴へ流れないように、間にレジストを 0.15 mm 残す。
-    for side in (-1, 1):
-        body.append(pad('SH', 'smd', 'rect', (1.65 * side, 1.375), (1.2, 1.25), SMD_F))
-        body.append(pad('SH', 'smd', 'rect', (1.65 * side, 1.375), (0.9, 2.25), ('F.Cu',)))
-        for x, y in ((1.5, 0.25), (1.8, 2.5)):
-            body.append(pad('SH', 'thru_hole', 'circle', (x * side, y), (1, 1), ('*.Cu', 'B.Mask'), 0.5))
-            body.append(pad('', 'smd', 'circle', (x * side, y), (0.7, 0.7), ('F.Mask',)))
-    body += rect(-4.125, -2.43, 4.125, 10.75, 'F.Fab', 0.1)
-    # 信号の端子のまわりは、両側の FFC のコネクターと近い。占有範囲を、部品の形に合わせて狭くする。
-    body += loop([(-4.4, -3.9), (4.4, -3.9), (4.4, -1.2), (5.55, -1.2), (5.55, 3.7), (4.4, 3.7), (4.4, 11), (-4.4, 11), (-4.4, 3.7), (-5.55, 3.7), (-5.55, -1.2), (-4.4, -1.2)], 'F.CrtYd', 0.05)
-    footprint('USB_C_Plug_HRO_TYPE-C-31-G-10', '基板の面に載せる USB-C プラグ (LCSC C5370430)', ['smd'], body, (0, -4.5), 'F.SilkS')
+def contact(side, model):
+    """Hong Cheng の図面 (HC-CX-PH254 / FH254、1x6PW) から取った、磁石付きの接点。ピン側と受け側で、足の位置と本体の外形は同じである。
+
+    原点は足の列の中心で、合わさる面は +y を向き、y = 5.65 にある。足は基板に差し、本体は基板の面に載せる。
+    """
+    body = [pad(str(i + 1), 'thru_hole', 'circle', (2.54 * i - 6.35, 0), (1.7, 1.7), HOLE, 1.0) for i in range(6)]
+    back, face = dims.contact_legs - dims.contact_body, dims.contact_legs
+    flange, nose, rim = dims.contact_w / 2, dims.contact_nose_w / 2, face - dims.contact_nose
+    shape = [(-flange, back), (flange, back), (flange, rim), (nose, rim), (nose, face), (-nose, face), (-nose, rim), (-flange, rim)]
+    body += loop(shape, 'F.Fab', 0.1) + [line((-6.35, -0.35), (6.35, -0.35), 'F.Fab', 0.1)]
+    body += loop([(-7.3, -0.5), (7.3, -0.5), (7.3, back - 0.1), (flange + 0.1, back - 0.1), (flange + 0.1, face + 0.1), (-flange - 0.1, face + 0.1),
+                  (-flange - 0.1, back - 0.1), (-7.3, back - 0.1)], 'F.CrtYd', 0.05)
+    footprint(f'Contact_HC-CX_{model}_1x06', f'磁石付きの接点 (Hong Cheng HC-CX、6 極、直角、{side})', ['through_hole'], body, (-8.6, -0.1), 'F.SilkS')
+
+
+def contacts():
+    contact('ピン側', 'PH254')
+    contact('受け側', 'FH254')
+
+
+def pin_pair():
+    """口の基板と左右の基板を重ねて、2.54 mm ピッチのピンヘッダーを通す穴。原点は 1 番の穴で、2 番は +x にある。"""
+    body = [pad(str(i + 1), 'thru_hole', 'roundrect' if i == 0 else 'circle', (2.54 * i, 0), (1.7, 1.7), HOLE, 1.0, 0.2 if i == 0 else None) for i in range(2)]
+    body += rect(-1.0, -1.0, 3.54, 1.0, 'F.CrtYd', 0.05) + rect(-1.27, -1.27, 3.81, 1.27, 'F.Fab', 0.1)
+    footprint('PinPair_P2.54mm', '重ねた 2 枚の基板に通す、2 本のピンヘッダーの穴', ['through_hole'], body, (1.27, 0), 'F.Fab')
 
 
 def slide():
@@ -239,8 +245,6 @@ def small_symbols():
         box_symbol('XC6206P182MR', 'U', '1.8 V の電源', [('3', 'VIN')], [('2', 'VOUT'), ('1', 'GND')]),
         box_symbol('MCP23017', 'U', 'I2C で読み書きする 16 本の端子', side(['VDD', 'RESET', 'SCL', 'SDA', 'INTA', 'INTB', 'A0', 'A1', 'A2', 'VSS']) + [('11', 'NC'), ('14', 'NC')],
                    side([f'GP{b}{i}' for b in 'AB' for i in range(8)])),
-        box_symbol('USB_C_Plug_12P', 'J', 'USB-C プラグ (12 端子)', [('A4', 'VBUS'), ('B9', 'VBUS'), ('A6', 'D+'), ('A7', 'D-'), ('A5', 'CC'), ('B5', 'VCONN')],
-                   [('A1', 'GND'), ('B12', 'GND'), ('SH', 'SHIELD'), ('A10', 'RX2-'), ('A11', 'RX2+'), ('B2', 'TX2+'), ('B3', 'TX2-')]),
         box_symbol('PMW3610DM-SUDU', 'U', 'マウス用センサー', [(str(i + 1), n) for i, n in enumerate(['+VCSEL', 'SDIO', 'SCLK', 'NC', 'NCS', 'VDDIO', 'NRESET', 'MOTION'])],
                    [(str(16 - i), n) for i, n in enumerate(['-VCSEL', 'XYLASER', 'VDD', 'CN', 'CP', 'GND', 'PASS_T', 'VCP'])]),
     ]
@@ -285,7 +289,7 @@ def symbol():
 def main():
     shutil.rmtree(PRETTY, ignore_errors=True)
     os.makedirs(PRETTY)
-    for make in (switch, xiao, screw, usb_plug, slide, tact, longer_parts, sensor, choc, symbol):
+    for make in (switch, xiao, screw, contacts, pin_pair, slide, tact, longer_parts, sensor, choc, symbol):
         make()
 
 

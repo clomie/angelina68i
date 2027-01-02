@@ -16,7 +16,7 @@ APP = kicad.start()
 import pcbnew  # noqa: E402
 
 import sexpr  # noqa: E402
-from hands import BACK, EXPANDERS, HANDS, PORT_TAB, ROOT, old_keys, to_board  # noqa: E402
+from hands import CHIP, HANDS, LINKS, ROOT, old_keys, port_to_case, to_board  # noqa: E402
 from xiao import XIAO_METAL  # noqa: E402
 
 MM = pcbnew.FromMM
@@ -93,8 +93,6 @@ def board_shape(spec):
     def box(w, h, x, y):
         return poly([to_board(x + sx * w / 2, y + sy * h / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     shape = poly([to_board(x, y) for x, y in rounded(spec['outline'])])
-    w, h, x, y = PORT_TAB
-    shape.BooleanAdd(box(w, h, spec['side'] * x, y))
     for notch in spec['notches']:
         shape.BooleanSubtract(box(*notch))
     return smooth(shape)
@@ -110,13 +108,15 @@ def placements(hand, spec):
         x, y, rot = *k['at'], k['rot']
         out[f'SW{k["num"]}'] = (x, y, rot, False)
         # ダイオードは、ソケットの端子 1 のすぐ手前に縦に置く。
-        dx, dy = spec.get('diode_at', {}).get(k['num'], (-7.35, 2.0))
+        dx, dy = -7.35, 2.0
         a = math.radians(rot)
         out[f'D{k["num"]}'] = (x + dx * math.cos(a) + dy * math.sin(a), y - dx * math.sin(a) + dy * math.cos(a), rot + 90, True)
     turn = 0 if side > 0 else 180
-    for ref, part in {**BACK, **EXPANDERS}.items():
-        x, y, rot = spec.get('moved', {}).get(ref, part[-1])
+    for ref, (x, y, rot) in (('U1', CHIP[-1]), ('C1', spec['cap_at'])):
         out[ref] = (*to_board(side * x, y), rot + turn, True)
+    for ref, (_, at) in LINKS.items():
+        # ピンヘッダーの穴は、口の基板の穴と重なる。口の基板は部品面が下を向くため、表から見ると前後が逆になる。
+        out[ref] = (*to_board(*port_to_case(side, *at)), turn, False)
     return out
 
 
@@ -275,10 +275,9 @@ def assemble(name, where, screws, shape, hide, centred=()):
 def build(hand):
     spec = HANDS[hand]
     board = assemble(hand, placements(hand, spec), [to_board(x, y) for x, y in spec['screws']], board_shape(spec),
-                     lambda ref: ref[0] == 'D' or ref in BACK, centred=EXPANDERS)
+                     lambda ref: ref[0] in 'DJC', centred=('U1',))
     side = spec['side']
-    text(board, f'angelina68i portable {spec["mark"]} rev 0.3', *to_board(side * 48.6, -57), pcbnew.F_SilkS, 1.2, 90)
-    text(board, 'FIT U1 OR U2, NOT BOTH', *to_board(side * 52.5, -57.5), pcbnew.B_SilkS, 1, 90)
+    text(board, f'angelina68i portable {spec["mark"]} rev 0.4', *to_board(side * 48.6, -57), pcbnew.F_SilkS, 1.2, 90)
     pcbnew.SaveBoard(board.GetFileName(), board, True)
     write_project(hand)
     return board

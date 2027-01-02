@@ -1,5 +1,4 @@
 """できた左右の基板のキーの位置・スイッチの穴・キーを読む IC の配線を、元のデータと比べる。KiCad 付属の Python で実行する。"""
-import itertools
 import math
 import os
 import sys
@@ -10,7 +9,7 @@ APP = kicad.start()
 
 import pcbnew  # noqa: E402
 
-from hands import EXPANDER, EXPANDERS, HANDS, OUTPUT_ONLY, ROOT, old_keys  # noqa: E402
+from hands import EXPANDER, HANDS, OUTPUT_ONLY, ROOT, old_keys  # noqa: E402
 
 # MX スイッチの足の位置。上から見て、キーの中心が原点、右が +x、手前が +y である。
 MX = {'1': (-3.81, -2.54), '2': (2.54, -5.08)}
@@ -91,12 +90,12 @@ def main():
         pins = HANDS[hand]['pins']
         # 住所の端子は、左右で違わないと、2 つの IC が同時に返事をする。
         fixed = {'VDD': 'VDD', 'RESET': 'VDD', 'VSS': 'GND', 'A1': 'GND', 'A2': 'GND', 'SCL': 'SCL', 'SDA': 'SDA', 'INTA': 'INT', 'A0': HANDS[hand]['address']}
-        for ref, (name, number) in itertools.product(EXPANDERS, EXPANDER.items()):
-            got, want = nets.get((ref, str(number)), ''), {**pins, **fixed}.get(name)
+        for name, number in EXPANDER.items():
+            got, want = nets.get(('U1', str(number)), ''), {**pins, **fixed}.get(name)
             if want is None and not got.startswith('unconnected') or want and got != want:
-                failed.append(f'{hand} {ref} {name}: {got} (期待は {want})')
+                failed.append(f'{hand} U1 {name}: {got} (期待は {want})')
             if name in OUTPUT_ONLY and got.startswith('COL'):
-                failed.append(f'{hand} {ref} {name}: 出力専用の端子に、読む側の {got} をつないでいる')
+                failed.append(f'{hand} U1 {name}: 出力専用の端子に、読む側の {got} をつないでいる')
     if len({h['address'] for h in HANDS.values()}) != len(HANDS):
         failed.append('左右の IC の住所が同じである')
     if seen != set(keys):
