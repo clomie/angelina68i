@@ -153,6 +153,7 @@ def contact(side, model):
     """Hong Cheng の図面 (HC-CX-PH254 / FH254、1x6PW) から取った、磁石付きの接点。ピン側と受け側で、足の位置と本体の外形は同じである。
 
     原点は足の列の中心で、合わさる面は +y を向き、y = 5.65 にある。足は基板に差し、本体は基板の面に載せる。
+    足の並びは前後が同じで、逆向きでも穴に入る。手ではんだ付けするときに間違えないように、本体を載せる側をコの字の線で囲む。
     """
     body = [pad(str(i + 1), 'thru_hole', 'circle', (2.54 * i - 6.35, 0), (1.7, 1.7), HOLE, 1.0) for i in range(6)]
     back, face = dims.contact_legs - dims.contact_body, dims.contact_legs
@@ -161,6 +162,8 @@ def contact(side, model):
     body += loop(shape, 'F.Fab', 0.1) + [line((-6.35, -0.35), (6.35, -0.35), 'F.Fab', 0.1)]
     body += loop([(-7.3, -0.5), (7.3, -0.5), (7.3, back - 0.1), (flange + 0.1, back - 0.1), (flange + 0.1, face + 0.1), (-flange - 0.1, face + 0.1),
                   (-flange - 0.1, back - 0.1), (-7.3, back - 0.1)], 'F.CrtYd', 0.05)
+    mark = [(-11.2, 2.5), (-11.2, back - 0.15), (11.2, back - 0.15), (11.2, 2.5)]
+    body += [line(a, b, 'F.SilkS', 0.15) for a, b in zip(mark, mark[1:])]
     footprint(f'Contact_HC-CX_{model}_1x06', f'磁石付きの接点 (Hong Cheng HC-CX、6 極、直角、{side})', ['through_hole'], body, (-8.6, -0.1), 'F.SilkS')
 
 

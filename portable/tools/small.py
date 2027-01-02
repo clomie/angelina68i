@@ -64,10 +64,10 @@ def ffc(value, nets, at, flip=False):
     return FFC[0], value, FFC[1], FFC[2], numbered(nets[::-1] if flip else nets, MP='GND'), at
 
 
-# 左右と中央をつなぐ、6 極の磁石付きの接点。並びは 1 番からで、合わさる相手の接点では逆の順になる。
+# 左右と中央をつなぐ、6 極の磁石付きの接点。手ではんだ付けする。並びは 1 番からで、合わさる相手の接点では逆の順になる。
 # 外したときに触れやすい両端は GND にする。
-PIN_SIDE = ('Connector_Generic:Conn_01x06', 'portable:Contact_HC-CX_PH254_1x06', 'C56314284')
-HOLE_SIDE = ('Connector_Generic:Conn_01x06', 'portable:Contact_HC-CX_FH254_1x06', 'C56314412')
+PIN_SIDE = ('Connector_Generic:Conn_01x06', 'portable:Contact_HC-CX_PH254_1x06', None)
+HOLE_SIDE = ('Connector_Generic:Conn_01x06', 'portable:Contact_HC-CX_FH254_1x06', None)
 HAND_PINS = ['GND', 'VOUT', 'INT', 'SDA', 'SCL', 'GND']
 
 

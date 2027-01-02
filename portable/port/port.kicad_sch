@@ -969,16 +969,6 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C56314412"
-			(at 50.8 50.8 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
 		(pin "1"
 			(uuid "e187e194-518b-5d08-b1b2-034568280860")
 		)

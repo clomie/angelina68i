@@ -1,6 +1,4 @@
 LCSC,フットプリント,値,部品,型番,店,URL,注意
-C56314284,,,磁石付きの接点 (6 極、直角、ピン側),HC-CX-PH254-1x6PW-4050B,JLCPCB,,付いて届く
-C56314412,,,磁石付きの接点 (6 極、直角、受け側),HC-CX-FH254-1x6PW-4040B,JLCPCB,,付いて届く
 C7519,,,静電気の保護 (SOT-23-6),USBLC6-2SC6,JLCPCB,,付いて届く
 C22808,,,抵抗 150 Ω 0603,0603WAF1500T5E,JLCPCB,,付いて届く
 C21190,,,抵抗 1 kΩ 0603,0603WAF1001T5E,JLCPCB,,付いて届く
@@ -17,6 +15,8 @@ C15127,,,電池と左右の電源を切り替えるトランジスター (SOT-23
 C8545,,,USB で電池をつなぐトランジスター (SOT-23),2N7002,JLCPCB,,付いて届く
 C22935,,,抵抗 1 MΩ 0603,0603WAF1004T5E,JLCPCB,,付いて届く
 C4190,,,抵抗 2.2 kΩ 0603,0603WAF2201T5E,JLCPCB,,付いて届く
+,Contact_HC-CX_PH254_1x06,,磁石付きの接点 (6 極、直角、ピン側),HC-CX-PH254-1x6PW-4050B,マルツ,https://www.marutsu.co.jp/pc/i/78938247/,接点の基板 2 枚に 1 個ずつ、合わせて 2 個買う。発送まで約 10 営業日。末尾に -E が付く型は形が違う
+,Contact_HC-CX_FH254_1x06,,磁石付きの接点 (6 極、直角、受け側),HC-CX-FH254-1x6PW-4040B,マルツ,https://www.marutsu.co.jp/pc/i/78938275/,口の基板 2 枚に 1 個ずつ、合わせて 2 個買う。発送まで約 10 営業日。末尾に -E が付く型は形が違う
 ,SW_MX_Hotswap,,MX スイッチ用ソケット,CPG151101S11-16,TALP KEYBOARD,https://shop.talpkeyboard.com/products/mx-kailh-pcbsocket-10,10 個入り
 ,D_SOD-123_Long,1N4148W,ダイオード (SOD-123),1N4148W,秋月電子,https://akizukidenshi.com/catalog/g/g116985/,40 個入り。基板の線のある側に、本体の線を合わせる
 ,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,1uF,コンデンサー 1 µF (2.0 x 1.25 mm),CL21B105KPFNNNE,秋月電子,https://akizukidenshi.com/catalog/g/g107549/,40 個入り。向きは無い。買えないときは、同じ大きさで 1 µF、10 V 以上の物を使う
@@ -28,6 +28,6 @@ C4190,,,抵抗 2.2 kΩ 0603,0603WAF2201T5E,JLCPCB,,付いて届く
 ,JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal,,電池用コネクター JST PH 2 極 (横型),S2B-PH-K-S,秋月電子,https://akizukidenshi.com/catalog/g/g112633/,
 ,PMW3610DM-SUDU,,トラックボールのセンサーとレンズ,PMW3610DM-SUDU + LM18-LSI,TALP KEYBOARD,https://shop.talpkeyboard.com/products/pmw3610dm-sudu-lm18-lsi,
 ,SW_ChocV2_Hotswap,,Choc 用ソケット,CPG135001S30,TALP KEYBOARD,https://shop.talpkeyboard.com/products/choc-kailh-pcbsocket-10,10 個入り
-,-,2,左右の接点の基板用の FFC、30 mm (0.5 mm ピッチ 6 極、両端の接点が同じ面),05-06-A-0030-A-4-06-4-T,共立エレショップ,https://eleshop.jp/shop/g/g4244119/,海外の倉庫から届く。両端の接点が反対の面にある D タイプは使えない
-,-,2,センサーとクリック用の FFC、76 mm (0.5 mm ピッチ 6 極、両端の接点が同じ面),05-06-A-0076-A-4-06-4-T,共立エレショップ,https://eleshop.jp/shop/g/g4244121/,海外の倉庫から届く。両端の接点が反対の面にある D タイプは使えない
+,-,2,左右の接点の基板用の FFC、30 mm (0.5 mm ピッチ 6 極、両端の接点が同じ面),05-06-A-0030-A-4-06-4-T,マルツ,https://www.marutsu.co.jp/pc/i/46064538/,発送まで約 5 営業日。両端の接点が反対の面にある D タイプは使えない
+,-,2,センサーとクリック用の FFC、76 mm (0.5 mm ピッチ 6 極、両端の接点が同じ面),05-06-A-0076-A-4-06-4-T,マルツ,https://www.marutsu.co.jp/pc/i/46064547/,発送まで約 5 営業日。両端の接点が反対の面にある D タイプは使えない
 ,-,1,保護回路付き LiPo 電池 (3.7 V)、PH 2 極のコネクター付き,,,,42 x 30 x 7 mm 以内。線は 100 mm 以上。国内で在庫のある店はまだ見つけていない。無くても、USB-C をつなげば動く

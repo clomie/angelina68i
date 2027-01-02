@@ -3,7 +3,7 @@ part "口の基板" {
   material "FR-4" (density: 1850 kg/m3)
   color "#3f6b57"
   bought
-  designation "口の基板 rev 0.4 (接点と細かい部品を実装した状態で発注。ピンヘッダーは手ではんだ付け)"
+  designation "口の基板 rev 0.4 (細かい部品を実装した状態で発注。磁石付きの接点とピンヘッダーは手ではんだ付け)"
   // 外形と部品の位置は、KiCad で設計した基板に合わせてある。原点は接点の足の列の中心で、部品面は +z である。ケースの中では下を向く。
   // why: 左右の基板の裏に重ねる。実装が要る部品をこの小さな基板だけに載せ、左右の大きい基板は実装を頼まずに済ませる。右手用と左手用は同じ基板で、左手では 180 度回して使う。
   use case = part("right-case.part")
@@ -11,7 +11,7 @@ part "口の基板" {
   sketch board_plan on xy { outline = polygon([[-3.3 mm, 14.8 mm], [2.776 mm, 14.8 mm], [2.776 mm, -17.3 mm], [-3.3 mm, -17.3 mm]], corner: [0.5 mm, 0.5 mm, 0.5 mm, 0.5 mm]) }
   board = extrude(board_plan, board_t, down: true)
   // 磁石付きの接点 (Hong Cheng HC-CX-FH254、6 極、直角、受け側)。足とはんだは、左右の基板の切り欠きに入る。
-  // 足は基板の穴を通り、はんだ付けする面から 1.65 mm 出る。rough: 足が本体から出る高さは図面で確かめていない。
+  // 足は部品面から 1.65 mm 下まで届き、厚さ 1.2 mm の基板の裏へ約 0.45 mm 出る。図面の値である。
   sketch leg_plan on xy(-1.65 mm) { legs = repeat(circle(d: 0.7 mm), at: [[0, 6.35 mm], [0, 3.81 mm], [0, 1.27 mm], [0, -1.27 mm], [0, -3.81 mm], [0, -6.35 mm]]) }
   legs_down = extrude(leg_plan, 3.65 mm)
   sketch arm_plan on yz(-1.65 mm) { arms = repeat(circle(d: 0.7 mm), at: [[6.35 mm, 2 mm], [3.81 mm, 2 mm], [1.27 mm, 2 mm], [-1.27 mm, 2 mm], [-3.81 mm, 2 mm], [-6.35 mm, 2 mm]]) }

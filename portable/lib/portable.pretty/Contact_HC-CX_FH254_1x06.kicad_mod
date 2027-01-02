@@ -214,4 +214,31 @@
 		)
 		(layer "F.CrtYd")
 	)
+	(fp_line
+		(start -11.2 2.5)
+		(end -11.2 1.5)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -11.2 1.5)
+		(end 11.2 1.5)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 11.2 1.5)
+		(end 11.2 2.5)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
 )
