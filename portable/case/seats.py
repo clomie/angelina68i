@@ -46,8 +46,8 @@ def side_case(s):
     return {
         **BASE,
         'dock': place((0, 0, 0), out, ACROSS),
-        'rear_magnet_seat': place((s * (joint_x + rear_len + 0.4), rear_y, rear_magnet_z), out, ACROSS),
-        'front_magnet_seat': place((s * (joint_x + front_len + 0.4), front_y, front_magnet_z), out, ACROSS),
+        'rear_magnet_seat': place((s * (joint_x + magnet_gap), magnet_ys[0], magnet_z), out, ACROSS),
+        'front_magnet_seat': place((s * (joint_x + magnet_gap), magnet_ys[1], magnet_z), out, ACROSS),
     }
 
 
@@ -80,10 +80,10 @@ centre_case = {
     'link_right': place((20, port_y, link_z), DOWN),
     'link_left': place((-20, port_y, link_z), DOWN, LEFT),
     # 磁石の N 極は z の向き。中央の磁石は左右の磁石と同じ向きにそろえる。逆に入れると左右と反発する
-    'magnet_a': place((joint_x + rear_len - magnet_t, rear_y, rear_magnet_z), RIGHT, ACROSS),
-    'magnet_b': place((joint_x + front_len - magnet_t, front_y, front_magnet_z), RIGHT, ACROSS),
-    'magnet_c': place((-joint_x - rear_len + magnet_t, rear_y, rear_magnet_z), LEFT, ACROSS),
-    'magnet_d_seat': place((-joint_x - front_len + magnet_t, front_y, front_magnet_z), LEFT, ACROSS),
+    'magnet_a': place((centre_x - magnet_depth, magnet_ys[0], magnet_z), RIGHT, ACROSS),
+    'magnet_b': place((centre_x - magnet_depth, magnet_ys[1], magnet_z), RIGHT, ACROSS),
+    'magnet_c': place((-centre_x + magnet_depth, magnet_ys[0], magnet_z), LEFT, ACROSS),
+    'magnet_d_seat': place((-centre_x + magnet_depth, magnet_ys[1], magnet_z), LEFT, ACROSS),
 }
 
 

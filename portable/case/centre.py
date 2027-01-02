@@ -3,6 +3,7 @@ from build123d import Axis, Plane, chamfer, fillet, mirror
 
 from base import drill, stand
 from dims import *  # noqa: F403
+from magnets import magnet_blocks, magnet_holes
 from outlines import CENTRE
 from rear import rear_openings
 from shapes import *  # noqa: F403
@@ -19,15 +20,14 @@ def both(shape):
 
 
 def tenons(part):
-    """左右へ差し込む突起。位置はこの突起で決まり、先端の磁石が引き寄せる。"""
+    """左右へ差し込む突起。位置はこの突起で決まり、合わさる面に埋めた磁石が引き寄せる。"""
     root = 25.224
     for s in (1, -1):
-        for y, width, low, length, corner, magnet_z in ((rear_y, rear_width, rear_low, rear_len, rear_corner, rear_magnet_z), (front_y, 7, front_low, front_len, 1, front_magnet_z)):
+        for y, width, low, length, corner in ((rear_y, rear_width, rear_low, rear_len, rear_corner), (front_y, 7, front_low, front_len, 1)):
             end = root + length + 2.65
             tenon = between_x(rect(width, key_high - low, (y, (low + key_high) / 2), corner=corner), s * root, s * end)
             tip = tenon.faces().sort_by(Axis.X)[-1 if s > 0 else 0]
-            tenon = chamfer(tip.edges(), 0.3)
-            part = add(part, cut(tenon, between_x(circle(magnet_hole, (y, magnet_z)), s * (end - magnet_t - 0.1), s * end)))
+            part = add(part, chamfer(tip.edges(), 0.3))
     # 突起の根元は力が集まるので丸める
     part = finish(part)
 
@@ -76,8 +76,10 @@ def centre_case():
     part = cut(part, between(low - main_posts - cup_posts, pcb_top, hold_z))
     part = cut(part, between(low - main_posts - cup_posts - hold_ribs, hold_z, 9.9))
     high = room - blocks - cross_wall - lid_posts - main_posts - cup_posts - hold_ribs - click_block - key_posts
-    part = cut(part, between(high - rear_beam, 9.9, 11.7))
-    part = cut(part, between(high - rear_beam - side_beams, 11.7, deck_z))
+    magnet_rooms = magnet_blocks(1, centre_x, -1) + magnet_blocks(-1, centre_x, -1)
+    part = cut(part, between(high - rear_beam - magnet_rooms, 9.9, 11.7))
+    part = cut(part, between(high - rear_beam - side_beams - magnet_rooms, 11.7, deck_z))
+    part = cut(part, magnet_holes(1, centre_x, -1), magnet_holes(-1, centre_x, -1))
 
     # ---- 基板とケーブルの場所
     # 傾けたセンサー基板 (幅 36.5 mm) が、側面の梁の間を下から通る

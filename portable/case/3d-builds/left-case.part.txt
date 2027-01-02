@@ -1,7 +1,7 @@
 partdown 3
 part "左手ケース" {
   // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
-  // 形の体積は 62381.41 mm3 である。
+  // 形の体積は 62609.99 mm3 である。
   material "PA12"
   color "#8f9190"
   made by print(process: "MJF")
@@ -66,11 +66,13 @@ part "左手ケース" {
   let rear_low = 3.6 mm
   let front_low = 4.5 mm
   let key_high = 15.2 mm
-  let magnet_d = 5 mm
+  let magnet_d = 6 mm
   let magnet_t = 3 mm
-  let magnet_hole = 5.25 mm
-  let rear_magnet_z = 9.4 mm
-  let front_magnet_z = 8 mm
+  let magnet_hole = 6.25 mm
+  let magnet_gap = 0.1 mm
+  let magnet_depth = 3.1 mm
+  let magnet_z = 14.1 mm
+  let magnet_wall = 1.2 mm
   let ball_y = -65 mm
   let ball_hole = 42.6 mm
   let click_z = 13.35 mm
@@ -95,6 +97,6 @@ part "左手ケース" {
   body = import("left_case.step")
   frame base = place(origin: [0 mm, 0 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
   frame dock = place(origin: [0 mm, 0 mm, 0 mm], z: [-1, 0, 0], x: [0, 1, 0])
-  frame rear_magnet_seat = place(origin: [-41.274 mm, -3.5 mm, 9.4 mm], z: [-1, 0, 0], x: [0, 1, 0])
-  frame front_magnet_seat = place(origin: [-33.274 mm, -89.2 mm, 8 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame rear_magnet_seat = place(origin: [-27.974 mm, -18 mm, 14.1 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame front_magnet_seat = place(origin: [-27.974 mm, -78 mm, 14.1 mm], z: [-1, 0, 0], x: [0, 1, 0])
 }

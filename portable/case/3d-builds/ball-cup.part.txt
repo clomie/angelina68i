@@ -66,11 +66,13 @@ part "ボール受け" {
   let rear_low = 3.6 mm
   let front_low = 4.5 mm
   let key_high = 15.2 mm
-  let magnet_d = 5 mm
+  let magnet_d = 6 mm
   let magnet_t = 3 mm
-  let magnet_hole = 5.25 mm
-  let rear_magnet_z = 9.4 mm
-  let front_magnet_z = 8 mm
+  let magnet_hole = 6.25 mm
+  let magnet_gap = 0.1 mm
+  let magnet_depth = 3.1 mm
+  let magnet_z = 14.1 mm
+  let magnet_wall = 1.2 mm
   let ball_y = -65 mm
   let ball_hole = 42.6 mm
   let click_z = 13.35 mm
