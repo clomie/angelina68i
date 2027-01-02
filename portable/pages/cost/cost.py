@@ -13,7 +13,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'output/pages/cost'
 OUT.mkdir(parents=True, exist_ok=True)
 YEN = 162.46
-# 見積もり画面の値 (5 枚)。170 x 132 mm の板の値段は、厚さが 1.2 mm でも 1.6 mm でも同じだった。100 x 100 mm 以内の板は、どれも 2 ドルである。
+# 見積もり画面の値 (5 枚、2027-01-02)。左右は、今の基板の大きさで、厚さ 1.6 mm のときに読んだ。170 x 132 mm の板では、厚さ 1.2 mm と 1.6 mm の値段が同じだったので、1.2 mm でも変わらないと見る。
+# 100 x 100 mm 以内の板は、どれも 2 ドルである。
 PCB = {'right': 13.80, 'left': 13.40, 'main': 2.0, 'link': 2.0, 'sensor': 2.0, 'click': 2.0}
 SHIPPING = 9.64
 # 個人で輸入するときは、代金の 6 割が 1 万円以下なら税がかからない。超えると、その 6 割に約 10 % がかかる。
