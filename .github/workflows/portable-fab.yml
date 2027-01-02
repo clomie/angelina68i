@@ -3,9 +3,9 @@ name: portable の発注用データ
 on:
   push:
     branches: [master]
-    paths: ['portable/**', '!portable/case/**', 'portable/case/dims.py', 'pcb/angelina_integrated.kicad_pcb', '.github/workflows/portable-fab.yml']
+    paths: ['portable/**', '!portable/case/**', '!portable/pages/**', 'portable/case/dims.py', 'pcb/angelina_integrated.kicad_pcb', '.github/workflows/portable-fab.yml']
   pull_request:
-    paths: ['portable/**', '!portable/case/**', 'portable/case/dims.py', 'pcb/angelina_integrated.kicad_pcb', '.github/workflows/portable-fab.yml']
+    paths: ['portable/**', '!portable/case/**', '!portable/pages/**', 'portable/case/dims.py', 'pcb/angelina_integrated.kicad_pcb', '.github/workflows/portable-fab.yml']
   workflow_dispatch:
 
 permissions:

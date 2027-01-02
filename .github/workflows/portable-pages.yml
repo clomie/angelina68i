@@ -1,0 +1,49 @@
+name: portable のページ
+
+on:
+  push:
+    branches: [master]
+    paths: ['portable/**', 'pcb/angelina_integrated.kicad_pcb', '.github/workflows/portable-pages.yml']
+  pull_request:
+    paths: ['portable/**', 'pcb/angelina_integrated.kicad_pcb', '.github/workflows/portable-pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container:
+      # 部品の 3D の形が要るため、それを含む full を使う。
+      image: kicad/kicad:10.0.9-full
+      options: --user root
+    steps:
+      - uses: actions/checkout@v7
+      # KiCad を初めて起動したときに作られる部品ライブラリの一覧を、先に置く。
+      - name: KiCad の準備
+        run: |
+          mkdir -p "$HOME/.config/kicad/10.0"
+          cp /usr/share/kicad/template/fp-lib-table /usr/share/kicad/template/sym-lib-table "$HOME/.config/kicad/10.0/"
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Python の準備
+        run: |
+          uv venv --python 3.13 portable/.venv
+          uv pip install --python portable/.venv/bin/python -r portable/pages/requirements.txt
+      - name: ページの書き出し
+        run: portable/pages/build.sh
+      - name: 失敗したときの KiCad の記録
+        if: failure()
+        run: cat portable/output/pages/work/kicad.log
+      - uses: actions/upload-artifact@v7
+        with:
+          name: portable-pages
+          path: |
+            portable/output/pages/
+            !portable/output/pages/work/
+          if-no-files-found: error
