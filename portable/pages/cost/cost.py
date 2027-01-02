@@ -169,8 +169,11 @@ extra = [
     {'item': 'ケース (ナイロン)', 'range': '約 11,000〜16,000 円', 'note': '樹脂かナイロンの、どちらか片方'},
     {'item': 'スイッチとキーキャップ 68 個', 'range': '約 7,000〜20,000 円', 'note': '推測。手持ちを使えば要らない'},
     {'item': '電池', 'range': '未定', 'note': '後から足す。国内で買える品はまだ見つけていない'},
-    {'item': 'ボール、ねじ、磁石、ゴム足', 'range': '未計算', 'note': ''},
-    {'item': '国内の店の送料、ケースの送料', 'range': '未計算', 'note': 'マルツは、税別 3,000 円以上で送料が無料になる。今の部品だけでは約 440 円足りない'}]
+    {'item': 'ねじ 46 本', 'range': '約 540 円', 'note': 'マルツで 3 種類を 50 本ずつ買う'},
+    {'item': '磁石 8 個', 'range': '110 円', 'note': 'ダイソーの直径 6 mm、厚さ 3 mm の 8 個入り'},
+    {'item': 'ボール、ゴム足', 'range': '未計算', 'note': ''},
+    {'item': '国内の店の送料', 'range': '約 550〜1,500 円', 'note': '無線モジュールと Choc V2 スイッチを TALP KEYBOARD で、ねじをマルツで買うと、秋月電子の 550 円だけになる'},
+    {'item': 'ケースの送料', 'range': '約 1,300〜1,600 円', 'note': 'JLC3DP から OCS か UPS で送る場合。DMM.make は送料無料'}]
 
 code = {'label': 'cost.py', 'value': pathlib.Path(__file__).read_text(), 'type': 'code', 'lang': 'python'}
 for name, rows, meta in (('options', options, [code]), ('boards', boards, [code]), ('items', items, [code]), ('parts', parts, [code]), ('shopping', shopping, [code]), ('extra', extra, [])):
