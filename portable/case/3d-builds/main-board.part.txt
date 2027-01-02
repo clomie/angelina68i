@@ -1,0 +1,66 @@
+partdown 3
+part "中央の主基板" {
+  material "FR-4" (density: 1850 kg/m3)
+  color "#3f6b57"
+  bought
+  designation "中央の主基板 rev 0.4 (裏の細かい部品と FFC のコネクターを実装した状態で発注。モジュール、電源スイッチ、リセットボタンは手ではんだ付け)"
+  // 外形、ねじ穴、部品の位置は、KiCad で設計した基板に合わせてある。座標はケースと同じ。
+  // MCU はこのキーボード全体で 1 つだけで、この基板に載せる無線モジュールである。
+  // why: 手ではんだ付けする部品は表に、実装を頼む部品は裏に付ける。FFC は、基板をケースに留めた後に底の側から差せる。
+  use case = part("right-case.part")
+  let top_z = case.main_top
+  // 手前の細い張り出しは、クリック基板への FFC が長さ 76 mm で届くようにするためにある。
+  sketch board_plan on xy(top_z) { outline = polygon([[-25.2 mm, -10 mm], [-20.2 mm, -10 mm], [-20.2 mm, -0.95 mm], [-10.2 mm, -0.95 mm], [-10.2 mm, -0.3 mm], [10.2 mm, -0.3 mm], [10.2 mm, -0.95 mm], [20.2 mm, -0.95 mm], [20.2 mm, -10 mm], [24.4 mm, -10 mm], [24.4 mm, -30.3 mm], [10 mm, -30.3 mm], [10 mm, -38.8 mm], [1.5 mm, -38.8 mm], [1.5 mm, -30.3 mm], [-25.2 mm, -30.3 mm]], corner: [0.5 mm, 0.5 mm, 0.5 mm, 0.3 mm, 0.3 mm, 0.3 mm, 0.3 mm, 0.5 mm, 0.5 mm, 0.5 mm, 1 mm, 1 mm, 1 mm, 1 mm, 1 mm, 1 mm]) }
+  board = extrude(board_plan, case.small_t, down: true)
+  screw_holes = hole(board.bottom, at: [[-22.2 mm, 18.4 mm], [22.2 mm, 18.4 mm], [21.4 mm, 28.2 mm]], d: 2.4 mm)
+  // モジュールの裏にある電池とリセットの端子を、裏からはんだ付けする穴。
+  back_holes = hole(board.bottom, at: [[-1.27 mm, 3.07 mm], [-4.45 mm, 8.78 mm]], d: 1 mm)
+  // 電源スイッチ (SK-12D11VG3)。つまみは切 (左) の位置で描く。右へ寄せると電源が入る。
+  sketch power_plan on board.top { outline = rect(8.7 mm, 4.3 mm, center: [case.main_switch_x, case.switch_y]) }
+  power_switch = extrude(power_plan, 3.6 mm)
+  sketch knob_plan on xy(top_z + case.knob_rise - 1 mm) { outline = rect(2 mm, 3 mm, center: [case.main_switch_x - 1 mm, case.switch_y + 3.65 mm]) }
+  power_knob = extrude(knob_plan, 2 mm)
+  // リセットボタン (THBP07-043CW)。後ろの面の丸い穴から、細い棒で押す。
+  sketch reset_plan on board.top { outline = rect(7.3 mm, 6 mm, center: [case.main_reset_x, case.main_reset_y - 0.65 mm]) }
+  reset_button = extrude(reset_plan, 4.3 mm)
+  sketch reset_tip_plan on xy(top_z + case.reset_rise - 0.75 mm) { outline = rect(3 mm, 0.8 mm, center: [case.main_reset_x, case.main_reset_y + 2.75 mm]) }
+  reset_tip = extrude(reset_tip_plan, 1.5 mm)
+  // FFC のコネクター 4 個。口は手前を向き、接点は基板の側にある。これはセンサー基板へ行く。
+  sketch sensor_link_plan on board.bottom { outline = rect(7.5 mm, 4 mm, center: [-10.25 mm, 20.1 mm]) }
+  sensor_link = extrude(sensor_link_plan, 2 mm)
+  sketch sensor_link_latch_plan on board.bottom { outline = rect(8.6 mm, 0.4 mm, center: [-10.25 mm, 22.3 mm]) }
+  sensor_link_latch = extrude(sensor_link_latch_plan, 2 mm)
+  // 右手とつなぐ接点の基板へ行く。
+  sketch right_link_plan on board.bottom { outline = rect(7.5 mm, 4 mm, center: [16.75 mm, 12.4 mm]) }
+  right_link = extrude(right_link_plan, 2 mm)
+  sketch right_link_latch_plan on board.bottom { outline = rect(8.6 mm, 0.4 mm, center: [16.75 mm, 14.6 mm]) }
+  right_link_latch = extrude(right_link_latch_plan, 2 mm)
+  // 左手とつなぐ接点の基板へ行く。
+  sketch left_link_plan on board.bottom { outline = rect(7.5 mm, 4 mm, center: [-16.75 mm, 12.4 mm]) }
+  left_link = extrude(left_link_plan, 2 mm)
+  sketch left_link_latch_plan on board.bottom { outline = rect(8.6 mm, 0.4 mm, center: [-16.75 mm, 14.6 mm]) }
+  left_link_latch = extrude(left_link_latch_plan, 2 mm)
+  // クリック基板へ行く。電池の電気もここを通る。
+  sketch click_link_plan on board.bottom { outline = rect(7.5 mm, 4 mm, center: [5.75 mm, 36.6 mm]) }
+  click_link = extrude(click_link_plan, 2 mm)
+  sketch click_link_latch_plan on board.bottom { outline = rect(8.6 mm, 0.4 mm, center: [5.75 mm, 38.8 mm]) }
+  click_link_latch = extrude(click_link_latch_plan, 2 mm)
+  // 電源を切り替えるトランジスター 3 個。USB-C をつないでいる間は、スイッチを切っていても電池がつながり、充電する。
+  // why: 手前の 1 個は左右の電源だけを切る。左右の IC が固まったときに、中央が電源を入れ直せるようにするためである。
+  sketch switch_chips_plan on board.bottom { chips = repeat(rect(2.4 mm, 2.9 mm), at: [[-0.4 mm, 9.4 mm], [4.6 mm, 3.9 mm], [4.6 mm, 8 mm]]) }
+  switch_chips = extrude(switch_chips_plan, 1.15 mm)
+  // 手前の方にある 4 個は、左右を外したときに外へ出るピンが短絡しても、電流を小さく抑えるための抵抗である。
+  sketch resistor_plan on board.bottom { chips = repeat(rect(1.6 mm, 0.8 mm), at: [[-0.4 mm, 12.4 mm], [0.6 mm, 6.2 mm], [4.6 mm, 10.8 mm], [4.6 mm, 12.5 mm], [4.6 mm, 14.2 mm], [12.2 mm, 18.6 mm], [12.2 mm, 20.6 mm], [-4.4 mm, 27.4 mm], [-4.4 mm, 29.2 mm]]) }
+  resistors = extrude(resistor_plan, 0.5 mm)
+  // 穴に通して裏ではんだ付けする足。why: 底板まで 2 mm しか無いため、裏へ 1 mm 出る所で切る。
+  sketch leg_plan on xy(top_z - case.small_t - 1 mm) {
+    thin = repeat(circle(d: 0.9 mm), at: [[16.6 mm, -2.75 mm], [14.6 mm, -2.75 mm], [12.6 mm, -2.75 mm], [-12.7 mm, -3.85 mm], [-17.7 mm, -3.85 mm]])
+    thick = repeat(circle(d: 1.3 mm), at: [[18.8 mm, -2.75 mm], [10.4 mm, -2.75 mm], [-11.7 mm, -6.35 mm], [-18.7 mm, -6.35 mm]])
+  }
+  legs = extrude(leg_plan, 1 mm + case.small_t)
+  color power_switch + power_knob + reset_tip + legs "#c9ccce"
+  color sensor_link + right_link + left_link + click_link "#ece7da"
+  color reset_button + switch_chips + resistors + sensor_link_latch + right_link_latch + left_link_latch + click_link_latch "#3a3d40"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seats = axis(screw_holes, at: board.bottom)
+}

@@ -1,0 +1,33 @@
+partdown 3
+part "クリック基板" {
+  material "FR-4" (density: 1850 kg/m3)
+  color "#3f6b57"
+  bought
+  designation "クリック基板 rev 0.4 (FFC のコネクターを実装した状態で発注。ソケット 2 個と電池のコネクターは手ではんだ付け)"
+  // 外形、ねじ穴、部品の位置は、KiCad で設計した基板に合わせてある。部品面は下を向く。
+  use case = part("centre-case.part")
+  use main_case = part("right-case.part")
+  sketch board_plan on xy(case.click_pcb) { outline = polygon([[37 mm, -122.4 mm], [37 mm, -115.8 mm], [31 mm, -106.6 mm], [20 mm, -106.6 mm], [20 mm, -94.9 mm], [-20 mm, -94.9 mm], [-20 mm, -106.6 mm], [-31 mm, -106.6 mm], [-37 mm, -115.8 mm], [-37 mm, -122.4 mm]], corner: [1 mm, 1 mm, 1 mm, 1 mm, 1 mm, 1 mm, 1 mm, 1 mm, 1 mm, 1 mm]) }
+  board = extrude(board_plan, main_case.small_t, down: true)
+  posts = hole(board.top, at: [[14.29 mm, -115 mm], [-14.29 mm, -115 mm]], d: 5 mm)
+  screw_holes = hole(board.bottom, at: [[-34 mm, 118 mm], [34 mm, 118 mm], [-1.75 mm, 100.4 mm]], d: 2.4 mm)
+  sketch socket_plan on board.bottom { sockets = repeat(rect(10 mm, 4.4 mm), at: [[16.79 mm, 109.8 mm], [-11.79 mm, 109.8 mm]]) }
+  sockets = extrude(socket_plan, 1.85 mm)
+  color sockets "#3a3d40"
+  // 主基板から来る FFC のコネクター。口は後ろを向き、接点は基板の側にある。
+  sketch link_plan on board.bottom { outline = rect(7.5 mm, 4 mm, center: [5.75 mm, 101.9 mm]) }
+  link = extrude(link_plan, 2 mm)
+  sketch link_latch_plan on board.bottom { outline = rect(8.6 mm, 0.4 mm, center: [5.75 mm, 99.7 mm]) }
+  link_latch = extrude(link_latch_plan, 2 mm)
+  color link "#ece7da"
+  color link_latch "#3a3d40"
+  // 電池のコネクター (JST PH 2 極、横型)。口は中央の側を向く。why: 反対の面に出る足がクリックキーの板に当たらないように、後ろの広い所に置いてある。
+  sketch battery_plan on board.bottom { outline = rect(7.6 mm, 5.9 mm, center: [-14.55 mm, 97.95 mm]) }
+  battery_socket = extrude(battery_plan, 4.8 mm)
+  color battery_socket "#ece7da"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seats = axis(posts, at: board.top, x: [1, 0, 0])
+  frame cap_seat_right = place(origin: [14.29 mm, -115 mm, case.click_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame cap_seat_left = place(origin: [-14.29 mm, -115 mm, case.click_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seats = axis(screw_holes, at: board.bottom)
+}

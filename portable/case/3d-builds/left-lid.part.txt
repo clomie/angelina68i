@@ -1,0 +1,15 @@
+partdown 3
+part "左手底板" {
+  // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
+  // 形の体積は 35544.93 mm3 である。
+  material "PA12"
+  color "#8f9190"
+  made by print(process: "MJF")
+  or made by print(process: "SLS")
+  or made by injection_mold, material "ABS"
+  body = import("left_lid.step")
+  frame base = place(origin: [0 mm, 0 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seats = place(body.near([-37 mm, -27 mm, 0 mm]), at: [[-39.2 mm, 27 mm], [-154.7 mm, 20.5 mm], [-157.2 mm, 52.5 mm], [-93.7 mm, 44 mm], [-56.2 mm, 65.5 mm], [-131.2 mm, 91.5 mm]])
+  frame edge_seats = place(body.near([-38.88 mm, -8.452174 mm, -11.71172 mm]), at: [[-43.2 mm, 1.101783 mm], [-64.2 mm, 1.101783 mm], [-116.7 mm, 1.101783 mm], [-185.4 mm, 30.473772 mm], [-185.4 mm, 73.224098 mm], [-98.2 mm, 107.122592 mm], [-73.2 mm, 117.181492 mm]])
+  frame pad_places = place(body.near([-32.4 mm, -17 mm, -10.782609 mm]), at: [[-36 mm, 9.699956 mm], [-180 mm, 5.676396 mm], [-180 mm, 89.165268 mm], [-57 mm, 111.294848 mm]])
+}

@@ -1,0 +1,11 @@
+partdown 3
+part "ボール 34 mm" {
+  material "Phenolic resin" (density: 1700 kg/m3)
+  color "#d9683f"
+  bought
+  designation "トラックボール用の球 34 mm"
+  param d = 34 mm in 34..34.4 mm "直径"
+  sketch half_plan on xz { half = path([0, -d / 2], arc([0, d / 2], through: [d / 2, 0])) }
+  ball = revolve(half_plan, axis: y)
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

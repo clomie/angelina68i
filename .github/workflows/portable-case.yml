@@ -1,0 +1,50 @@
+name: portable のケース
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - portable/case/**
+      - portable/tools/hands.py
+      - portable/tools/sexpr.py
+      - pcb/angelina_integrated.kicad_pcb
+      - .github/workflows/portable-case.yml
+  pull_request:
+    paths:
+      - portable/case/**
+      - portable/tools/hands.py
+      - portable/tools/sexpr.py
+      - pcb/angelina_integrated.kicad_pcb
+      - .github/workflows/portable-case.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  case:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: python:3.13-slim
+    steps:
+      - uses: actions/checkout@v7
+      # build123d は、画面を使わないときも表示用のライブラリを読み込む。
+      - name: build123d の準備
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq libexpat1 libgl1 libx11-6
+          pip install --root-user-action=ignore -r portable/case/requirements.txt
+      - name: STEP と STL の書き出し
+        run: python portable/case/build.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: portable-case
+          path: portable/output/case/
+          if-no-files-found: error
+      # 古くても STEP と STL は使えるので、失敗にはせず、実行結果のページに警告を出す。
+      - name: 3D Builds の控えとの比較
+        run: python portable/case/builds3d.py check || echo '::warning::3D Builds の控えが、今のコードと合っていない。更新の手順は portable/case/README.md にある。'

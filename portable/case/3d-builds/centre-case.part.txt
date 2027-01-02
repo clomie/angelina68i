@@ -1,0 +1,104 @@
+partdown 3
+part "中央ケース" {
+  // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
+  // 形の体積は 46787.49 mm3 である。
+  material "PA12"
+  color "#8f9190"
+  made by print(process: "MJF")
+  or made by print(process: "SLS")
+  or made by injection_mold, material "ABS"
+  let plate_t = 1.5 mm
+  let wall = 2 mm
+  let floor_t = 2 mm
+  let thin_floor = 1.2 mm
+  let pcb_z = 4.8 mm
+  let pcb_t = 1.6 mm
+  let small_t = 1.2 mm
+  let plate_rise = 5 mm
+  let rim_h = 7 mm
+  let deck_t = 1.8 mm
+  let well_wall = 1.6 mm
+  let key_gap = 1.4 mm
+  let soft_edge = 1.2 mm
+  let rebate = 1.2 mm
+  let pcb_top = 6.4 mm
+  let plate_top = 11.4 mm
+  let body_h = 18.4 mm
+  let deck_z = 16.6 mm
+  let contact_h = 4 mm
+  let contact_w = 24.66 mm
+  let contact_nose_w = 22.62 mm
+  let contact_nose = 2 mm
+  let contact_body = 4 mm
+  let contact_legs = 5.65 mm
+  let contact_pin = 1 mm
+  let port_y = -43 mm
+  let link_z = 3.6 mm
+  let port_z = 1.6 mm
+  let contact_play = 0.3 mm
+  let contact_reach = 0.4 mm
+  let link_shift = 2.2 mm
+  let port_recess = 0.1 mm
+  let chip_x = 42.1 mm
+  let chip_y = -63.5 mm
+  let port_shift = 2.1 mm
+  let main_top = 5.2 mm
+  let usb_z = 7.8 mm
+  let module_y = -9.1 mm
+  let switch_y = -2.75 mm
+  let main_switch_x = 14.6 mm
+  let knob_rise = 2.2 mm
+  let main_reset_y = -3.85 mm
+  let main_reset_x = -15.2 mm
+  let reset_rise = 2.55 mm
+  let joint_x = 27.874 mm
+  let centre_x = 27.724 mm
+  let slide = 0.25 mm
+  let rear_len = 13 mm
+  let front_len = 5 mm
+  let rear_y = -3.5 mm
+  let rear_width = 8.6 mm
+  let rear_corner = 2.2 mm
+  let front_y = -89.2 mm
+  let block_low = -3 mm
+  let rear_low = 3.6 mm
+  let front_low = 4.5 mm
+  let key_high = 15.2 mm
+  let magnet_d = 5 mm
+  let magnet_t = 3 mm
+  let magnet_hole = 5.25 mm
+  let rear_magnet_z = 9.4 mm
+  let front_magnet_z = 8 mm
+  let ball_y = -65 mm
+  let ball_hole = 42.6 mm
+  let click_z = 13.35 mm
+  let switch_cutout = 14 mm
+  let switch_plate_t = 1.2 mm
+  let switch_plate_rise = 2.2 mm
+  let click_low = 11.75 mm
+  let click_pcb = 11.15 mm
+  let ball_d = 34 mm
+  let ball_z = 19.4 mm
+  let bearing_d = 3 mm
+  let sensor_gap = 2.4 mm
+  let lens_h = 3.8 mm
+  let ring_h = 6.7 mm
+  let lens_seat_r = 19.4 mm
+  let mount = 23.2 mm
+  let lift = 15 mm
+  let front_low_z = 1.5 mm
+  let deep = -20 mm
+  let lid_screw = 10 mm
+  let battery_y = -33.5 mm
+  body = import("centre_case.step")
+  frame base = place(origin: [0 mm, 0 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame dock_right = place(origin: [0 mm, 0 mm, 0 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame dock_left = place(origin: [0 mm, 0 mm, 0 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame ball_axis = place(origin: [0 mm, -65 mm, 0 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame link_right = place(origin: [20 mm, -43 mm, 3.6 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame link_left = place(origin: [-20 mm, -43 mm, 3.6 mm], z: [0, 0, -1], x: [-1, 0, 0])
+  frame magnet_a = place(origin: [37.874 mm, -3.5 mm, 9.4 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame magnet_b = place(origin: [29.874 mm, -89.2 mm, 8 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame magnet_c = place(origin: [-37.874 mm, -3.5 mm, 9.4 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame magnet_d_seat = place(origin: [-29.874 mm, -89.2 mm, 8 mm], z: [-1, 0, 0], x: [0, 1, 0])
+}

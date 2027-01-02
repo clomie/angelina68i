@@ -1,0 +1,300 @@
+"""自作のフットプリントとシンボルを lib/ に書き出す。lib/portable.pretty は、中身を消してから書き直す。
+
+手はんだする表面実装の部品は、こて先を当てられるように銅を外側へ伸ばす。
+はんだペーストを塗る範囲は元の寸法のまま残し、JLCPCB での実装にも使えるようにする。
+"""
+import os
+import shutil
+
+import kicad
+from hands import EXPANDER, ROOT, dims
+from sexpr import Q, child, children, dump, parse
+from xiao import XIAO, XIAO_BACK, XIAO_GPIO
+
+LIB = os.path.join(ROOT, 'lib')
+PRETTY = os.path.join(LIB, 'portable.pretty')
+
+
+def text(kind, value, x, y, layer, size=1.0, hide=False):
+    effects = ['effects', ['font', ['size', size, size], ['thickness', size * 0.15]]]
+    if layer.startswith('B.'):
+        effects.append(['justify', 'mirror'])
+    node = ['property', Q(kind), Q(value), ['at', x, y, 0], ['layer', Q(layer)]]
+    if hide:
+        node.append(['hide', 'yes'])
+    return node + [effects]
+
+
+def line(a, b, layer, width):
+    return ['fp_line', ['start', *a], ['end', *b], ['stroke', ['width', width], ['type', 'solid']], ['layer', Q(layer)]]
+
+
+def loop(points, layer, width):
+    return [line(points[i], points[(i + 1) % len(points)], layer, width) for i in range(len(points))]
+
+
+def rect(x0, y0, x1, y1, layer, width):
+    return loop([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], layer, width)
+
+
+def pad(number, kind, shape, at, size, layers, drill=None, ratio=None):
+    node = ['pad', Q(number), kind, shape, ['at', *at], ['size', *size]]
+    if drill:
+        node.append(['drill', drill])
+    node.append(['layers', *[Q(x) for x in layers]])
+    if ratio is not None:
+        node.append(['roundrect_rratio', ratio])
+    return node
+
+
+def footprint(name, descr, attr, body, reference_at, reference_layer):
+    head = ['footprint', Q(name), ['version', '20240108'], ['generator', Q('portable')], ['layer', Q('F.Cu')],
+            ['descr', Q(descr)],
+            text('Reference', 'REF**', *reference_at, reference_layer, 0.8),
+            text('Value', name, 0, 0, 'F.Fab', 0.8, hide=True)]
+    if attr:
+        head.append(['attr', *attr])
+    path = os.path.join(PRETTY, name + '.kicad_mod')
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(dump(head + body) + '\n')
+
+
+def long_pads(number, at, size, grow, shape='rect', ratio=None):
+    """grow は (x, y) の伸ばす長さで、原点から遠い側へだけ伸ばす。はんだペーストの範囲は伸ばさない。"""
+    (x, y), (w, h), (gx, gy) = at, size, grow
+    moved = (x + (gx / 2 if x > 0 else -gx / 2), y + (gy / 2 if y > 0 else -gy / 2))
+    paste = pad('', 'smd', shape, at, size, ('F.Paste',), ratio=ratio)
+    # 角の丸みは、伸ばす前と同じ半径にする。
+    wide = (w + gx, h + gy)
+    return [pad(number, 'smd', shape, moved, wide, ('F.Cu', 'F.Mask'), ratio=ratio and ratio * min(w, h) / min(wide)), paste]
+
+
+def longer(lib, name, grow, silk=()):
+    """KiCad 標準のフットプリントから、端子を x の方向に grow だけ伸ばしたものを作る。silk は代わりに印刷する線である。"""
+    source = parse(open(os.path.join(kicad.FOOTPRINTS, lib + '.pretty', name + '.kicad_mod'), encoding='utf-8').read())
+    body, reach = [], 0
+    for p in children(source, 'pad'):
+        at, size = ([float(v) for v in child(p, key)[1:3]] for key in ('at', 'size'))
+        reach = max(reach, abs(at[0]) + size[0] / 2 + grow)
+        body += long_pads(str(p[1]), at, size, (grow, 0), 'roundrect', float(child(p, 'roundrect_rratio')[1]))
+    tall = 0
+    for key in ('fp_line', 'fp_rect', 'fp_poly'):
+        for g in children(source, key):
+            layer = child(g, 'layer')[1]
+            if layer == 'F.CrtYd':
+                tall = max(tall, *(abs(float(child(g, end)[2])) for end in ('start', 'end')))
+            elif layer == 'F.Fab' or not silk:
+                body.append([x for x in g if x[0] != 'uuid'])
+    reach = round(reach + 0.25, 2)
+    body += list(silk) + rect(-reach, -tall, reach, tall, 'F.CrtYd', 0.05)
+    body += [[x for x in m if x[0] != 'uuid'] for m in children(source, 'model')]
+    footprint(name + '_Long', f'KiCad 標準の {name} の銅を、手はんだのために外側へ {grow} mm 伸ばしたもの', ['smd'], body, (0, -tall - 0.7), 'F.SilkS')
+
+
+def longer_parts():
+    # カソードの側 (端子 1) に線を引く。元の線は、伸ばした端子に重なる。
+    # これより長くすると、キーのソケットの角に近づきすぎる。
+    longer('Diode_SMD', 'D_SOD-123', 0.35, [line((-2.7, -0.7), (-2.7, 0.7), 'F.SilkS', 0.2)] +
+           [line((-1.0, y), (1.0, y), 'F.SilkS', 0.12) for y in (-1.02, 1.02)])
+
+
+SMD_B = ('B.Cu', 'B.Paste', 'B.Mask')
+SMD_F = ('F.Cu', 'F.Paste', 'F.Mask')
+HOLE = ('*.Cu', '*.Mask')
+
+
+def switch():
+    """MX スイッチは表から差し、ソケットは裏に付ける。端子の位置は今の基板の CherryMX_Hotswap と同じである。"""
+    body = [
+        pad('', 'np_thru_hole', 'circle', (0, 0), (4.1, 4.1), HOLE, 4.1),
+        pad('', 'np_thru_hole', 'circle', (-5.08, 0), (1.9, 1.9), HOLE, 1.9),
+        pad('', 'np_thru_hole', 'circle', (5.08, 0), (1.9, 1.9), HOLE, 1.9),
+        pad('', 'np_thru_hole', 'circle', (-3.81, -2.54), (3, 3), HOLE, 3),
+        pad('', 'np_thru_hole', 'circle', (2.54, -5.08), (3, 3), HOLE, 3),
+        pad('1', 'smd', 'rect', (-7, -2.58), (2.3, 2), SMD_B),
+        pad('2', 'smd', 'rect', (5.7, -5.12), (2.3, 2), SMD_B),
+    ]
+    body += rect(-7, -7, 7, 7, 'F.CrtYd', 0.05) + rect(-7, -7, 7, 7, 'F.Fab', 0.1)
+    socket = [(-6, -4.7), (-4, -6.7), (4.7, -6.7), (4.7, -3), (-0.3, -3), (-2.5, -1), (-6, -1)]
+    body += loop(socket, 'B.Fab', 0.1)
+    body += loop([(-8.4, -3.8), (-6.3, -3.8), (-6.3, -7), (7.1, -7), (7.1, -2.7), (0, -2.7), (-2.3, -0.75), (-6.3, -0.75),
+                  (-6.3, -1.3), (-8.4, -1.3)], 'B.CrtYd', 0.05)
+    body += [line((0, -2.85), (4.4, -2.85), 'B.SilkS', 0.12)]
+    footprint('SW_MX_Hotswap', 'MX スイッチ用の抜き差しできるソケット (Kailh CPG151101S11 と同じ寸法、裏面に実装)', ['smd'], body,
+              (0, 6), 'F.SilkS')
+
+
+def xiao():
+    """USB-C の口は +x を向く。電池とリセットの端子はモジュールの裏にあるため、穴を通して基板の裏からはんだ付けする。"""
+    front = ['D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6']
+    back = ['D7', 'D8', 'D9', 'D10', '3V3', 'GND', 'VBUS']
+    # 端子は、モジュールの裏に出ている穴の輪 (中心から半径 0.75 mm) を覆う長さにして、別の配線が輪の下を通らないようにする。
+    body = [pad(str(XIAO[name]), 'smd', 'roundrect', (7.62 - 2.54 * i, -8.225), (0.95, 2.65), SMD_F, ratio=0.2) for i, name in enumerate(front)]
+    body += [pad(str(XIAO[name]), 'smd', 'roundrect', (-7.62 + 2.54 * i, 8.225), (0.95, 2.65), SMD_F, ratio=0.2) for i, name in enumerate(back)]
+    body += [pad(str(XIAO[name]), 'thru_hole', 'circle', at, (1.6, 1.6), HOLE, 1.0) for name, at in XIAO_BACK.items()]
+    body += rect(-10.48, -8.9, 10.48, 8.9, 'F.Fab', 0.1) + rect(4.4, -4.5, 11.8, 4.5, 'F.Fab', 0.1)
+    # 横の端子の先は、電源スイッチの金具の端子と前後に互い違いになる。占有範囲は、モジュールの本体に合わせる。
+    body += rect(-10.6, -9.1, 11.9, 9.1, 'F.CrtYd', 0.05)
+    body += [line((-10.6, -9), (-8.4, -9), 'F.SilkS', 0.12), line((-10.6, -9), (-10.6, 9), 'F.SilkS', 0.12),
+             line((-10.6, 9), (-8.4, 9), 'F.SilkS', 0.12)]
+    footprint('XIAO_nRF52840', 'Seeed Studio XIAO nRF52840 を基板の表に手ではんだ付けする', ['smd'], body, (-3, 0), 'F.SilkS')
+
+
+def screw():
+    body = [pad('', 'np_thru_hole', 'circle', (0, 0), (2.4, 2.4), HOLE, 2.4)]
+    for layer in ('F.CrtYd', 'B.CrtYd'):
+        body.append(['fp_circle', ['center', 0, 0], ['end', 2.5, 0], ['stroke', ['width', 0.05], ['type', 'solid']],
+                     ['fill', 'no'], ['layer', Q(layer)]])
+    footprint('ScrewHole_2.4mm', '基板をケースの柱に留める M2 ねじの穴', ['exclude_from_pos_files', 'exclude_from_bom'], body,
+              (0, 0), 'F.Fab')
+
+
+def contact(side, model):
+    """Hong Cheng の図面 (HC-CX-PH254 / FH254、1x6PW) から取った、磁石付きの接点。ピン側と受け側で、足の位置と本体の外形は同じである。
+
+    原点は足の列の中心で、合わさる面は +y を向き、y = 5.65 にある。足は基板に差し、本体は基板の面に載せる。
+    足の並びは前後が同じで、逆向きでも穴に入る。手ではんだ付けするときに間違えないように、本体を載せる側をコの字の線で囲む。
+    """
+    body = [pad(str(i + 1), 'thru_hole', 'circle', (2.54 * i - 6.35, 0), (1.7, 1.7), HOLE, 1.0) for i in range(6)]
+    back, face = dims.contact_legs - dims.contact_body, dims.contact_legs
+    flange, nose, rim = dims.contact_w / 2, dims.contact_nose_w / 2, face - dims.contact_nose
+    shape = [(-flange, back), (flange, back), (flange, rim), (nose, rim), (nose, face), (-nose, face), (-nose, rim), (-flange, rim)]
+    body += loop(shape, 'F.Fab', 0.1) + [line((-6.35, -0.35), (6.35, -0.35), 'F.Fab', 0.1)]
+    body += loop([(-7.3, -0.5), (7.3, -0.5), (7.3, back - 0.1), (flange + 0.1, back - 0.1), (flange + 0.1, face + 0.1), (-flange - 0.1, face + 0.1),
+                  (-flange - 0.1, back - 0.1), (-7.3, back - 0.1)], 'F.CrtYd', 0.05)
+    mark = [(-11.2, 2.5), (-11.2, back - 0.15), (11.2, back - 0.15), (11.2, 2.5)]
+    body += [line(a, b, 'F.SilkS', 0.15) for a, b in zip(mark, mark[1:])]
+    footprint(f'Contact_HC-CX_{model}_1x06', f'磁石付きの接点 (Hong Cheng HC-CX、6 極、直角、{side})', ['through_hole'], body, (-8.6, -0.1), 'F.SilkS')
+
+
+def contacts():
+    contact('ピン側', 'PH254')
+    contact('受け側', 'FH254')
+
+
+def pin_pair():
+    """口の基板と左右の基板を重ねて、2.54 mm ピッチのピンヘッダーを通す穴。原点は 1 番の穴で、2 番は +x にある。"""
+    body = [pad(str(i + 1), 'thru_hole', 'roundrect' if i == 0 else 'circle', (2.54 * i, 0), (1.7, 1.7), HOLE, 1.0, 0.2 if i == 0 else None) for i in range(2)]
+    body += rect(-1.0, -1.0, 3.54, 1.0, 'F.CrtYd', 0.05) + rect(-1.27, -1.27, 3.81, 1.27, 'F.Fab', 0.1)
+    footprint('PinPair_P2.54mm', '重ねた 2 枚の基板に通す、2 本のピンヘッダーの穴', ['through_hole'], body, (1.27, 0), 'F.Fab')
+
+
+def slide():
+    """XiaMen JinBeili の図面 (SK-12D11VG3) から取った。原点は足の列の中心で、つまみは +y を向く。つまみを寄せた側の足が、中央の足とつながる。"""
+    body = [pad(str(i + 1), 'thru_hole', 'circle', (2 * i - 2, 0), (1.4, 1.4), HOLE, 0.8) for i in range(3)]
+    body += [pad('SH', 'thru_hole', 'circle', (x, 0), (1.9, 1.9), HOLE, 1.2) for x in (-4.2, 4.2)]
+    body += rect(-4.35, -2.15, 4.35, 2.15, 'F.Fab', 0.1) + rect(-2, 2.15, 2, 5.15, 'F.Fab', 0.1)
+    body += rect(-5.4, -2.4, 5.4, 2.4, 'F.CrtYd', 0.05)
+    footprint('SW_Slide_SK-12D11VG3', '横向きのスライドスイッチ SK-12D11VG3', ['through_hole'], body, (0, -3.2), 'F.SilkS')
+
+
+def tact():
+    """Zhejiang Jianfu の図面 (THBP07-043CW) から取った。原点は接点の足の列の中心で、ボタンは +y を向く。"""
+    body = [pad(n, 'thru_hole', 'circle', (x, 0), (1.5, 1.5), HOLE, 0.9) for n, x in (('1', -2.5), ('2', 2.5))]
+    # 金具の足 2 本。電気は通らず、押す力を受ける。
+    body += [pad('SH', 'thru_hole', 'circle', (x, -2.5), (2, 2), HOLE, 1.5) for x in (-3.5, 3.5)]
+    body += rect(-3.65, -3.65, 3.65, 2.35, 'F.Fab', 0.1) + rect(-1.5, 2.35, 1.5, 3.15, 'F.Fab', 0.1)
+    body += rect(-4.85, -3.9, 4.85, 2.6, 'F.CrtYd', 0.05)
+    footprint('SW_Tact_THBP07-043', '横から押すタクトスイッチ THBP07-043CW', ['through_hole'], body, (0, -4.6), 'F.SilkS')
+
+
+def sensor():
+    """PixArt の仕様書の図 5 から取った。原点は光学中心で、本体を基板の部品面から見た向きである。"""
+    body = [pad(str(i + 1), 'thru_hole', 'rect' if i == 0 else 'circle', (3.18 - 1.78 * i, -5.35), (1.15, 1.15), HOLE, 0.75) for i in range(8)]
+    body += [pad(str(i + 9), 'thru_hole', 'circle', (-10.17 + 1.78 * i, 5.35), (1.15, 1.15), HOLE, 0.75) for i in range(8)]
+    body += rect(-11.2, -4.35, 6.0, 4.35, 'Edge.Cuts', 0.1)
+    body += rect(-11.5, -5.05, 4.7, 5.05, 'F.Fab', 0.1) + rect(-11.75, -6.2, 4.95, 6.2, 'F.CrtYd', 0.05)
+    body += [line((-0.6, 0), (0.6, 0), 'F.Fab', 0.1), line((0, -0.6), (0, 0.6), 'F.Fab', 0.1)]
+    # 反対の面に付くレンズの底の範囲。
+    body += rect(-7.65, -4.13, 5.25, 4.13, 'B.Fab', 0.1)
+    footprint('PMW3610DM-SUDU', 'PixArt のマウス用センサー。基板の穴に落とし込み、反対の面にレンズ LM18-LSI を付ける', ['through_hole'], body, (8.2, 0), 'F.SilkS')
+
+
+def choc():
+    """Kailh の PG1353 とソケット CPG135001S30 の図面から取った。ソケットを付ける面から見た向きで、スイッチは反対の面から差す。"""
+    body = [pad('', 'np_thru_hole', 'circle', (0, 0), (5, 5), HOLE, 5), pad('', 'np_thru_hole', 'circle', (5, 5.15), (1.6, 1.6), HOLE, 1.6),
+            pad('', 'np_thru_hole', 'circle', (0, -5.9), (3, 3), HOLE, 3), pad('', 'np_thru_hole', 'circle', (-5, -3.8), (3, 3), HOLE, 3),
+            pad('1', 'smd', 'rect', (3.275, -5.95), (2.6, 2.6), SMD_F), pad('2', 'smd', 'rect', (-8.275, -3.75), (2.6, 2.6), SMD_F)]
+    body += loop([(-7.1, -5.5), (-2.4, -5.5), (-1.9, -7.4), (2.1, -7.4), (2.1, -4.4), (-1.5, -4.0), (-2.7, -2.1), (-7.1, -2.1)], 'F.Fab', 0.1)
+    body += rect(-7, -7, 7, 7, 'B.Fab', 0.1) + rect(-7.5, -7.5, 7.5, 7.5, 'B.CrtYd', 0.05)
+    body += loop([(-9.8, -5.75), (-2.65, -5.75), (-2.15, -7.55), (4.8, -7.55), (4.8, -4.4), (-1.3, -3.8), (-2.5, -1.85), (-9.8, -1.85)], 'F.CrtYd', 0.05)
+    footprint('SW_ChocV2_Hotswap', 'Kailh Choc V2 (PG1353) 用の抜き差しできるソケット CPG135001S30', ['smd'], body, (0, 4), 'F.SilkS')
+
+
+def box_symbol(name, reference, descr, left, right):
+    """四角い枠の左右に端子を並べたシンボルを作る。端子は (番号, 名前) で書き、None は間を空ける。"""
+    font = ['effects', ['font', ['size', 1.27, 1.27]]]
+
+    def prop(key, value, x, y, hide=False):
+        effects = ['effects', ['font', ['size', 1.27, 1.27]]]
+        if hide:
+            effects.append(['hide', 'yes'])
+        return ['property', Q(key), Q(value), ['at', x, y, 0], effects]
+
+    rows = max(len(left), len(right))
+    top = 2.54 * (rows // 2)
+    pins = [['pin', 'passive', 'line', ['at', x, top - 2.54 * i, angle], ['length', 2.54], ['name', Q(p[1]), font], ['number', Q(p[0]), font]]
+            for side, x, angle in ((left, -12.7, 0), (right, 12.7, 180)) for i, p in enumerate(side) if p]
+    box = ['rectangle', ['start', -10.16, top + 2.54], ['end', 10.16, top - 2.54 * rows], ['stroke', ['width', 0.254], ['type', 'default']], ['fill', ['type', 'background']]]
+    return ['symbol', Q(name), ['exclude_from_sim', 'no'], ['in_bom', 'yes'], ['on_board', 'yes'],
+            prop('Reference', reference, -10.16, top + 3.81), prop('Value', name, 0, top + 3.81), prop('Footprint', '', 0, 0, True), prop('Datasheet', '~', 0, 0, True),
+            prop('Description', descr, 0, 0, True), ['symbol', Q(name + '_0_1'), box], ['symbol', Q(name + '_1_1'), *pins]]
+
+
+def small_symbols():
+    side = lambda names: [(str(EXPANDER[n]), n) for n in names]  # noqa: E731
+    return [
+        box_symbol('USBLC6-2SC6', 'U', '静電気の保護', [('1', 'IO1'), ('2', 'GND'), ('3', 'IO2')], [('6', 'IO1'), ('5', 'VBUS'), ('4', 'IO2')]),
+        box_symbol('XC6206P182MR', 'U', '1.8 V の電源', [('3', 'VIN')], [('2', 'VOUT'), ('1', 'GND')]),
+        box_symbol('MCP23017', 'U', 'I2C で読み書きする 16 本の端子', side(['VDD', 'RESET', 'SCL', 'SDA', 'INTA', 'INTB', 'A0', 'A1', 'A2', 'VSS']) + [('11', 'NC'), ('14', 'NC')],
+                   side([f'GP{b}{i}' for b in 'AB' for i in range(8)])),
+        box_symbol('PMW3610DM-SUDU', 'U', 'マウス用センサー', [(str(i + 1), n) for i, n in enumerate(['+VCSEL', 'SDIO', 'SCLK', 'NC', 'NCS', 'VDDIO', 'NRESET', 'MOTION'])],
+                   [(str(16 - i), n) for i, n in enumerate(['-VCSEL', 'XYLASER', 'VDD', 'CN', 'CP', 'GND', 'PASS_T', 'VCP'])]),
+    ]
+
+
+def symbol():
+    def prop(key, value, x, y, hide=False):
+        effects = ['effects', ['font', ['size', 1.27, 1.27]]]
+        node = ['property', Q(key), Q(value), ['at', x, y, 0]]
+        if hide:
+            effects.append(['hide', 'yes'])
+        return node + [effects]
+
+    kind = {'3V3': 'power_out', 'GND': 'power_in', 'VBUS': 'passive', 'BAT+': 'passive', 'RST': 'input'}
+    left = ['D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6']
+    right = ['VBUS', 'GND', '3V3', 'D10', 'D9', 'D8', 'D7', 'BAT+', 'RST']
+    pins = []
+
+    def pin(name, x, y, angle):
+        label = f'{name}/{XIAO_GPIO[name]}' if name in XIAO_GPIO else name
+        font = ['effects', ['font', ['size', 1.27, 1.27]]]
+        pins.append(['pin', kind.get(name, 'bidirectional'), 'line', ['at', x, y, angle], ['length', 2.54],
+                     ['name', Q(label), font], ['number', Q(str(XIAO[name])), font]])
+
+    for i, name in enumerate(left):
+        pin(name, -17.78, 15.24 - 2.54 * i, 0)
+    for i, name in enumerate(right):
+        pin(name, 17.78, 15.24 - 2.54 * i, 180)
+    box = ['rectangle', ['start', -15.24, 17.78], ['end', 15.24, -7.62], ['stroke', ['width', 0.254], ['type', 'default']],
+           ['fill', ['type', 'background']]]
+    name = 'XIAO_nRF52840'
+    sym = ['symbol', Q(name), ['exclude_from_sim', 'no'], ['in_bom', 'yes'], ['on_board', 'yes'],
+           prop('Reference', 'U', -15.24, 19.05), prop('Value', name, 0, 19.05),
+           prop('Footprint', 'portable:XIAO_nRF52840', 0, 0, True),
+           prop('Datasheet', 'https://wiki.seeedstudio.com/XIAO_BLE/', 0, 0, True), prop('Description', 'Seeed Studio XIAO nRF52840', 0, 0, True),
+           ['symbol', Q(name + '_0_1'), box], ['symbol', Q(name + '_1_1'), *pins]]
+    lib = ['kicad_symbol_lib', ['version', '20241209'], ['generator', Q('portable')], sym, *small_symbols()]
+    with open(os.path.join(LIB, 'portable.kicad_sym'), 'w', encoding='utf-8') as f:
+        f.write(dump(lib) + '\n')
+
+
+def main():
+    shutil.rmtree(PRETTY, ignore_errors=True)
+    os.makedirs(PRETTY)
+    for make in (switch, xiao, screw, contacts, pin_pair, slide, tact, longer_parts, sensor, choc, symbol):
+        make()
+
+
+if __name__ == '__main__':
+    main()

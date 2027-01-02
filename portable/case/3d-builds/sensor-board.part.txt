@@ -1,0 +1,39 @@
+partdown 3
+part "センサー基板" {
+  material "FR-4" (density: 1850 kg/m3)
+  color "#3f6b57"
+  bought
+  designation "センサー基板 rev 0.4 (細かい部品と FFC のコネクターを実装した状態で発注。センサー PMW3610DM-SUDU は手ではんだ付け)"
+  // 原点はセンサーの光学中心。部品面は +z で、ボールと反対を向く。
+  use case = part("right-case.part")
+  let board_t = case.small_t
+  sketch board_plan on xy { outline = polygon([[-16.2 mm, 9.3 mm], [17.7 mm, 9.3 mm], [17.7 mm, -7.3 mm], [-16.2 mm, -7.3 mm]], corner: [0.8 mm, 0.8 mm, 0.8 mm, 0.8 mm]) - rect(17.2 mm, 8.7 mm, center: [2.6 mm, 0]) }
+  board = extrude(board_plan, board_t, down: true)
+  screw_holes = hole(board.top, at: [[-9.6 mm, 3.25 mm], [15.1 mm, 0.6 mm]], d: 2.4 mm)
+  // センサー本体は、基板の部品面から 1.65 mm 出る。
+  sketch chip_plan on xy { chip = rect(16.2 mm, 10.1 mm, center: [3.4 mm, 0]) }
+  sensor = extrude(chip_plan, 1.65 mm)
+  // 手ではんだ付けする 16 本の足。rough: 裏へ出る長さは仕様書の図から読んだ約 1.6 mm。
+  sketch leg_plan on xy(-board_t) { legs = repeat(circle(d: 0.8 mm), at: row(from: [-3.18 mm, 5.35 mm], to: [9.28 mm, 5.35 mm], count: 8)) + repeat(circle(d: 0.8 mm), at: row(from: [-2.29 mm, -5.35 mm], to: [10.17 mm, -5.35 mm], count: 8)) }
+  legs = extrude(leg_plan, 1.6 mm, down: true)
+  color sensor "#2f3234"
+  color legs "#c9ccce"
+  // 主基板へ行く FFC のコネクター。口は手前の下を向き、接点は基板の側にある。
+  sketch link_plan on board.top { outline = rect(7.5 mm, 4 mm, center: [-10.25 mm, -3.3 mm]) }
+  link = extrude(link_plan, 2 mm)
+  sketch link_latch_plan on board.top { outline = rect(8.6 mm, 0.4 mm, center: [-10.25 mm, -5.5 mm]) }
+  link_latch = extrude(link_latch_plan, 2 mm)
+  // 電源の部品、コンデンサー、抵抗。
+  sketch small_plan on board.top {
+    regulator = rect(2.4 mm, 2.9 mm, center: [-13.7 mm, 6.9 mm])
+    small_flat = repeat(rect(1.6 mm, 0.8 mm), at: [[-9.9 mm, 7.9 mm], [0.6 mm, 7.6 mm], [-14.2 mm, 4.3 mm], [7.3 mm, 7.6 mm], [13.45 mm, 4.3 mm], [3.95 mm, 7.6 mm]])
+    large_flat = repeat(rect(2 mm, 1.25 mm), at: [[14.2 mm, 7.4 mm], [-2.95 mm, 7.6 mm]])
+    upright = repeat(rect(0.8 mm, 1.6 mm), at: [[16.7 mm, -3.6 mm], [14.85 mm, -3.6 mm], [13 mm, -3.6 mm]])
+  }
+  small_parts = extrude(small_plan, 1.2 mm)
+  color link "#ece7da"
+  color small_parts + link_latch "#3a3d40"
+  // ケースの受けに当たる面 (部品の無い面)。
+  frame face = place(origin: [0, 0, -board_t], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seats = axis(screw_holes, at: board.top)
+}

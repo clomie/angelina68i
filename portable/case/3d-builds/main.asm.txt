@@ -1,0 +1,14 @@
+partdown 3
+assembly "3分割キーボード" {
+  use centre = assembly("centre.asm")
+  use right = assembly("right-hand.asm")
+  use left = assembly("left-hand.asm")
+  // 机の上に、今の angelina68i と同じ約 6.2 度の傾きで置く。
+  frame desk = place(origin: [0, 0, 14.056 mm], z: [0, -0.108059, 0.994144], x: [1, 0, 0])
+  joint stand = fixed(desk, centre.case.base, same_way: true)
+  // 左右は真横に引くと外れる。
+  joint pull_right = prismatic(centre.case.dock_right, right.case.dock, same_way: true, limit: 0..80 mm, at: 0 mm)
+  joint pull_left = prismatic(centre.case.dock_left, left.case.dock, same_way: true, limit: 0..80 mm, at: 0 mm)
+  pose joined = [pull_right: 0 mm, pull_left: 0 mm]
+  pose split = [pull_right: 80 mm, pull_left: 80 mm]
+}

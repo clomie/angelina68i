@@ -1,0 +1,1883 @@
+{
+ "title": "Build it",
+ "about": "印刷の注文、買う物、組み立ての手順",
+ "show": "build",
+ "format": "4.163",
+ "before": [
+  {
+   "title": "基板の発注データを確かめる",
+   "do": {
+    "tool": "laptop"
+   },
+   "note": "基板は 7 種類とも KiCad で設計してある。まだ発注も試作もしていない。\n左右の基板は厚さ 1.6 mm、ほかの基板は厚さ 1.2 mm で注文する。\n小さい基板 7 枚 (主基板、接点の基板 2 枚、口の基板 2 枚、センサー基板、クリック基板) は、1 枚の板に並べて注文し、細かい部品と FFC のコネクターの実装も頼む。\n左右の基板は、板だけを注文する。部品はすべて手ではんだ付けする。\n注文の画面で、部品の向きと位置を必ず見る。\n接点、モジュール、スイッチの高さを実物で測るまで、大きいケースを注文しない。"
+  },
+  {
+   "title": "スイッチ、モジュール、クリックキーを買って測る",
+   "do": {
+    "tool": "calipers",
+    "on": "all",
+    "scrap": [
+     "8.7 mm",
+     "4.3 mm",
+     "3.6 mm",
+     "ABS"
+    ]
+   },
+   "note": "次の寸法と違うときは、注文の前に模型を直す。\n電源スイッチ (SK-12D11VG3): 本体は幅 8.7 mm、奥行き 4.3 mm、高さ 3.6 mm。つまみの中心は基板の上面から 2.2 mm。\nリセットボタン (THBP07-043CW): 高さ 4.3 mm。ボタンの中心は基板の上面から約 2.6 mm。\n無線モジュールの USB-C の口: 中心が、モジュールの板の裏面から 2.6 mm。\n磁石付きの接点 (基板に付ける前に測る): 本体の厚み 4.0 mm、つばの幅 24.7 mm、つばより先の幅 22.6 mm。ピン側と受け側を向かい合わせて、引き合うことと導通することも確かめる。\nキーを読む IC (MCP23017-E/SP): 奥まで差したときの高さが、基板の裏面から 5.1 mm 以内。\n電池: 線を除いて 42 × 30 mm、厚さ 7 mm 以内。これより長い物は、薄くても FFC の通り道をふさぐ。線の長さは 100 mm 以上にする。底板を開けたまま差すため、閉めたときの道のりより長くする。国内で在庫のある店は、まだ見つけていない。\nクリック用に、Kailh Choc V2 のスイッチ 2 個と、Tai-Hao THT の 1.5u キーキャップ (MX 軸用) 2 個を買う。THT には Choc V1 用もあるので、間違えない。\n板の上面からキーキャップの上面までは、公開されている寸法から {centre.click_left.top as length} と計算してある。付けた高さがこれより 0.5 mm を超えて違うときだけ、模型を直す。\nスイッチのつばの下面からつめまでの高さも測る。模型の板は、つめが掛かる所の厚さを {centre.click_switches.plate_t as length} にしてある。測った高さのほうが小さいと、つめが掛からない。"
+  },
+  {
+   "title": "中央の基板をつなぐ FFC を買う",
+   "do": {
+    "tool": "laptop"
+   },
+   "note": "中央の基板どうしは、差すだけでつながる平たいケーブル (FFC) でつなぐ。\n0.5 mm ピッチ、6 極で、両端の接点が同じ面にある物 (A タイプ) を選ぶ。\n長さ 30 mm を 2 本、76 mm を 2 本使う。磁石付きの接点と一緒に、マルツへ頼む。\n接点が反対の面にある物 (D タイプ) は使えない。電源と信号が入れ替わり、部品を壊すことがある。\n届いたら、両端の金属の接点が同じ面にあることを目で確かめる。"
+  },
+  {
+   "title": "小さい部品だけ先に印刷を頼む",
+   "outsourced": true,
+   "do": {
+    "tool": "laptop"
+   },
+   "note": "ボール受けとボール押さえ輪を先に注文する。\nボールが軽く回るか、センサー基板とレンズが収まるかを確かめる。\n合わなければ寸法を直し、この 2 点だけを刷り直す。\n合ってから、残りのケースを注文する。"
+  }
+ ],
+ "buy": [
+  {
+   "name": "マウス用センサー PixArt PMW3610DM-SUDU",
+   "note": "センサー基板に手ではんだ付けする。レンズ LM18-LSI と組で売っている店もある",
+   "count": 1
+  },
+  {
+   "name": "Kailh Choc V2 用ソケット CPG135001S30",
+   "note": "クリック基板に手ではんだ付けする",
+   "count": 2
+  },
+  {
+   "name": "磁石付きの接点、ピン側 (6 極、直角)",
+   "note": "マルツ M7893-8247、型番 HC-CX-PH254-1x6PW-4050B。接点の基板に手ではんだ付けする。末尾に -E が付く型は形が違うので買わない",
+   "count": 2
+  },
+  {
+   "name": "磁石付きの接点、受け側 (6 極、直角)",
+   "note": "マルツ M7893-8275、型番 HC-CX-FH254-1x6PW-4040B。口の基板に手ではんだ付けする。末尾に -E が付く型は形が違うので買わない",
+   "count": 2
+  },
+  {
+   "name": "FFC 30 mm (0.5 mm ピッチ 6 極、両端の接点が同じ面)",
+   "note": "マルツ M4606-4538、型番 05-06-A-0030-A-4-06-4-T。主基板と左右の接点の基板をつなぐ",
+   "count": 2
+  },
+  {
+   "name": "FFC 76 mm (0.5 mm ピッチ 6 極、両端の接点が同じ面)",
+   "note": "マルツ M4606-4547、型番 05-06-A-0076-A-4-06-4-T。主基板とセンサー基板、クリック基板をつなぐ",
+   "count": 2
+  },
+  {
+   "name": "手ではんだ付けする小さな部品",
+   "note": "ダイオード、1 µF のコンデンサー、キーを読む IC、ピンヘッダー、MX 用ソケット、電源スイッチ、リセットボタン、電池のコネクター。型番と店の一覧は、GitHub の portable/README.md にある",
+   "count": 1
+  },
+  {
+   "name": "2 液エポキシ接着剤 (5～10 分硬化)",
+   "note": "磁石を留める",
+   "count": 1
+  },
+  {
+   "name": "ポリイミドテープ、幅 10 mm",
+   "note": "主基板の裏を覆い、電池に触れないようにする",
+   "count": 1
+  },
+  {
+   "name": "薄い両面テープ、厚さ 0.2 mm 以下",
+   "note": "電池を中央の底板に貼る",
+   "count": 1
+  },
+  {
+   "name": "電子工作用のはんだ (やに入り)",
+   "count": 1
+  }
+ ],
+ "tools": [
+  "精密プラスドライバー (No.0 と No.1)",
+  "はんだごて",
+  "ニッパー",
+  "ピンセット",
+  "テスター",
+  "ノギス",
+  "油性ペン",
+  "やすり"
+ ],
+ "inputs": [
+  "2.2 mm <= centre.cup.sensor_gap <= 2.6 mm",
+  "-66 mm <= centre.case.ball_y <= -64 mm",
+  "12.8 mm <= centre.case.click_z <= 15 mm"
+ ],
+ "making": [
+  {
+   "parts": [
+    "centre-case.part",
+    "centre-lid.part",
+    "right-case.part",
+    "right-lid.part",
+    "left-case.part",
+    "left-lid.part",
+    "ball-cup.part",
+    "ball-ring.part"
+   ],
+   "inputs": [
+    "method = MJF print"
+   ],
+   "steps": [
+    {
+     "title": "印刷サービスに注文する",
+     "outsourced": true,
+     "do": "printer_3d",
+     "note": "GitHub Actions の「portable のケース」で作った STL を印刷サービスに送る。\n方式は MJF、材料はナイロン PA12 を選ぶ。\n色は、染めない灰色か黒を選ぶ。"
+    },
+    {
+     "title": "穴に残った粉を取り除く",
+     "do": {
+      "tool": "awl",
+      "does": "nothing",
+      "on": "holes"
+     },
+     "note": "ねじの下穴と磁石の穴に残った粉を、細い針で出す。\nスイッチを 1 個差し、穴のきつさを見る。\nきつい穴は、縁を細いやすりで少しずつ削る。"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "3 つのケースを合わせてみる",
+   "do": {
+    "tool": "dry_fit",
+    "on": [
+     "centre.case",
+     "right.case",
+     "left.case"
+    ]
+   },
+   "note": "中央ケースの突起を、左右のケースの溝に差す。\n軽い力で抜き差しできればよい。\nきついときは、突起の側面を紙やすりで少し削る。"
+  },
+  {
+   "title": "磁石を 2 個ずつ組にして印を付ける",
+   "show": [
+    "centre.magnets",
+    "right.magnets",
+    "left.magnets"
+   ],
+   "note": "磁石を飲み込むと腸を傷つける。子どもの手が届かない所で作業する。\n磁石を 2 個くっつけ、触れ合った面の両方に油性ペンで印を付ける。\nこれを 4 組作り、組ごとに分けて置く。\n1 個は中央ケースに、もう 1 個は左右のケースに使う。"
+  },
+  {
+   "title": "接着の前に磁石の向きを確かめる",
+   "show": [
+    "centre.magnets",
+    "right.magnets",
+    "left.magnets"
+   ],
+   "note": "向きを間違えて接着すると、左右のケースが中央から押し返される。\n接着剤を付けずに、組の 2 個を少し離して印の面どうしを向ける。\n引き合えば正しい。反発したら、印を消して付け直す。\n4 組とも確かめる。どちらの磁石も、印の面を外へ向けて入れる。"
+  },
+  {
+   "title": "中央ケースに磁石を接着する",
+   "note": "各組の 1 個を、突起の先の穴に接着する。\n印の面を外へ向け、突起の先から出ないように押し込む。\n固まるまで、ほかの磁石を近づけない。",
+   "moves": [
+    {
+     "add": [
+      "centre.magnets[0]",
+      "centre.magnets[1]"
+     ],
+     "on": "centre.case",
+     "from": "+x",
+     "by": "press",
+     "glue": true
+    },
+    {
+     "add": [
+      "centre.magnets[2]",
+      "centre.magnets[3]"
+     ],
+     "on": "centre.case",
+     "from": "-x",
+     "by": "press",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "左右のケースに磁石を接着する",
+   "note": "組の残りの 1 個を、向かい合う溝の奥の穴に入れる。\nここでも印の面を外へ向ける。\n接着剤を付ける前に、中央ケースの突起を近づけて引き合うことを確かめる。\n磁石を取り出して接着し、固まるまで中央ケースを離しておく。",
+   "moves": [
+    {
+     "add": "right.magnets",
+     "on": "right.case",
+     "from": "-x",
+     "by": "press",
+     "glue": true
+    },
+    {
+     "add": "left.magnets",
+     "on": "left.case",
+     "from": "+x",
+     "by": "press",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "左右の基板にダイオードとコンデンサーを付ける",
+   "show": [
+    "right.pcb",
+    "left.pcb"
+   ],
+   "do": [
+    {
+     "tool": "soldering_iron",
+     "on": "right.pcb.diodes.sides"
+    },
+    {
+     "tool": "soldering_iron",
+     "on": "right.pcb.cap.sides"
+    },
+    {
+     "tool": "soldering_iron",
+     "on": "left.pcb.diodes.sides"
+    },
+    {
+     "tool": "soldering_iron",
+     "on": "left.pcb.cap.sides"
+    }
+   ],
+   "note": "左右の基板は、板だけが届く。部品はすべて裏に、背の低い物から順に付ける。\nダイオードの本体の線を、基板に描いた線の側に合わせる。\n基板の端子は部品の外側まで長くしてある。片側に少しはんだを盛り、部品を載せて溶かし、反対側をはんだ付けする。\n1 µF のコンデンサーには向きが無い。"
+  },
+  {
+   "title": "接点の基板と口の基板に磁石付きの接点を付ける",
+   "show": [
+    "centre.link_right",
+    "centre.link_left",
+    "right.port",
+    "left.port"
+   ],
+   "do": [
+    {
+     "tool": "soldering_iron",
+     "on": "centre.link_right.legs_down.bottom"
+    },
+    {
+     "tool": "soldering_iron",
+     "on": "centre.link_left.legs_down.bottom"
+    },
+    {
+     "tool": "soldering_iron",
+     "on": "right.port.legs_down.bottom"
+    },
+    {
+     "tool": "soldering_iron",
+     "on": "left.port.legs_down.bottom"
+    }
+   ],
+   "note": "板をミシン目で折って分け、切り口の出っ張りを平らに削ってから付ける。\nピンが出ている方 (ピン側) を接点の基板 2 枚に、平らな方 (受け側) を口の基板 2 枚に付ける。\n細かい部品が付いている面に本体を載せ、コの字の白い線で囲んだ側から、基板の縁の外へ出す。\n逆向きでも穴に入るので注意する。逆向きや反対の面に付けると、左右とつながらない。\n反対の面ではんだ付けする。1 本だけ先に付け、本体の浮きと傾きを直してから、残りの 5 本を付ける。\n接点の磁石が、鉄を含むこて先を引き寄せる。こてを本体の側へ近づけない。長く温めない。"
+  },
+  {
+   "title": "左右の基板に口の基板を重ねる",
+   "moves": [
+    {
+     "add": "right.port",
+     "on": "right.pcb",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "up": [
+      0,
+      0.108059,
+      -0.994144
+     ]
+    },
+    {
+     "add": "left.port",
+     "on": "left.pcb",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ]
+    },
+    {
+     "tool": "soldering_iron",
+     "on": "joints"
+    }
+   ],
+   "note": "接点を付けた口の基板を使う。\n部品の無い面を、左右の基板の裏に密着させる。穴の並びが合う向きは 1 つだけで、接点の足は左右の基板の切り欠きに入る。\n2 ピンに切ったピンヘッダーを 3 か所に使う。長い足を、口の基板の側から両方の基板に通す。\nピンヘッダーの樹脂を口の基板から約 2 mm 浮かせ、左右の基板の表と、口の基板の部品の面の両方ではんだ付けする。\n冷めたら、口の基板の側に残った部分を、基板から 1.5 mm 以内の所で樹脂ごと切る。"
+  },
+  {
+   "title": "左右の基板に IC とソケットを付ける",
+   "show": [
+    "right.pcb",
+    "left.pcb",
+    "right.port",
+    "left.port"
+   ],
+   "do": [
+    {
+     "tool": "soldering_iron",
+     "on": "right.pcb.sockets.sides"
+    },
+    {
+     "tool": "soldering_iron",
+     "on": "left.pcb.sockets.sides"
+    }
+   ],
+   "note": "キーを読む IC を裏から差し、表ではんだ付けする。切り欠きのある側を基板の印に合わせる。\nIC のソケットは使わない。高くなって底板に当たる。\n表に出た IC の足は、基板から 1 mm の所で切る。\n最後に、スイッチのソケットをはんだ付けする。"
+  },
+  {
+   "title": "主基板にモジュール、スイッチ、ボタンを付ける",
+   "moves": [
+    {
+     "add": "centre.module",
+     "on": "centre.main_board",
+     "from": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "up": [
+      0,
+      -0.108059,
+      0.994144
+     ]
+    },
+    {
+     "tool": "soldering_iron",
+     "on": "joints"
+    }
+   ],
+   "note": "主基板は、裏に細かい部品と FFC のコネクター 4 個が付いて届く。\nモジュールは、付ける前に PC へつなぎ、単体で動くことを確かめる。\nUSB-C の口を基板の後ろの縁へ向けて表に載せ、両側の端子を表からはんだ付けする。\nモジュールの裏にある電池とリセットの端子は、基板の 2 つの穴を通して裏からはんだ付けする。\n次に、電源スイッチとリセットボタンを表から差し、裏ではんだ付けする。\n裏の部品にこてを当てない。\n裏に出た足は、基板から 1 mm の所で切る。真下に電池が来るので、長いと電池を刺すことがある。"
+  },
+  {
+   "title": "センサーとクリックの基板をはんだ付けする",
+   "show": [
+    "centre.sensor",
+    "centre.click_board"
+   ],
+   "do": [
+    {
+     "tool": "soldering_iron",
+     "on": "centre.sensor.legs.sides"
+    },
+    {
+     "tool": "soldering_iron",
+     "on": "centre.click_board.sockets.sides"
+    }
+   ],
+   "note": "センサー基板は、細かい部品と FFC のコネクターが付いた状態で届く。\nセンサーは、部品の付く面から基板の切り抜きへ落とし込む。1 番の足を、基板の四角い穴に合わせる。\n足 16 本を裏からはんだ付けする。1 本に 3 秒より長くこてを当てない。\nセンサーの穴の保護テープは、はがさない。やにの煙が中に入ると、写りが悪くなる。\nクリック基板には、ソケット 2 個と電池のコネクターを、FFC のコネクターと同じ面に付ける。\n電池のコネクターの口は、基板の中央へ向ける。"
+  },
+  {
+   "title": "机の上で基板を FFC でつなぐ",
+   "show": [
+    "centre.main_board",
+    "centre.link_right",
+    "centre.link_left",
+    "centre.sensor",
+    "centre.click_board"
+   ],
+   "do": {
+    "tool": "dry_fit",
+    "on": [
+     "centre.main_board",
+     "centre.link_right",
+     "centre.link_left",
+     "centre.sensor",
+     "centre.click_board"
+    ]
+   },
+   "note": "ケースに入れる前に、机の上で一度つないで試す。\n主基板は裏を上に、ほかの 4 枚は部品の付いた面を上にして置き、コネクターの口を向かい合わせる。\nコネクターの黒いふたを、基板と平行に引き出す。\nケーブルの接点を下 (基板の側) に向けて奥まで入れ、ふたを押し戻す。\n主基板の RIGHT と LEFT を、30 mm のケーブルで接点の基板につなぐ。\n接点の基板は、コネクターの付いた側の裏に RIGHT とある方が右手用、LEFT とある方が左手用である。\n主基板の SENSOR をセンサー基板に、CLICK をクリック基板に、76 mm のケーブルでつなぐ。\nケーブルをねじったり、折り返したりしない。"
+  },
+  {
+   "title": "電源を入れる前にテスターで調べる",
+   "show": [
+    "centre.main_board",
+    "centre.link_right",
+    "centre.link_left",
+    "centre.sensor",
+    "centre.click_board",
+    "right.pcb",
+    "left.pcb",
+    "right.port",
+    "left.port"
+   ],
+   "note": "3.3 V と GND が短絡したまま電源を入れると、モジュールが壊れることがある。\nFFC をつないだまま、主基板のモジュールの 3V3 と GND の端子の間が導通しないことを確かめる。\n左右の基板では、1 µF のコンデンサー C1 の両端が導通しないことを確かめる。口の基板にある 6 個の接点のうち、両端の 2 個が左右の基板の GND と導通することも確かめる。\n主基板の GND と、FFC でつないだ 4 枚の GND が導通することを確かめる。\nクリック基板の電池のコネクターで、+ と − の間が導通しないことを確かめる。\n導通する所があれば、ケーブルの向きと、はんだのつながりを見直す。"
+  },
+  {
+   "title": "ケースに入れる前に全体を試す",
+   "show": [
+    "centre.main_board",
+    "centre.module",
+    "centre.sensor",
+    "centre.click_board",
+    "centre.link_right",
+    "centre.link_left",
+    "right.pcb",
+    "left.pcb",
+    "right.port",
+    "left.port"
+   ],
+   "note": "電池はまだつながない。\n左右の基板も部品の付いた面を上にして置き、口の基板の接点に、接点の基板を 1 枚ずつ向かい合わせる。\n接点の基板の下に厚紙を敷いて高さをそろえ、ピンが接点に当たるまで軽く押し付ける。\n2 つの接点は磁石で引き合う。反発するときは、どちらかが基板の反対の面に付いている。\n中央のモジュールの USB-C の口を PC につなぎ、リセットボタンを素早く 2 回押す。\nPC に出るドライブへ、ファームウェアを書き込む。ファームウェアは、まだ作っていない。\n左右の各ソケットの 2 つの端子をピンセットでつなぎ、すべてのキーが反応するかを見る。\nクリックとセンサーも試す。センサーは赤外線のレーザーを使う。のぞき込まない。\n電源が入っている間は、接点の基板のピンに 3.3 V が出ている。金属を触れさせない。\n接点と FFC を付け外しするときは、先に USB-C のケーブルを抜く。\n試し終えたら、FFC をすべて外す。先に黒いふたを引き出し、それからケーブルを抜く。"
+  },
+  {
+   "title": "左右の基板をケースに入れる",
+   "note": "ケースを裏返し、柔らかい布の上に置く。\n部品の付いた面を上にして、基板を外側へ約 2.1 mm ずらして入れる。\n奥の柱に当たったら内側へ滑らせ、接点の先を内側の壁の窓に通す。",
+   "moves": [
+    {
+     "add": "right.pcb",
+     "on": "right.case",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "up": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "snap",
+     "slide": [
+      "2.1 mm",
+      0,
+      0
+     ]
+    },
+    {
+     "add": "left.pcb",
+     "on": "left.case",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "snap",
+     "slide": [
+      "-2.1 mm",
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "左右の底板をねじで留める",
+   "inputs": [
+    "right.screws.length = 10 mm",
+    "left.screws.length = 10 mm",
+    "right.edge_screws.length = 10 mm",
+    "left.edge_screws.length = 10 mm"
+   ],
+   "note": "左右のケースの中には、ケーブルも電池も無い。\n皿ねじは、縁の {right.edge_screws.count} 本にも内側の {right.screws.count} 本にも M2 × {right.screws.length as length} を使う (片側の本数)。\n内側のねじの頭は、底の面から最大で 11 mm 奥に入る。軸の太さが 4 mm 以下のドライバーを使う。\nすべてのねじを軽く入れてから、順に締める。\n樹脂のねじ山は壊れやすい。縁のねじは、頭が底板とそろったら止める。内側のねじは、頭が穴の奥に着いたら止める。",
+   "moves": [
+    {
+     "add": "right.lid",
+     "on": "right.case",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "up": [
+      0,
+      0.108059,
+      -0.994144
+     ]
+    },
+    {
+     "add": "left.lid",
+     "on": "left.case",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ]
+    },
+    {
+     "add": "right.screws",
+     "on": "right.lid",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "right.edge_screws",
+     "on": "right.lid",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "left.screws",
+     "on": "left.lid",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "left.edge_screws",
+     "on": "left.lid",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "スイッチを差す",
+   "note": "ケースを表に返し、平らな机に置く。\nスイッチの 2 本の足がまっすぐかを、1 個ずつ見る。\n足をソケットに合わせ、垂直に押し込む。",
+   "moves": [
+    {
+     "add": [
+      "right.switch_s0_100",
+      "right.switch_s0_125",
+      "right.switch_p10_100",
+      "right.switch_p10_125",
+      "right.switch_p40_100"
+     ],
+     "on": "right.case",
+     "from": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "up": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": [
+      "left.switch_n40_100",
+      "left.switch_n10_100",
+      "left.switch_n10_125",
+      "left.switch_s0_100",
+      "left.switch_s0_125",
+      "left.switch_s0_150",
+      "left.switch_s0_175"
+     ],
+     "on": "left.case",
+     "from": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "キーキャップを付ける",
+   "note": "左手の外側には 1.5u を 1 個と、1.75u を 2 個使う。\n1.25u は、右手に 3 個、左手に 3 個使う。\n残りはすべて 1u である。",
+   "moves": [
+    {
+     "add": [
+      "right.cap_s0_100",
+      "right.cap_s0_125",
+      "right.cap_p10_100",
+      "right.cap_p10_125",
+      "right.cap_p40_100"
+     ],
+     "on": "right.switch_s0_100",
+     "from": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": [
+      "left.cap_n40_100",
+      "left.cap_n10_100",
+      "left.cap_n10_125",
+      "left.cap_s0_100",
+      "left.cap_s0_125",
+      "left.cap_s0_150",
+      "left.cap_s0_175"
+     ],
+     "on": "left.switch_n40_100",
+     "from": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "左右にゴム足を貼る",
+   "note": "直径 12 mm、厚さ 1.5 mm のゴム足を、左右の底板に 4 枚ずつ貼る。\nケースの下の面は平らで、高さと傾きはケースで決まる。ゴム足は滑り止めである。\n厚さの違う物を混ぜない。",
+   "moves": [
+    {
+     "add": "right.pads",
+     "on": "right.lid",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "up": [
+      0,
+      0.108059,
+      -0.994144
+     ]
+    },
+    {
+     "add": "left.pads",
+     "on": "left.lid",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ボール受けに小球を押し込む",
+   "note": "支えの小球を、くぼみの中の 3 つの穴に押し込む。\n穴がゆるいときは、穴の底に接着剤を少しだけ付ける。\nボールに触れる面には、接着剤を付けない。",
+   "moves": [
+    {
+     "add": "centre.bearings[0]",
+     "on": "centre.cup",
+     "from": [
+      0,
+      -0.8499,
+      0.5269
+     ],
+     "up": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "by": "press"
+    },
+    {
+     "add": "centre.bearings[1]",
+     "on": "centre.cup",
+     "from": [
+      0.6824,
+      0.3252,
+      0.6546
+     ],
+     "by": "press"
+    },
+    {
+     "add": "centre.bearings[2]",
+     "on": "centre.cup",
+     "from": [
+      -0.6824,
+      0.3252,
+      0.6546
+     ],
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "レンズとセンサー基板を受けに留める",
+   "note": "センサーの穴の保護テープをはがし、レンズの 2 本のピンをセンサーの穴に差す。レンズの面に触れない。\n瞬間接着剤を使わない。レンズが変形する。\nレンズの底を受けの平らな台に当て、基板を 2 本の柱に載せる。\nM2 × {centre.sensor_screws.length as length} のなべねじを 2 本使う。\n最後に、センサー基板のコネクターへ 76 mm の FFC を差す。ケースに入れてからでは、口が奥まって差しにくい見込みである。",
+   "moves": [
+    {
+     "add": "centre.lens",
+     "on": "centre.cup",
+     "from": [
+      0,
+      -0.827,
+      -0.5621
+     ]
+    },
+    {
+     "add": "centre.sensor",
+     "on": "centre.cup",
+     "from": [
+      0,
+      -0.827,
+      -0.5621
+     ]
+    },
+    {
+     "add": "centre.sensor_screws",
+     "on": "centre.sensor",
+     "from": [
+      0,
+      -0.827,
+      -0.5621
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "クリック基板を中央ケースに留める",
+   "note": "中央ケースを裏返し、柔らかい布の上に置く。\n部品の付いた面を上にして、クリック基板を手前の柱に載せる。\nM2 × {centre.click_screws.length as length} のなべねじ {centre.click_screws.count} 本で留める。\n基板の後ろにある仕切りには、中央のすぐ右に切れ目がある。クリックの FFC と電池の線は、後でここを通す。",
+   "moves": [
+    {
+     "add": "centre.click_board",
+     "on": "centre.case",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "up": [
+      0,
+      0.108059,
+      -0.994144
+     ]
+    },
+    {
+     "add": "centre.click_screws",
+     "on": "centre.click_board",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "ボール受けを中央ケースに留める",
+   "note": "ボール受けを内側から穴に通す。\nセンサー基板を手前 (クリックキーの側) へ向ける。\nセンサーの FFC は、ボール受けの下へ出しておく。ボール受けは、接点の基板より先に入れる。\nM2 × {centre.cup_screws.length as length} のなべねじを 4 本使う。",
+   "moves": [
+    {
+     "add": "centre.cup",
+     "on": "centre.case",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ]
+    },
+    {
+     "add": "centre.cup_screws",
+     "on": "centre.cup",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "主基板を中央ケースに留める",
+   "note": "裏 (コネクターの付いた面) を上にして、基板を手前へ約 2.5 mm ずらして入れる。\n柱に当たったら後ろへ滑らせ、USB-C の口、電源のつまみ、リセットボタンを後ろの壁の穴に合わせる。\nM2 × {centre.main_screws.length as length} のなべねじを {centre.main_screws.count} 本使う。",
+   "moves": [
+    {
+     "add": "centre.main_board",
+     "on": "centre.case",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "up": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "snap",
+     "slide": [
+      0,
+      "-2.485 mm",
+      "-0.27 mm"
+     ]
+    },
+    {
+     "add": "centre.main_screws",
+     "on": "centre.main_board",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "接点の基板 2 枚を入れる",
+   "note": "主基板を留めた後に入れる。高さが主基板と重なるため、先に入れると主基板が通らない。\n2 枚は同じ形の基板で、FFC のコネクターの付く側だけが違う。\nコネクターの口が後ろ (主基板の側) を向き、接点が外を向く方を、それぞれ左右に入れる。逆にすると、左右のキーを読めない。\n部品の付いた面を、開いている底の側へ向ける。\n内側へ約 2.2 mm ずらし、傾けずに入れる。接点の面から 1 mm 出ているピンの先は、壁の内側の溝を通る。\n奥の板に当たったら外側へ滑らせて、接点の先を壁の窓に通す。\n図では、ピンを合体したときの縮んだ長さで描いてある。\nねじと接着剤を使わない。接点のつばが壁の内側で止まり、底板の柱が後ろと下から支える。",
+   "moves": [
+    {
+     "add": "centre.link_right",
+     "on": "centre.case",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "up": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "slide": [
+      "-2.2 mm",
+      0,
+      0
+     ]
+    },
+    {
+     "add": "centre.link_left",
+     "on": "centre.case",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "slide": [
+      "2.2 mm",
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "中央の基板を FFC でつなぐ",
+   "note": "30 mm のケーブル 2 本で、主基板の RIGHT と LEFT を左右の接点の基板につなぐ。\nセンサー基板に差しておいた 76 mm のケーブルを、主基板の SENSOR につなぐ。\nもう 1 本の 76 mm のケーブルで、主基板の CLICK とクリック基板をつなぐ。\nどのコネクターも、黒いふたを引き出し、接点を基板の側 (奥) に向けて奥まで入れ、ふたを押し戻す。\nどのケーブルも、ねじらず、折り返さず、まっすぐ前後に通す。\n長い 2 本はボール受けの下を通す。余った長さは、たるませたままにする。\nクリックのケーブルは、仕切りの切れ目を通す。",
+   "wires": [
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "15.5 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_right",
+      "-4.5 mm",
+      "-9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "16 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_right",
+      "-4 mm",
+      "-9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "16.5 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_right",
+      "-3.5 mm",
+      "-9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "17 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_right",
+      "-3 mm",
+      "-9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "17.5 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_right",
+      "-2.5 mm",
+      "-9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "18 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_right",
+      "-2 mm",
+      "-9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-18 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_left",
+      "-2 mm",
+      "9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-17.5 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_left",
+      "-2.5 mm",
+      "9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-17 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_left",
+      "-3 mm",
+      "9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-16.5 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_left",
+      "-3.5 mm",
+      "9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-16 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_left",
+      "-4 mm",
+      "9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-15.5 mm",
+      "-14.9 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.link_left",
+      "-4.5 mm",
+      "9.8 mm",
+      "0.95 mm"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-11.5 mm",
+      "-22.6 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.sensor",
+      "-11.5 mm",
+      "-5.8 mm",
+      "0.95 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "-11.5 mm",
+       "-50 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "-11.5 mm",
+       "-60 mm",
+       "-0.9 mm"
+      ],
+      [
+       "centre.case",
+       "-11.5 mm",
+       "-79.5 mm",
+       "-0.9 mm"
+      ]
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-11 mm",
+      "-22.6 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.sensor",
+      "-11 mm",
+      "-5.8 mm",
+      "0.95 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "-11 mm",
+       "-50 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "-11 mm",
+       "-60 mm",
+       "-0.9 mm"
+      ],
+      [
+       "centre.case",
+       "-11 mm",
+       "-79.5 mm",
+       "-0.9 mm"
+      ]
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-10.5 mm",
+      "-22.6 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.sensor",
+      "-10.5 mm",
+      "-5.8 mm",
+      "0.95 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "-10.5 mm",
+       "-50 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "-10.5 mm",
+       "-60 mm",
+       "-0.9 mm"
+      ],
+      [
+       "centre.case",
+       "-10.5 mm",
+       "-79.5 mm",
+       "-0.9 mm"
+      ]
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-10 mm",
+      "-22.6 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.sensor",
+      "-10 mm",
+      "-5.8 mm",
+      "0.95 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "-10 mm",
+       "-50 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "-10 mm",
+       "-60 mm",
+       "-0.9 mm"
+      ],
+      [
+       "centre.case",
+       "-10 mm",
+       "-79.5 mm",
+       "-0.9 mm"
+      ]
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-9.5 mm",
+      "-22.6 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.sensor",
+      "-9.5 mm",
+      "-5.8 mm",
+      "0.95 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "-9.5 mm",
+       "-50 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "-9.5 mm",
+       "-60 mm",
+       "-0.9 mm"
+      ],
+      [
+       "centre.case",
+       "-9.5 mm",
+       "-79.5 mm",
+       "-0.9 mm"
+      ]
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "-9 mm",
+      "-22.6 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.sensor",
+      "-9 mm",
+      "-5.8 mm",
+      "0.95 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "-9 mm",
+       "-50 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "-9 mm",
+       "-60 mm",
+       "-0.9 mm"
+      ],
+      [
+       "centre.case",
+       "-9 mm",
+       "-79.5 mm",
+       "-0.9 mm"
+      ]
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "4.5 mm",
+      "-39.1 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.click_board",
+      "4.5 mm",
+      "-99.4 mm",
+      "9 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "4.5 mm",
+       "-54 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "4.5 mm",
+       "-60 mm",
+       "-1 mm"
+      ],
+      [
+       "centre.case",
+       "4.5 mm",
+       "-80 mm",
+       "-0.8 mm"
+      ],
+      [
+       "centre.case",
+       "4.5 mm",
+       "-89.2 mm",
+       "-0.6 mm"
+      ],
+      [
+       "centre.case",
+       "4.5 mm",
+       "-91 mm",
+       "8.8 mm"
+      ]
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "5 mm",
+      "-39.1 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.click_board",
+      "5 mm",
+      "-99.4 mm",
+      "9 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "5 mm",
+       "-54 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "5 mm",
+       "-60 mm",
+       "-1 mm"
+      ],
+      [
+       "centre.case",
+       "5 mm",
+       "-80 mm",
+       "-0.8 mm"
+      ],
+      [
+       "centre.case",
+       "5 mm",
+       "-89.2 mm",
+       "-0.6 mm"
+      ],
+      [
+       "centre.case",
+       "5 mm",
+       "-91 mm",
+       "8.8 mm"
+      ]
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "5.5 mm",
+      "-39.1 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.click_board",
+      "5.5 mm",
+      "-99.4 mm",
+      "9 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "5.5 mm",
+       "-54 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "5.5 mm",
+       "-60 mm",
+       "-1 mm"
+      ],
+      [
+       "centre.case",
+       "5.5 mm",
+       "-80 mm",
+       "-0.8 mm"
+      ],
+      [
+       "centre.case",
+       "5.5 mm",
+       "-89.2 mm",
+       "-0.6 mm"
+      ],
+      [
+       "centre.case",
+       "5.5 mm",
+       "-91 mm",
+       "8.8 mm"
+      ]
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "6 mm",
+      "-39.1 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.click_board",
+      "6 mm",
+      "-99.4 mm",
+      "9 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "6 mm",
+       "-54 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "6 mm",
+       "-60 mm",
+       "-1 mm"
+      ],
+      [
+       "centre.case",
+       "6 mm",
+       "-80 mm",
+       "-0.8 mm"
+      ],
+      [
+       "centre.case",
+       "6 mm",
+       "-89.2 mm",
+       "-0.6 mm"
+      ],
+      [
+       "centre.case",
+       "6 mm",
+       "-91 mm",
+       "8.8 mm"
+      ]
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "6.5 mm",
+      "-39.1 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.click_board",
+      "6.5 mm",
+      "-99.4 mm",
+      "9 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "6.5 mm",
+       "-54 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "6.5 mm",
+       "-60 mm",
+       "-1 mm"
+      ],
+      [
+       "centre.case",
+       "6.5 mm",
+       "-80 mm",
+       "-0.8 mm"
+      ],
+      [
+       "centre.case",
+       "6.5 mm",
+       "-89.2 mm",
+       "-0.6 mm"
+      ],
+      [
+       "centre.case",
+       "6.5 mm",
+       "-91 mm",
+       "8.8 mm"
+      ]
+     ]
+    },
+    {
+     "color": "white",
+     "d": "0.5 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "centre.main_board",
+      "7 mm",
+      "-39.1 mm",
+      "3.05 mm"
+     ],
+     "to": [
+      "centre.click_board",
+      "7 mm",
+      "-99.4 mm",
+      "9 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "7 mm",
+       "-54 mm",
+       "2.6 mm"
+      ],
+      [
+       "centre.case",
+       "7 mm",
+       "-60 mm",
+       "-1 mm"
+      ],
+      [
+       "centre.case",
+       "7 mm",
+       "-80 mm",
+       "-0.8 mm"
+      ],
+      [
+       "centre.case",
+       "7 mm",
+       "-89.2 mm",
+       "-0.6 mm"
+      ],
+      [
+       "centre.case",
+       "7 mm",
+       "-91 mm",
+       "8.8 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "電池を底板に貼る",
+   "moves": [
+    {
+     "add": "centre.battery",
+     "on": "centre.lid",
+     "from": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "up": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "glue": true
+    }
+   ],
+   "note": "電池を曲げたり、刺したり、短絡させたりすると発火することがある。\n長さ 42 mm、幅 30 mm、厚さ 7 mm より大きい電池は使わない。FFC の通り道をふさぐ。\n膨らんだ電池や傷のある電池は使わない。\n主基板の裏に、とがったはんだや 1 mm より長い足が出ていないことを確かめ、ポリイミドテープで覆う。\n底板の内側に、薄い両面テープで貼る。長い辺を前後に向け、中央の線に合わせる。電線の出る側を手前に向ける。\n後ろの縁は、主基板を支える 2 本の柱から約 1 mm 手前に置く。\n電池が無くても、USB-C をつなげば動く。電池は後から足してもよい。"
+  },
+  {
+   "title": "中央の底板をねじで留める",
+   "inputs": [
+    "centre.lid_screws.length = 10 mm"
+   ],
+   "note": "テスターで電池の + を確かめ、クリック基板の + の表示と合わせる。コネクターの赤と黒の並びは、メーカーごとに違う。\n電源のつまみを左 (切) へ寄せてから、電池を差す。\n電池の線は、クリックの FFC の左に沿わせ、ボール受けの下と仕切りの切れ目を通す。\n力を入れて押し込まない。閉まらないときは、線や FFC を挟んでいないかを見る。\nM2 × {centre.lid_screws.length as length} の皿ねじを {centre.lid_screws.count} 本使う。\n閉めた後も、左右の接点の先を指で押すと少し動くことを確かめる。",
+   "moves": [
+    {
+     "add": "centre.lid",
+     "on": "centre.case",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ]
+    },
+    {
+     "add": "centre.lid_screws",
+     "on": "centre.lid",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ],
+   "wires": [
+    {
+     "color": [
+      "red",
+      "black"
+     ],
+     "d": "0.8 mm",
+     "ends": [
+      "attached",
+      "attached"
+     ],
+     "from": [
+      "centre.battery",
+      "-21 mm",
+      "-2 mm",
+      "4 mm"
+     ],
+     "to": [
+      "centre.click_board",
+      "-10.6 mm",
+      "-97.95 mm",
+      "7.5 mm"
+     ],
+     "via": [
+      [
+       "centre.case",
+       "1.6 mm",
+       "-61 mm",
+       "-1 mm"
+      ],
+      [
+       "centre.case",
+       "1.6 mm",
+       "-80 mm",
+       "-1 mm"
+      ],
+      [
+       "centre.case",
+       "1.8 mm",
+       "-89.3 mm",
+       "-0.6 mm"
+      ],
+      [
+       "centre.case",
+       "1.8 mm",
+       "-92 mm",
+       "6.5 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "中央にゴム足を貼る",
+   "note": "左右と同じゴム足を 4 枚貼る。",
+   "moves": [
+    {
+     "add": "centre.pads",
+     "on": "centre.lid",
+     "from": [
+      0,
+      0.108059,
+      -0.994144
+     ]
+    }
+   ]
+  },
+  {
+   "title": "クリック用のスイッチとキーキャップを付ける",
+   "note": "ここで使うのは、左右のキーとは違う低い種類のスイッチである。取り違えない。\n2 本の足がまっすぐかを見て、ソケットに合わせて垂直に押し込む。\n1.5u のキーキャップを 2 個付ける。\n押し切ったときに、キーキャップがスイッチや板に当たって止まらないことを確かめる。",
+   "moves": [
+    {
+     "add": "centre.click_switches",
+     "on": "centre.case",
+     "from": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "up": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": [
+      "centre.click_right",
+      "centre.click_left"
+     ],
+     "on": "centre.click_switches",
+     "from": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "ボールと押さえ輪を入れる",
+   "note": "中央を表に返し、ボールを受けに入れる。\n押さえ輪の 3 つの爪を溝に合わせ、下へ押す。\n30 度回すと、輪が抜けなくなる。\nボールが軽く回ることを指で確かめる。",
+   "moves": [
+    {
+     "add": "centre.ball",
+     "on": "centre.cup",
+     "from": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "up": [
+      0,
+      -0.108059,
+      0.994144
+     ]
+    },
+    {
+     "add": "centre.ring",
+     "on": "centre.cup",
+     "from": [
+      0,
+      -0.108059,
+      0.994144
+     ],
+     "by": "screw",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "左右を中央につなぐ",
+   "note": "中央の USB-C のケーブルを抜き、電源のつまみを左 (切) へ寄せておく。\n右手を真横から近づけ、中央の突起を溝に合わせて押す。近づくと磁石が引き合い、中央の 6 本のピンが右手の接点に当たる。\n左手も同じように、真横から付ける。\n外すときも、真横に引く。\n外している間は、中央の両側にピンが 1 mm 出る。接点の磁石は、クリップのような鉄を引き寄せる。持ち運ぶときは、ピンに物が当たらないように包む。",
+   "moves": [
+    {
+     "add": "right.case",
+     "on": "centre.case",
+     "from": "+x"
+    },
+    {
+     "add": "left.case",
+     "on": "centre.case",
+     "from": "-x"
+    }
+   ]
+  },
+  {
+   "title": "有線と無線で動作を試す",
+   "show": [
+    "centre.main_board",
+    "centre.module",
+    "centre.ball",
+    "centre.click_left",
+    "centre.click_right"
+   ],
+   "note": "電源のスイッチは、中央の後ろの 1 つだけである。右へ寄せると入る。\nBluetooth で、キー、ボール、クリックキーを試す。\nセンサーは、左右の動きを上下の半分ほどに読む。ファームウェアの設定で、左右の倍率を約 2 倍にしてそろえる。\n中央の USB-C を PC につなぎ、有線でも同じことを試す。\nUSB-C をつなぐと、スイッチの位置に関係なく電池を充電する。最初の充電が終わるまで、そばを離れない。\nスイッチを切って USB-C を抜き、キーボードが止まることも確かめる。\n左右を付け外ししたときは、電源を入れ直す。\nキーを読めない側があるときは、その側を一度外し、ピンと接点に汚れや曲がりが無いかを見る。\nセンサーは赤外線のレーザーを使う。電源を入れたまま、ボールやレンズを外してのぞき込まない。"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+partdown 3
+part "なべタッピンねじ M2" {
+  material "304 stainless"
+  color "#b9bcbe"
+  bought
+  designation "なべタッピンねじ M2 x {length:mm} (樹脂用)"
+  param length = 6 mm in 4..8 mm "長さ"
+  sketch shank_plan on xy { outline = circle(d: 2 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  sketch head_plan on xy { outline = circle(d: 3.8 mm) }
+  head_disc = extrude(head_plan, 1.3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

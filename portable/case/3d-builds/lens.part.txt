@@ -1,0 +1,14 @@
+partdown 3
+part "センサーのレンズ" {
+  material "Polycarbonate" (density: 1200 kg/m3)
+  color "#b9d3dc"
+  bought
+  designation "PixArt LM18-LSI (PMW3610DM-SUDU 用)"
+  // 底の外形 12.90 x 8.25 mm と、光学中心からの位置は、メーカーの図面から取った。
+  // rough: 光学面のくぼみと、センサーにはまる 2 本のピンは省いてある。
+  sketch base_plan on xy { outline = rect(12.9 mm, 8.25 mm, center: [1.2 mm, 0], corner: 0.6 mm) }
+  body = extrude(base_plan, 3.5 mm)
+  sketch top_plan on body.top { outline = rect(12.4 mm, 7.8 mm, center: [1.2 mm, 0], corner: 0.6 mm) }
+  neck = extrude(top_plan, 1.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
