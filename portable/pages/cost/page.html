@@ -1,0 +1,374 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.k{display:grid;gap:36px;max-width:1080px;margin:0 auto;line-height:1.65}
+.k h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,5vw,40px);line-height:1.2;margin:0 0 8px}
+.k h2{font-size:20px;line-height:1.35;margin:0 0 6px}
+.k p{margin:0 0 12px;max-width:44em}
+.k .mut{color:var(--color-fg-muted);font-size:14px}
+.k .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 40px;align-items:start}
+.k .big{font-family:var(--font-anthropic-serif);font-size:clamp(40px,9vw,64px);line-height:1.1;font-variant-numeric:tabular-nums}
+.k table{width:100%;border-collapse:collapse;font-size:15px}
+.k th{text-align:start;font-weight:500;color:var(--color-fg-muted);font-size:13px}
+.k th,.k td{padding:9px 12px 9px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.k .n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums;padding-inline:12px 0}
+.k th.n{white-space:normal}
+.k .s{white-space:nowrap;padding-inline-start:20px}
+.k .wrap{overflow-x:auto}
+.k .sum td{font-weight:600;border-bottom:0}
+.k .rows{display:grid;gap:14px;min-height:220px}
+.k .row b{font-weight:500}
+.k .line{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.k .line .n{font-weight:600}
+.k .bar{height:12px;border-radius:3px;margin-top:5px;background:var(--cds-chart-muted)}
+.k .row.on .bar{background:var(--dash-c0)}
+.k details{border-top:1px solid var(--color-border-line);padding-top:14px}
+.k summary{cursor:pointer;min-height:32px;font-weight:500}
+.k li{margin-bottom:6px}
+.k a{color:inherit}
+.k .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px 40px;align-items:start}
+.k figure{margin:0}
+.k figcaption{color:var(--color-fg-muted);font-size:14px;margin-top:8px}
+.k .draw{position:relative}
+.k .map{min-height:120px;margin:18px 0 8px}
+.k .panel{min-height:320px}
+.k svg{display:block;width:100%;height:auto;overflow:visible}
+.k svg text{fill:var(--color-fg);font-size:13px;font-family:inherit}
+.k .key{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;padding:0;margin:14px 0 0;font-size:14px}
+.k .key li{margin:0;display:flex;align-items:center;gap:7px}
+.k .sw{display:inline-block;flex:none;width:12px;height:12px;border-radius:3px}
+.k .pcb{background:var(--c1)}.k .setup{background:color-mix(in srgb,var(--c2) 42%,var(--color-bg))}.k .mount{background:var(--c2)}.k .shop{background:var(--c3)}.k .other{background:var(--cds-chart-muted)}
+.k .g-case,.k .g-ball{fill:var(--color-fg);fill-opacity:.035;stroke:var(--color-fg);stroke-opacity:.22}
+.k .g-bg,.k .g-hole,.k .g-drill{fill:var(--color-bg)}
+.k .g-board{fill:var(--c1);fill-opacity:.2;stroke:var(--c1)}
+.k .g-small{fill:var(--c2);fill-opacity:.34;stroke:var(--c2)}
+.k .g-mount{fill:var(--c2)}.k .g-shop{fill:var(--c3)}
+.k .g-pad{fill:var(--color-fg);fill-opacity:.42}
+.k .g-far{fill:var(--c3);fill-opacity:.28;stroke:var(--c3)}
+.k .g-lead{fill:none;stroke:var(--color-fg);stroke-width:1.25}
+.k .g-pill{fill:var(--color-bg);stroke:var(--color-fg);stroke-opacity:.35}
+.k .g-dot{fill:var(--color-fg)}
+.k svg text.g-no{fill:var(--color-bg);font-size:12px;font-weight:600;text-anchor:middle}
+.k svg text.g-yen{font-weight:600}
+.k .no{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--color-fg);color:var(--color-bg);font-size:12px;font-weight:600;line-height:1}
+.k .places{display:grid;gap:11px;min-height:420px;align-content:start}
+.k .places h3,.k .card h3{font-size:16px;margin:0;font-weight:600}
+.k .places h3{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--color-border-line);padding-top:11px}
+.k .lab{display:flex;gap:8px;align-items:flex-start}
+.k .lab .no{margin-top:2px}
+.k .stack{display:flex;gap:2px;height:12px;margin-top:5px}
+.k .stack span{border-radius:2px;min-width:2px}
+.k .off{opacity:.3}
+.k .tip{position:absolute;z-index:2;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.5;width:max-content;max-width:240px}
+.k .tip div{display:flex;justify-content:space-between;gap:14px}
+.k .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px 36px;min-height:600px}
+.k .card{border-top:1px solid var(--color-border-line);padding-top:14px}
+.k .card .pic{display:grid;place-items:center;height:210px;margin:10px 0}
+.k .card ul{list-style:none;margin:0;padding:0;font-size:14px}
+.k .card li{display:grid;grid-template-columns:20px 12px 1fr auto;gap:8px;align-items:start;margin:0;padding:5px 0}
+.k .card li .sw{margin-top:5px}
+.k .card li .no{width:18px;height:18px;font-size:11px;margin-top:2px}
+@media(max-width:560px){.k svg text{font-size:12px}.k table{font-size:14px}.k .opt{display:none}}
+</style>
+<div class="k">
+  <section class="top" id="total">
+    <div>
+      <h1>3分割キーボードの費用</h1>
+      <p>左右と中央を磁石付きの接点でつなぐ設計で、1 台を作る費用の見込みです。送料と税を含み、ケースとスイッチは含みません。</p>
+      <p class="big" style="margin-top:18px"><span data-draw="v" data-k="total">—</span> 円</p>
+      <p class="mut">左右の基板と、磁石付きの接点は、自分ではんだ付けします。実装を頼むのは、小さな基板 7 枚に載る細かい部品だけです。設計の途中の見込みで、正式な見積もりではありません。</p>
+    </div>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>内訳</th><th class="n">円</th></tr></thead>
+        <tbody>
+          <tr><td>基板の製造 (各 5 枚)</td><td class="n" data-draw="v" data-k="pcb">—</td></tr>
+          <tr><td>左右の基板の実装</td><td class="n" data-draw="v" data-k="hands">—</td></tr>
+          <tr><td>小さな基板 7 枚の実装 (2 組)</td><td class="n" data-draw="v" data-k="centre">—</td></tr>
+          <tr><td>国内の店で買う部品</td><td class="n" data-draw="v" data-k="shop">—</td></tr>
+          <tr><td>JLCPCB からの送料</td><td class="n" data-draw="v" data-k="ship">—</td></tr>
+          <tr><td>輸入の税 (目安)</td><td class="n" data-draw="v" data-k="tax">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="where" data-embeddable>
+    <h2>どこにいくらかかるか</h2>
+    <p>合計の <b data-draw="share" data-k="small">—</b> % は、小さな基板 7 枚にかかります。大きい左右の基板は、2 枚で <b data-draw="share" data-k="hands">—</b> % です。実装には、基板の大きさと部品の数に関係なく、1 種類ごとに約 <b data-draw="setup">—</b> 円の基本料金がかかります。</p>
+    <ul class="key">
+      <li><span class="sw pcb"></span>基板の製造</li>
+      <li><span class="sw setup"></span>実装の基本料金</li>
+      <li><span class="sw mount"></span>実装の部品と手間</li>
+      <li><span class="sw shop"></span>国内の店で買う部品</li>
+      <li><span class="sw other"></span>送料と税</li>
+    </ul>
+    <figure>
+      <div class="draw map" data-draw="map" data-source="boards items drawing"></div>
+      <figcaption>キーボードを上から透かして見た図です。中央の円はトラックボールです。番号は、下の図と一覧でも同じです。立体の図は<a href="../boards/">部品を載せた基板</a>で見られます。</figcaption>
+    </figure>
+    <div class="figs" style="margin-top:28px">
+      <figure>
+        <div class="draw panel" data-draw="panel" data-source="boards items drawing"></div>
+        <figcaption>実装を頼む 100 x 100 mm の板です。小さな基板 7 枚を 1 枚に並べて頼み、届いたら切り離します。緑の部品は自分で付けます。薄い緑の 3 個は、板の反対の面に付きます。磁石付きの接点は、切り離した後に付けます。</figcaption>
+      </figure>
+      <div class="draw places" data-draw="places" data-source="boards groups"></div>
+    </div>
+  </section>
+
+  <section id="detail">
+    <h2>基板ごとの内訳</h2>
+    <p>図の文字は、一覧の文字と対応します。実装は 2 組からしか頼めないため、実装の部品代は 2 組分です。7 枚を並べた板の製造費と、7 枚に共通の料金は、ここには入っていません。</p>
+    <div class="cards" data-draw="cards" data-source="boards items drawing"></div>
+  </section>
+
+  <section id="methods" data-embeddable>
+    <h2>作り方で、合計はここまで変わる</h2>
+    <p class="mut">送料と税を含む合計です。手はんだの数は、1 台で自分ではんだ付けする端子の数です。</p>
+    <div class="rows" data-draw="methods"></div>
+  </section>
+
+  <section id="parts">
+    <h2>部品ごとの実装費</h2>
+    <p>費用を決めるのは部品の数ではなく、種類の数です。基板を 1 種類増やすと、部品が 1 個でも実装に約 1,300 円、製造に約 700 円かかります。「手はんだ」の行は、その部品も実装に出した場合に増える額です。左右の基板の 3 行は、上から順に足していったときの額です。出した部品は、国内の店で買わずに済みます。ソケットが高いのは、付けるのに料金の高い Standard の実装が要るためです。</p>
+    <div class="wrap"><table data-source="parts" data-row-key="part">
+      <thead><tr><th data-field="part">部品</th><th data-field="where" class="opt">付く所</th><th class="n opt" data-field="count">個数</th><th class="s" data-field="state">付け方</th><th class="n" data-field="cost">増える額 (円)</th></tr></thead>
+      <tbody data-draw="parts"></tbody>
+    </table></div>
+  </section>
+
+  <section id="shopping">
+    <h2>国内の店で買う部品</h2>
+    <div class="wrap"><table data-source="shopping" data-row-key="part">
+      <thead><tr><th data-field="part">部品</th><th data-field="shop">店</th><th data-field="amount" class="opt">買う数</th><th class="n" data-field="cost">円</th></tr></thead>
+      <tbody data-draw="shopping"></tbody>
+    </table></div>
+  </section>
+
+  <section id="extra">
+    <h2>合計に含めていない物</h2>
+    <div class="wrap"><table data-source="extra" data-row-key="item">
+      <thead><tr><th data-field="item">物</th><th data-field="range">目安</th><th data-field="note" class="opt">注意</th></tr></thead>
+      <tbody data-draw="extra"></tbody>
+    </table></div>
+  </section>
+
+  <details id="notes">
+    <summary>計算のしかたと、確かめていないこと</summary>
+    <ul>
+      <li>1 ドルは 162.46 円で計算し、100 円単位に丸めました。そのため、表の合計が数百円ずれることがあります。</li>
+      <li>図と、基板ごとの内訳の金額は、足すと全体の合計と合うように、100 円未満の端数を割り振りました。</li>
+      <li>7 枚を並べた板の製造費は 1 枚分の値段なので、基板ごとに分けていません。</li>
+      <li>最小の注文数 (基板 5 枚、実装 2 枚) です。1 台に使うのは 1 組で、残りは予備になります。</li>
+      <li>料金は <a href="https://jlcpcb.com/help/article/pcb-assembly-price">JLCPCB の料金表</a>、基板代と送料は<a href="https://cart.jlcpcb.com/quote">見積もり画面</a>で、2027年1月2日に見た値です。送料は、全部を合わせた重さに近い仮の基板で読みました。</li>
+      <li>税は、個人で輸入するときの計算 (代金の 6 割に 10 %) による目安です。</li>
+      <li>頼む部品 16 種類は、どれも JLCPCB の部品のページに「Economic and Standard」とあり、安い Economic の実装で頼める見込みです。この設計のデータでは、まだ見積もっていません。</li>
+      <li>実装を頼む 7 枚は、100 x 100 mm の板 1 枚に並べました。5 種類の設計を含む板の製造費は、4 種類までの見積もりから、1 種類につき 4.06 ドル増えると見込みました。</li>
+      <li>磁石付きの接点も実装に出す場合は、穴に足を通す部品なので、注文ごとに手間の料金 (3.58 ドル) がかかると見込みました。</li>
+      <li>磁石付きの接点と FFC は、マルツで見た 2027年1月2日の値段です。一緒に頼むと税別 3,000 円をわずかに超え、送料が無料になる見込みです。</li>
+      <li>3.5 mm 4 極プラグは、秋月電子の<a href="https://akizukidenshi.com/catalog/g/g106070/">ジャック</a>と<a href="https://akizukidenshi.com/catalog/g/g108230/">プラグ</a>を手はんだで付ける前提です。線が 5 本から 4 本に減るので、キーが押されたことを知らせる割り込みの線をやめます。</li>
+      <li>USB-C のプラグと FFC の直結は、比べる表から外しました。USB-C のプラグは Economic で頼めず高くなり、FFC は抜き差しに弱い見込みのためです。</li>
+    </ul>
+  </details>
+</div>
+<script>
+  const yen = d3.format(',');
+  const picked = (key) => {
+    const g = dash.data('options');
+    return g.status === 'ok' ? g.data.find((r) => r.id === key) : null;
+  };
+  const mark = (span, row, field) => {
+    span.dataset.source = 'options'; span.dataset.field = field; span.dataset.where = 'id=' + row.id;
+    span.textContent = yen(row[field]);
+    return span;
+  };
+  dash.draw('v', (el) => {
+    const row = picked('now');
+    el.replaceChildren(row ? mark(document.createElement('span'), row, el.dataset.k) : '—');
+  });
+  const KINDS = [['pcb', '基板の製造'], ['setup', '実装の基本料金'], ['mount', '実装の部品と手間'], ['shop', '国内の店で買う部品'], ['other', '送料と税']];
+  document.querySelectorAll('.k').forEach((el) => ['--c1', '--c2', '--c3'].forEach((c, i) => el.style.setProperty(c, dash.colors[i])));
+  dash.calc('groups', {
+    inputs: ['boards'], title: '大きく 3 つに分けた費用', description: '基板ごとの費用を、左右の基板、小さな基板 7 枚、そのほかに分けて足した。',
+    fn: (boards) => {
+      const total = boards.reduce((s, r) => s + Number(r.cost), 0), ids = [...new Set(boards.map((r) => r.group_id))];
+      return ids.map((id) => {
+        const mine = boards.filter((r) => r.group_id === id), cost = mine.reduce((s, r) => s + Number(r.cost), 0);
+        return {id, group: mine[0].group, cost, share: Math.round(100 * cost / total)};
+      });
+    },
+  });
+  const make = (tag, cls, ...kids) => { const el = document.createElement(tag); if (cls) el.className = cls; el.append(...kids); return el; };
+  const cell = (tag, source, field, where, text) => { const el = make(tag, '', text); Object.assign(el.dataset, {source, field, where}); return el; };
+  const ready = (el, ...names) => {
+    const all = names.map((n) => dash.data(n));
+    if (all.every((g) => g.status === 'ok')) return all.map((g) => g.data);
+    el.textContent = all.some((g) => g.status === 'error') ? '読み込めませんでした' : '—';
+    return null;
+  };
+  dash.draw('share', (el) => {
+    const g = dash.data('groups'), r = g.status === 'ok' && g.data.find((q) => q.id === el.dataset.k);
+    el.replaceChildren(r ? cell('span', 'groups', 'share', 'id=' + r.id, r.share) : '—');
+  });
+  dash.draw('setup', (el) => {
+    const g = dash.data('items'), r = g.status === 'ok' && g.data.find((q) => q.kind === 'setup');
+    el.replaceChildren(r ? cell('span', 'items', 'cost', 'id=' + r.id, yen(r.cost)) : '—');
+  });
+
+  // 指した基板だけを、どの図でも濃く残す
+  const focus = (id) => document.querySelectorAll('.k [data-b]').forEach((el) => el.classList.toggle('off', !!id && el.dataset.b !== id));
+  // 図の外に触れたら、説明を片付ける
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest?.('.k .draw')) { document.querySelectorAll('.k .tip').forEach((el) => { el.hidden = true; }); focus(null); } });
+  const tips = (box, rows) => {
+    const tip = make('div', 'tip'); tip.hidden = true; box.append(tip);
+    const hide = () => { tip.hidden = true; focus(null); };
+    box.onpointerleave = (e) => { if (e.pointerType !== 'touch') hide(); };
+    box.onpointercancel = hide;
+    box.onpointermove = box.onpointerdown = (e) => {
+      const hit = e.target.closest('[data-b]'), r = hit && rows.find((q) => q.id === hit.dataset.b);
+      if (!r) return hide();
+      const line = (a, b) => make('div', '', make('span', '', a), make('span', '', b));
+      const head = make('b', '', r.board);
+      tip.replaceChildren(head, ...(r.what ? [make('div', '', r.what)] : []), ...KINDS.filter(([k]) => +r[k]).map(([k, n]) => line(n, yen(r[k]) + ' 円')), line('合計', yen(r.cost) + ' 円'));
+      tip.hidden = false; focus(document.querySelector(`.k svg [data-b="${r.id}"]`) ? r.id : null);
+      const b = box.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+      tip.style.left = Math.max(0, Math.min(x + 14, b.width - tip.offsetWidth)) + 'px';
+      tip.style.top = (y + 18 + tip.offsetHeight > b.height && y > tip.offsetHeight + 12 ? y - tip.offsetHeight - 12 : y + 18) + 'px';
+    };
+  };
+  const svgEl = (tag, attrs, text) => { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) el.setAttribute(k, attrs[k]); if (text != null) el.textContent = text; return el; };
+  // 1 枚の基板、または図全体を描く。k は 1 mm の画素数、kind は費目の種類を引く表、far は板の反対の面に付く費目
+  const shapes = (rows, k, kind, far) => rows.filter((r) => r.d && r.layer !== 'pill' && r.layer !== 'badge').flatMap((r) => {
+    const big = r.board === 'hands', w = 1 / k, p = (cls, sw) => svgEl('path', {d: r.d, class: cls, 'fill-rule': 'evenodd', 'stroke-width': sw || 0});
+    if (r.layer === 'case' || r.layer === 'ball') return [p('g-' + r.layer, w)];
+    if (r.layer === 'frame') return [p('g-board', w)];
+    if (r.layer === 'cable') return [p('g-shop')];
+    if (r.layer === 'edge') return [p('g-bg'), p(big ? 'g-board' : 'g-small', 1.25 * w)];
+    if (r.layer === 'part') return [far && far.has(r.board + '-' + r.item) ? p('g-far', 1.25 * w) : p('g-' + kind(r))];
+    return [p('g-' + r.layer)];
+  });
+  const kindOf = (items) => { const m = new Map(items.map((r) => [r.id, r.kind])); return (r) => m.get(r.board + '-' + r.item) || 'shop'; };
+  const FAR = new Set(['main-xiao', 'main-hand']);
+  const dot = (x, y, r, text) => { const g = svgEl('g', {}); g.append(svgEl('circle', {cx: x, cy: y, r, class: 'g-dot'}), svgEl('text', {x, y: y + 4.2, class: 'g-no'}, text)); return g; };
+  const figure = (el, view, [x0, y0, w, h], label, only) => {
+    const got = ready(el, 'boards', 'items', 'drawing'); if (!got) return;
+    const [boards, items, all] = got, rows = all.filter((r) => r.view === view), k = Math.max(.5, el.clientWidth / w), kind = kindOf(items), by = new Map(boards.map((r) => [r.id, r]));
+    const svg = svgEl('svg', {viewBox: `0 0 ${w * k} ${h * k}`, role: 'img', 'aria-label': label + boards.filter((r) => rows.some((q) => q.board === r.id)).map((r) => `${r.board} ${yen(r.cost)} 円`).join('、')});
+    const at = (v, o) => (v - o) * k, move = `scale(${k}) translate(${-x0} ${-y0})`;
+    for (const [id, part] of d3.groups(rows, (r) => r.board)) {
+      const g = svgEl('g', {transform: move}); if (id) g.dataset.b = id;
+      // 中央の部品が板の反対の面にあるのは、板の図だけである。上から透かした図では、どの部品も同じ描き方にする
+      g.append(...shapes(part, k, kind, view === 'panel' ? FAR : null)); svg.append(g);
+    }
+    for (const r of rows.filter((q) => (q.layer === 'pill' || q.layer === 'badge') && (!only || only(q)))) {
+      const g = svgEl('g', {}), b = by.get(r.board), x = at(r.x, x0), y = at(r.y, y0); g.dataset.b = r.board; svg.append(g);
+      if (r.d) g.append(svgEl('path', {d: r.d, class: 'g-lead', transform: move, 'vector-effect': 'non-scaling-stroke'}));
+      if (r.layer === 'badge') { g.append(dot(x, y, 9, b.no)); continue; }
+      const pair = b.board.includes('(2 枚)') ? '2 枚で ' : b.no ? '' : '製造 ', text = svgEl('text', {y: y + 4.6, class: 'g-yen'}), num = svgEl('tspan', {}, yen(b.cost));
+      Object.assign(num.dataset, {source: 'boards', field: 'cost', where: 'id=' + b.id});
+      text.append(pair, num, ' 円'); const back = svgEl('rect', {class: 'g-pill', rx: 12, height: 24, y: y - 12}); g.append(back, text);
+      const tw = text.getComputedTextLength() || 60, lead = b.no ? 24 : 8, full = tw + lead + 9;
+      back.setAttribute('x', x - full / 2); back.setAttribute('width', full); text.setAttribute('x', x - full / 2 + lead);
+      if (b.no) g.append(dot(x - full / 2 + 12, y, 9, b.no));
+    }
+    return [svg, boards];
+  };
+  const CENTRE = [-62, -3.5, 124, 133.5];
+  const show = (name, view, box, label) => dash.draw(name, (el) => {
+    el.replaceChildren();
+    const narrow = view === 'map' && el.clientWidth < 480, whole = figure(el, view, box, label, narrow && ((q) => q.board === 'hands'));
+    if (!whole) return;
+    el.replaceChildren(whole[0]);
+    if (narrow) {
+      // 狭い画面では番号が中央の基板を隠すので、中央だけを拡大した図を足す
+      const near = figure(el, view, CENTRE, '中央を拡大した図。', (q) => q.board !== 'hands')[0];
+      near.style.overflow = 'hidden'; near.style.marginTop = '4px';
+      el.append(make('div', 'mut', '中央の拡大'), near);
+      el.children[1].style.marginTop = '16px';
+    }
+    tips(el, whole[1]); fit(el);
+  });
+  // 文字の幅は画面に出してからでないと測れないので、置いた後に枠の幅を合わせ直す。図の外に出る札は内側へ寄せる
+  const fit = (el) => el.querySelectorAll('.g-pill').forEach((back) => {
+    const text = back.nextElementSibling, d = back.parentNode.querySelector('circle'), was = +back.getAttribute('x') + back.getAttribute('width') / 2, lead = d ? 24 : 8, full = text.getComputedTextLength() + lead + 9;
+    const mid = Math.max(full / 2, Math.min(was, el.clientWidth - full / 2));
+    back.setAttribute('x', mid - full / 2); back.setAttribute('width', full); text.setAttribute('x', mid - full / 2 + lead);
+    if (d) { d.setAttribute('cx', mid - full / 2 + 12); d.nextElementSibling.setAttribute('x', mid - full / 2 + 12); }
+  });
+  show('map', 'map', [-190.7, -4.0, 388.9, 134.2], 'キーボードを上から透かして見た図。');
+  show('panel', 'panel', [-.5, -.5, 101, 101], '実装を頼む板の図。');
+
+  dash.draw('places', (el) => {
+    const got = ready(el, 'boards', 'groups'); if (!got) return;
+    const [boards, groups] = got, max = d3.max(boards, (r) => +r.cost), out = [];
+    for (const [group, rows] of d3.groups(boards, (r) => r.group_id)) {
+      const g = groups.find((q) => q.id === group);
+      if (rows.length > 1) out.push(make('h3', '', make('span', '', g.group), make('span', 'n', cell('span', 'groups', 'cost', 'id=' + group, yen(g.cost)), ' 円')));
+      for (const r of rows) {
+        const bar = make('div', 'stack'), box = make('div', '', make('div', 'line', make('div', 'lab', ...(r.no ? [make('span', 'no', r.no)] : []), make('span', '', r.board)), make('div', 'n', cell('span', 'boards', 'cost', 'id=' + r.id, yen(r.cost)), ' 円')), ...(r.no || !r.what ? [] : [make('div', 'mut', r.what)]), bar);
+        bar.style.width = 100 * r.cost / max + '%'; box.dataset.b = r.id;
+        for (const [k] of KINDS) if (+r[k]) { const s = make('span', k); s.style.flex = r[k] + ' 0 0'; bar.append(s); }
+        out.push(box);
+      }
+    }
+    el.replaceChildren(...out); tips(el, boards);
+  });
+
+  dash.draw('cards', (el) => {
+    const got = ready(el, 'boards', 'items', 'drawing'); if (!got) return;
+    const [boards, items, all] = got, kind = kindOf(items);
+    el.replaceChildren(...boards.filter((b) => b.no && b.id !== 'cable').map((b) => {
+      const view = b.id === 'hands' || b.id === 'click' ? 'map' : 'panel', rows = all.filter((r) => r.view === view && r.board === b.id && r.copy === 0), mine = items.filter((r) => r.board === b.id);
+      const [x, y, w, h] = rows.find((r) => r.box).box.split(' ').map(Number), k = Math.min(290 / w, 180 / h), pad = 14;
+      const svg = svgEl('svg', {viewBox: `${-pad} ${-pad} ${w * k + 2 * pad} ${h * k + 2 * pad}`, role: 'img', 'aria-label': b.board + 'の図'}), g = svgEl('g', {transform: `scale(${k}) translate(${-x} ${-y})`});
+      svg.style.width = w * k + 2 * pad + 'px'; svg.style.maxWidth = '100%'; svg.style.maxHeight = '210px';
+      g.append(...shapes(rows, k, kind, FAR)); svg.append(g);
+      let n = 0; const list = make('ul');
+      for (const r of mine) {
+        const spot = rows.find((q) => q.layer === 'part' && q.item === r.item), letter = spot ? String.fromCharCode(65 + n++) : '';
+        if (spot) {
+          // 大きい部品は真ん中に、小さい部品は隠さないように角に記号を置く
+          const mid = Math.min(spot.w, spot.h) * k > 17 ? .5 : 0;
+          svg.append(dot((spot.x + mid * spot.w - x) * k, (spot.y + mid * spot.h - y) * k, 9, letter));
+        }
+        list.append(make('li', '', letter ? make('span', 'no', letter) : make('span'), make('span', 'sw ' + r.kind), make('span', '', r.label + (r.count && spot ? ` ${r.count}` : '')), make('span', 'n', +r.cost ? cell('span', 'items', 'cost', 'id=' + r.id, yen(r.cost)) : cell('span', 'items', 'amount', 'id=' + r.id, r.amount), +r.cost ? ' 円' : '')));
+      }
+      const card = make('div', 'card', make('div', 'line', make('h3', 'lab', make('span', 'no', b.no), make('span', '', b.board)), make('div', 'n', cell('span', 'boards', 'cost', 'id=' + b.id, yen(b.cost)), ' 円')), make('div', 'mut', b.what), make('div', 'pic', svg), list);
+      card.id = 'card-' + b.id; return card;
+    }));
+  });
+
+  dash.draw('methods', (el) => {
+    const g = dash.data('options');
+    if (g.status !== 'ok') { el.textContent = g.status === 'error' ? '読み込めませんでした' : '—'; return; }
+    const rows = g.data, max = d3.max(rows, (r) => +r.total);
+    el.replaceChildren(...rows.map((r) => {
+      const box = document.createElement('div'), line = document.createElement('div'), name = document.createElement('div'), b = document.createElement('b'),
+        state = document.createElement('div'), num = document.createElement('div'), bar = document.createElement('div');
+      box.className = 'row' + (r.id === 'now' ? ' on' : ''); line.className = 'line'; state.className = 'mut'; num.className = 'n'; bar.className = 'bar';
+      b.textContent = r.method; state.append(r.state + '。手はんだ 約 ', mark(document.createElement('span'), r, 'hand'), ' か所'); name.append(b, state);
+      num.append(mark(document.createElement('span'), r, 'total'), ' 円');
+      bar.style.width = 100 * r.total / max + '%';
+      if (r.id === 'now') bar.style.background = dash.colors[0];
+      line.append(name, num); box.append(line, bar);
+      return box;
+    }));
+  });
+  const table = (name, cols) => dash.draw(name, (el) => {
+    const g = dash.data(name);
+    const note = (t) => { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = cols.length; td.textContent = t; tr.append(td); return [tr]; };
+    el.replaceChildren(...(g.status === 'ok' ? g.data.map((r) => {
+      const tr = document.createElement('tr');
+      for (const [field, cls] of cols) {
+        const td = document.createElement('td'), v = r[field];
+        td.className = cls || '';
+        td.textContent = cls?.startsWith('n') ? yen(+v) : v ?? '';
+        tr.append(td);
+      }
+      return tr;
+    }) : note(g.status === 'error' ? '読み込めませんでした' : '—')));
+  });
+  table('parts', [['part'], ['where', 'opt'], ['count', 'n opt'], ['state', 's'], ['cost', 'n']]);
+  table('shopping', [['part'], ['shop'], ['amount', 'opt'], ['cost', 'n']]);
+  table('extra', [['item'], ['range'], ['note', 'opt']]);
+</script>

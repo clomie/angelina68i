@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>部品を載せた基板</title>
+<meta name="claude:search" content="3分割キーボードの基板に、はんだ付けした部品を載せた状態を、指やマウスで回して見る 3D ビューアー。基板ごとの切り替え、基板どうしをつなぐ平たいケーブル (FFC) とコネクターの表示、裏返し、部品の名前と役割の表示、自分ではんだ付けする部品だけの強調ができる。回路基板の 3D プレビュー。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7d354,#1b1c17);--ink:light-dark(#17231b,#f4ecd0);--panel:light-dark(#fffdf4,#26281f);--line:light-dark(#17231b2b,#f4ecd02e);--on:light-dark(#17392a,#f7d354);--onink:light-dark(#fffdf4,#1b1c17);--soft:light-dark(#4b5148,#c3bda4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+header{padding:14px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+h1{margin:0 0 8px;font-size:clamp(22px,4.4vw,34px);line-height:1.1;font-weight:900}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
+.row::-webkit-scrollbar{display:none}
+button{flex:none;min-height:44px;padding:0 15px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+button[aria-pressed=true],button[aria-current=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#tools{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;display:flex;flex-direction:column;gap:8px}
+#tools button{background:var(--panel)}
+@media(max-width:899px){#tools{flex-direction:row;left:max(12px,env(safe-area-inset-left,0px));justify-content:flex-end}#tools button{font-size:14px;padding:0 12px}}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px}
+#load i{display:block;width:220px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+#load b{display:block;height:100%;width:0;background:var(--on)}
+[hidden]{display:none!important}
+footer{background:var(--panel);padding:12px max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#info{min-height:84px;max-width:1100px}
+#info h2{margin:0;font-size:18px;line-height:1.35;font-weight:900}
+#info p{margin:2px 0 0;font-size:15px;color:var(--soft)}
+#nets{display:flex;flex-wrap:wrap;gap:2px 12px;margin:6px 0 0;padding:0;list-style:none;font-size:14px}#nets:empty{display:none}#nets li{display:flex;align-items:center;gap:6px}#nets i{width:18px;height:6px;border-radius:3px;outline:1px solid var(--line)}
+#groups{margin-top:10px}#groups button{font-size:14px;padding:0 12px}
+@media(min-width:900px){footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}#groups{margin:0;flex-wrap:wrap;max-height:158px;overflow:auto}}
+</style></head><body>
+<header><h1>部品を載せた基板</h1><nav class="row" id="tabs" aria-label="基板"></nav></header>
+<main><canvas id="view" aria-label="基板の 3D 表示。ドラッグで回し、2 本指かホイールで拡大する"></canvas>
+<div id="load"><span>立体を読み込んでいます</span><i><b></b></i></div>
+<div id="tools"><button id="cable">ケーブルを隠す</button><button id="flip">裏返す</button><button id="home">向きを戻す</button></div></main>
+<footer><div><div id="info" aria-live="polite"></div><div class="row" id="who" aria-label="はんだ付けする人"></div></div><div class="row" id="groups" aria-label="部品"></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),T=THREE;
+const TABS=[
+ ['all','全体','キーボードの中での並び','9 枚の基板を、ケースの中と同じ位置に置いてある。線はケースの外形、橙の玉はトラックボール、半透明の箱は後から足せる電池である。部品は簡単な形で描き、スイッチは省いた。'],
+ ['join','つなぎ方','基板どうしのつなぎ方','中央の 5 枚は、平たいケーブル (FFC) 4 本でつなぐ。左右とは、磁石付きの接点でつなぐ。近づけると磁石で付き、引くと外れる。ケースにも磁石があり、左右と中央を引き合わせる。底の側から見ているので、左右が逆に見える。下のボタンを押すと、1 本ずつ見られる。ケーブルの曲がり方は、ケースや部品に当たらない形を計算した目安である。'],
+ ['right','右手','右手の基板','部品はすべて裏に付くので、裏から見ている。36 個のソケットとダイオード、キーを読む IC を、自分ではんだ付けする。接点の付いた小さな口の基板を裏に重ね、ピンヘッダー 6 本でつなぐ。'],
+ ['left','左手','左手の基板','部品はすべて裏に付くので、裏から見ている。32 個のソケットとダイオード、キーを読む IC を、自分ではんだ付けする。接点の付いた小さな口の基板を裏に重ね、ピンヘッダー 6 本でつなぐ。'],
+ ['port','口の基板','口の基板','左右の基板の裏に重ねる小さな基板である。小さな部品は付いて届き、磁石付きの接点とピンヘッダーを自分ではんだ付けする。接点の本体は、コの字の白い線のある側に載せる。同じ設計を 2 枚使い、左手では 180 度回す。ピンは、左右の基板に通して余りを切った後の長さで描いた。'],
+ ['centre','中央の主基板','中央の主基板','表に、自分ではんだ付けする無線モジュール、電源スイッチ、リセットボタンを載せる。裏の細かい部品とコネクターは、付いて届く。表から見て上が、キーボードの後ろになる。'],
+ ['link','右の接点','右の接点の基板','中央の右側に入り、右手の接点と合わさる。小さな部品は付いて届き、磁石付きの接点だけを自分ではんだ付けする。接点の本体は、コの字の白い線のある側に載せる。左と同じ設計で、FFC のコネクターを付ける側だけが違う。'],
+ ['link-left','左の接点','左の接点の基板','中央の左側に入り、左手の接点と合わさる。小さな部品は付いて届き、磁石付きの接点だけを自分ではんだ付けする。接点の本体は、コの字の白い線のある側に載せる。右と同じ設計で、FFC のコネクターを付ける側だけが違う。'],
+ ['sensor','センサー','センサーの基板','ボールの動きを読む。細かい部品は付いて届き、センサーだけ自分ではんだ付けする。レンズは描いていない。'],
+ ['click','クリック','クリックの基板','ボールの手前にある 2 個のクリックキーを受ける。FFC のコネクターは付いて届く。この面は、ケースの中では下を向く。']];
+const BAT='電池を使うときに働く。';
+const ROLE={
+ hand:{SW:'キースイッチを差し込む所。',D:'いくつものキーを同時に押しても、読み間違えないようにする。',U1:'キーを読んで、中央へ伝える。',C:'電源を安定させる。'},
+ port:{J1:'中央の接点と合わさる。磁石で付く。',J:'左右の基板に通して、信号と電源をつなぐ。左右の基板の側も、同じ数だけはんだ付けする。',U1:'静電気から守る。',C:'電源を安定させる。',R:'左右を外したときに、左右の基板に残る電気を抜く。'},
+ centre:{U1:'キーボード全体を動かす。USB-C の口は後ろを向き、PC につなぐ。',SW1:'電池を入れたり切ったりする。',SW2:'ファームウェアを書き込むときに押す。',Q1:'電池をモジュールにつなぐ。'+BAT,Q2:'USB-C をつないでいる間、電池もつなぐ。'+BAT,Q3:'左右の IC が固まったときに、左右の電源を入れ直す。',R1:'スイッチを切ったときに、電池を切り離す。'+BAT,R2:'USB-C を抜いた後に、電池の切り替えが残らないようにする。'+BAT,R3:'ふだんは左右の電源を入れておく。',R4:'通信の線を安定させる。',R5:'通信の線を安定させる。',R6:'短絡したときの電流を抑える。',R8:'短絡したときの電流を抑える。',R:'キーが押されたことを伝える線に入り、短絡したときの電流を抑える。',J1:'センサーの基板へ行く FFC を差す。',J2:'右の接点の基板へ行く FFC を差す。',J3:'左の接点の基板へ行く FFC を差す。',J4:'クリックの基板へ行く FFC を差す。',J:'ほかの基板へ行く FFC を差す。'},
+ link:{J1:'左右の接点と合わさる。磁石で付く。',J:'中央の主基板から来る FFC を差す。',U1:'静電気から守る。'},
+ sensor:{U1:'ボールの動きを読む。',U2:'センサー用の 1.8 V を作る。',R1:'センサーの起動を少し遅らせる。',C10:'センサーの起動を少し遅らせる。',C:'センサーの電源を安定させる。',J:'中央の主基板から来る FFC を差す。'},
+ click:{SW:'クリック用のスイッチを差し込む所。',J1:'中央の主基板から来る FFC を差す。',J2:'電池を差す。'+BAT}};
+const MAG={b:'mag',set:['link.J1','link-left.J1','port.J1','port-left.J1'],q:{n:'左右とつなぐ磁石付きの接点',m:'',cab:1,text:'中央の接点からピンが 6 本出ていて、左右の接点の平らな面に触れる。ピンはばねで引っ込む。左右の基板と中央の間に、ケーブルは無い。どちらの部品も、自分ではんだ付けする。磁石の大きさは目安で描いた。'}};
+const hand=b=>b==='right'||b==='left',kin=b=>b.replace('-left',''),fab=(b,q)=>q.a;
+const role=(b,r)=>{const t=ROLE[hand(b)?'hand':kin(b)];return t[r]||t[r.replace(/\d+$/,'')]||''};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const css=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
+const canvas=$('view'),R=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(26,1,1,4000);cam.up.set(0,0,1);
+const orbit=new T.OrbitControls(cam,canvas);orbit.enableDamping=!calm;orbit.dampingFactor=.12;orbit.addEventListener('change',()=>dirty=true);
+scene.add(new T.HemisphereLight(0xffffff,0x8d8a78,.72));
+for(const[x,y,z,i]of[[-200,-260,420,.55],[260,180,260,.22],[0,-120,-400,.5]]){const l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);scene.add(l)}
+const world=new T.Group();scene.add(world);
+let D,cables=[],wires=null,wired=true,tab='all',sel=null,who='any',dirty=true,pick=[],radius=100,turn=0,goal=0,lines=[];
+const geo=[],mats={},tex={};
+const bytes=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)};
+function geometry(k){
+  if(geo[k])return geo[k];const s=D.shapes[k],q=bytes(s.p,Uint16Array),p=new Float32Array(q.length),g=new T.BufferGeometry();
+  for(let i=0;i<q.length;i++)p[i]=s.o[i%3]+q[i]/65535*s.s[i%3];
+  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(bytes(s.n,Int8Array),3,true));
+  g.setIndex(new T.BufferAttribute(bytes(s.i,s.w===4?Uint32Array:Uint16Array),1));return geo[k]=g}
+function material(k,mode){if(k==='ffc')return ffcMat(mode);
+  const s=typeof k==='object'?k:D.shapes[k],id=s.c+'|'+s.m+'|'+!!s.g+'|'+mode;if(mats[id])return mats[id];
+  if(typeof k==='object')return mats[id]=new T.MeshPhongMaterial({color:new T.Color(s.c).convertSRGBToLinear(),specular:s.m?0x8a8a8a:0x1a1a1a,shininess:s.m?70:26,transparent:mode==='dim'||(!!s.g&&mode==='on'),opacity:mode==='dim'?.1:s.g&&mode==='on'?.5:1,depthWrite:mode!=='dim'});
+  const c=new T.Color(...s.c);if(mode==='hit')c.lerp(new T.Color(1,.18,.02),.72);
+  return mats[id]=new T.MeshPhongMaterial({color:c,specular:s.m?0x8a8a8a:0x2a2a2a,shininess:s.m?70:26,emissive:mode==='hit'?0x5a1400:0,transparent:mode==='dim',opacity:mode==='dim'?.13:1,depthWrite:mode!=='dim'})}
+function face(b,side,small){b=D.boards[b].img||b;const n=b+'-'+side+(small?'-s':'');if(!tex[n]){tex[n]=new T.TextureLoader().load(n+'.jpg',()=>dirty=true);tex[n].encoding=T.sRGBEncoding;tex[n].anisotropy=R.capabilities.getMaxAnisotropy()}return tex[n]}
+function boardMesh(b,small){
+  const v=D.boards[b],g0=geometry(v.body),s=D.shapes[v.body],key='body'+b;
+  if(!geo[key]){const g=g0.clone(),p=g.attributes.position,n=g.attributes.normal,uv=new Float32Array(p.count*2),[x0,y0,x1,y1]=v.box,ix=g0.index.array,parts=[[],[],[]];
+    for(let i=0;i<p.count;i++){const u=(p.getX(i)-x0)/(x1-x0);uv[2*i]=n.getZ(i)<-.5?1-u:u;uv[2*i+1]=(p.getY(i)-y0)/(y1-y0)}
+    g.setAttribute('uv',new T.BufferAttribute(uv,2));
+    for(let i=0;i<ix.length;i+=3){const z=n.getZ(ix[i]);parts[z>.5?0:z<-.5?1:2].push(ix[i],ix[i+1],ix[i+2])}
+    g.setIndex([].concat(...parts));let o=0;parts.forEach((a,i)=>{g.addGroup(o,a.length,i);o+=a.length});geo[key]=g}
+  const m=new T.Mesh(geo[key],[new T.MeshPhongMaterial({map:face(b,'top',small),specular:0x1c1c1c,shininess:30}),new T.MeshPhongMaterial({map:face(b,'bottom',small),specular:0x1c1c1c,shininess:30}),new T.MeshPhongMaterial({color:0xb9b184})]);
+  m.scale.z=v.t/s.s[2];return m}
+function board(b,small){
+  const g=new T.Group();g.add(boardMesh(b,small));
+  for(const q of D.boards[b].parts){const h=new T.Group();h.matrixAutoUpdate=false;h.matrix.fromArray(q.t);
+    for(const k of q.s){const m=new T.Mesh(geometry(k),material(k,'on'));m.userData={k,q,b};h.add(m);pick.push(m)}g.add(h)}
+  return g}
+// 平たいケーブル。横へは曲げないので、x は一定で、点の列は [y, z] である。near を渡すと、その基板の側だけを near mm 描く
+const IVORY={c:'#efe8d6'},FILM={c:'#2f67c7'};let stripe=null;
+function film(){if(stripe)return stripe;const c=document.createElement('canvas');c.width=128;c.height=4;const x=c.getContext('2d');x.fillStyle='#f3f1ea';x.fillRect(0,0,128,4);x.fillStyle='#b9bcbd';for(let i=0;i<6;i++)x.fillRect((.5+.5*i-.15+.0)/3.5*128,0,.3/3.5*128,4);stripe=new T.CanvasTexture(c);stripe.encoding=T.sRGBEncoding;stripe.anisotropy=8;return stripe}
+const FFC={};function ffcMat(mode){return FFC[mode]||(FFC[mode]=new T.MeshPhongMaterial({map:film(),side:T.DoubleSide,specular:0x333333,shininess:40,transparent:mode==='dim',opacity:mode==='dim'?.12:1,depthWrite:mode!=='dim'}))}
+function strip(x,pts,w,o0,o1){const pos=[],uv=[],ix=[];pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=[-(b[1]-a[1])/l,(b[0]-a[0])/l];
+  for(const[s,o]of[[-1,o0],[1,o0],[1,o1],[-1,o1]]){pos.push(x+s*w/2,p[0]+n[0]*o,p[1]+n[1]*o);uv.push(s<0?0:1,0)}
+  if(i){const k=4*i,j=k-4;for(const[u,v]of[[0,1],[1,2],[2,3],[3,0]])ix.push(j+u,j+v,k+u,j+v,k+v,k+u)}});
+  const e=4*(pts.length-1);ix.push(0,2,1,0,3,2,e,e+1,e+2,e,e+2,e+3);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);const f=g.toNonIndexed();f.computeVertexNormals();return f}
+const first=(p,n)=>{const o=[p[0]];let l=0;for(let i=1;i<p.length;i++){const d=Math.hypot(...p[i].map((v,k)=>v-p[i-1][k]));if(l+d>n){o.push(p[i-1].map((v,k)=>v+(p[i][k]-v)*(n-l)/d));break}l+=d;o.push(p[i])}return o};
+function cable(c,side,near){
+  const g=new T.Group(),u={b:'cable',q:c.q},add=(geo,paint)=>{const m=new T.Mesh(geo,paint==='ffc'?ffcMat('on'):material(paint,'on'));m.userData={k:paint,...u};g.add(m);pick.push(m);return m};
+  if(c.yz){let p=c.yz;if(near)p=side?first([...p].reverse(),near).reverse():first(p,near);add(strip(c.x,p,3.5,-.1,.1),'ffc');
+    // 差す所の裏の、補強の青い板。接点の反対の面に付く
+    for(const e of near?[side]:[0,1]){const q=e?first([...c.yz].reverse(),6).reverse():first(c.yz,6);add(strip(c.x,q,3.5,.1,.2),FILM)}}
+  else c.w.forEach((w,i)=>{let p=w;if(near)p=side?first([...p].reverse(),near).reverse():first(p,near);const path=new T.CatmullRomCurve3(p.map(a=>new T.Vector3(...a)),false,'centripetal');add(new T.TubeGeometry(path,Math.max(12,Math.round(path.getLength()/.8)),.45,8),{c:c.colors[i],g:c.ghost})});
+  if(c.plug&&(!near||side===1)){const h=c.plug,paint={...IVORY,g:c.ghost};for(const[s,o]of[[h.flange,[0,0,0]],[h.body,h.in]])add(new T.BoxGeometry(...s),paint).position.set(h.at[0]+o[0],h.at[1]+o[1],h.at[2]+o[2])}
+  return g}
+function put(b,M,small){const g=board(b,small);g.matrixAutoUpdate=false;g.matrix.fromArray(M);return g}
+function line(pts){const g=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p)));const l=new T.LineLoop(g,new T.LineBasicMaterial({color:css('--ink'),transparent:true,opacity:.55}));lines.push(l);return l}
+function build(){
+  turn=goal=0;world.rotation.y=0;world.updateMatrixWorld(true);world.clear();pick=[];lines=[];wires=new T.Group();const g=new T.Group(),link=tab==='join';world.add(g);g.add(wires);
+  if(tab==='all'||link){
+    for(const[b,M]of D.place)if(!link||!hand(b))g.add(put(b,M,!link));
+    for(const c of cables)wires.add(cable(c));
+    for(const o of link?D.outlines.slice(2):D.outlines)g.add(line(o));
+    const[x,y,z,r]=D.ball,ball=new T.Mesh(new T.SphereGeometry(r,48,32),new T.MeshPhongMaterial({color:0xe2541f,specular:0x777777,shininess:90,transparent:true,opacity:link?.16:.9,depthWrite:!link}));ball.position.set(x,y,z);g.add(ball);
+    const cell=new T.Mesh(new T.BoxGeometry(30,42,7),new T.MeshPhongMaterial({color:0xffffff,transparent:true,opacity:.45,depthWrite:false}));cell.position.set(0,D.battery[0],D.battery[1]+3.5);cell.rotation.x=-Math.atan(D.slope);g.add(cell);
+    g.rotation.x=Math.atan(D.slope)}
+  else if(hand(tab))for(const n of[tab,tab==='right'?'port':'port-left'])g.add(put(n,D.place.find(p=>p[0]===n)[1]));
+  else{g.add(board(tab));const at=D.place.findIndex(p=>p[0]===tab);wires.matrixAutoUpdate=false;wires.matrix.fromArray(D.place[at][1]).invert();for(const c of cables)for(const e of[0,1])if(c.ends[e]===at)wires.add(cable(c,e,18))}
+  $('cable').hidden=!wires.children.length;veil();
+  g.updateMatrixWorld(true);const box=new T.Box3();g.traverse(o=>{if(o.isMesh)box.union(new T.Box3().setFromObject(o))});
+  const c=box.getCenter(new T.Vector3()),s=box.getSize(new T.Vector3());g.position.sub(c);radius=s;paint();home()}
+function veil(){wires.visible=wired;$('cable').textContent=wired?'ケーブルを隠す':'ケーブルを出す';dirty=true}
+// 左右の基板と中央のケーブルは裏に付くので、はじめから裏を見せる
+const back=()=>hand(tab)||tab==='join'?Math.PI:0;
+function home(){turn=goal=world.rotation.y=back();orbit.target.set(0,0,0);fit();dirty=true}
+let far=0;
+function fit(keep){const w=canvas.clientWidth,h=canvas.clientHeight,a=w/h,f=Math.tan(cam.fov*Math.PI/360),d=Math.max(radius.x/2/(f*a),(radius.y*.86+radius.z)/2/f)*(tab==='join'?.86:1.12)+radius.y*.25,k=tab==='all'||tab==='join'?.95:.62;
+  if(keep&&far)cam.position.sub(orbit.target).multiplyScalar(d/far).add(orbit.target);else cam.position.set(0,-k,1).normalize().multiplyScalar(d);far=d;orbit.minDistance=d*.08;orbit.maxDistance=d*2.5;orbit.update()}
+const same=(a,b)=>a&&b&&a.set?a.set===b.set||a.set.includes(b.b+'.'+b.q?.r):b&&b.set?same(b,a):a&&b&&a.b===b.b&&a.q.n===b.q.n&&a.q.m===b.q.m;
+function paint(){for(const m of pick){const u=m.userData,off=u.q.cab?false:who==='me'?fab(u.b,u.q):who==='fab'?!fab(u.b,u.q):false,hit=sel&&(sel.one?u.q===sel.q:same(u,sel));const mode=hit&&typeof u.k!=='number'?'lit':hit?'hit':off||(sel&&!hit&&!sel.one)?'dim':'on';m.material=u.k==='ffc'?ffcMat(mode):material(u.k,mode)}dirty=true}
+function show(){
+  const t=TABS.find(x=>x[0]===tab),I=$('info'),L=document.createElement('ul');L.id='nets';I.textContent='';const h=document.createElement('h2'),p=document.createElement('p');
+  if(!sel){h.textContent=t[2];p.textContent=t[3]}
+  else if(sel.q.cab){h.textContent=sel.q.n;p.textContent=sel.q.text;}
+  else{const n=new Set(pick.filter(m=>same(m.userData,sel)).map(m=>m.userData.q)).size,q=sel.q,many=n>1;
+    h.textContent=q.n+(sel.one?' ・ '+q.r:many?' ・ '+n+' 個':'');
+    p.textContent=(sel.one||!many||/^(SW|D|J)\d/.test(q.r)?role(sel.b,many&&!sel.one?q.r.replace(/\d+$/,''):q.r):'')+(fab(sel.b,q)?'JLCPCB が付けて届ける。':'自分ではんだ付けする (1 個あたり '+q.k+' か所)。')+'型番: '+q.m}
+  I.append(h,p,L);
+  for(const b of $('tabs').children)b.setAttribute('aria-current',b.dataset.id===tab);
+  for(const b of $('who').children)b.setAttribute('aria-pressed',b.dataset.id===who);
+  for(const b of $('groups').children)b.setAttribute('aria-pressed',!!sel&&!sel.one&&same(b.u,sel))}
+function groups(){const G=$('groups');G.textContent='';if(tab==='all')return;const seen=[];
+  for(const m of pick){const u=m.userData;if(seen.some(s=>same(s,u)))continue;seen.push(u)}
+  if(tab==='join'){seen.splice(0,seen.length,...cables.map(c=>({b:'cable',q:c.q})),MAG)}
+  const big=u=>u.q.cab?1e9:Math.max(...u.q.s.map(k=>D.shapes[k].s.reduce((a,b)=>a*b)));seen.sort((a,b)=>big(b)-big(a));
+  for(const u of seen){const b=document.createElement('button');b.u=u;b.textContent=u.q.cab&&!u.q.back&&tab!=='join'&&tab!=='centre'?'主基板への FFC':u.q.short||u.q.n;b.onclick=()=>{if(u.b==='cable'&&!wired){wired=true;veil()}sel=sel&&!sel.one&&same(sel,u)?null:{...u};paint();show()};G.append(b)}}
+function open(id){if(!TABS.some(t=>t[0]===id))id='all';tab=id;sel=null;if(!D)return;build();groups();show();$('tabs').querySelector(`[data-id=${id}]`)?.scrollIntoView({block:'nearest',inline:'nearest'})}
+for(const[id,n]of TABS){const b=document.createElement('button');b.dataset.id=id;b.id='tab-'+id;b.textContent=n;b.onclick=()=>{location.hash=id;if(tab!==id)open(id)};$('tabs').append(b)}
+for(const[id,n]of[['any','すべて'],['me','自分ではんだ付け'],['fab','付いて届く']]){const b=document.createElement('button');b.dataset.id=id;b.id='who-'+id;b.textContent=n;b.onclick=()=>{who=id;sel=null;paint();show()};$('who').append(b)}
+$('cable').onclick=()=>{wired=!wired;if(!wired&&sel?.b==='cable'){sel=null;paint();show()}veil()};
+$('flip').onclick=()=>{goal+=Math.PI;if(calm)turn=world.rotation.y=goal;dirty=true};$('home').onclick=home;
+addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'all';if(h!==tab)open(h)});
+let down=null;const ray=new T.Raycaster();
+canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+canvas.addEventListener('pointerup',e=>{if(!down||!D||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
+  const hits=ray.intersectObjects(world.children,true).filter(x=>x.object.isMesh&&(!x.object.material.transparent||x.object.material.opacity===.5)&&(wired||x.object.userData.b!=='cable')),u=hits[0]?.object.userData;sel=u?.q?{...u,one:!u.q.cab}:null;paint();show()});
+const ro=new ResizeObserver(()=>{const w=canvas.parentNode.clientWidth,h=canvas.parentNode.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(D)fit(true);dirty=true});ro.observe(canvas.parentNode);
+const tint=()=>{const c=css('--ink');for(const l of lines)l.material.color.set(c);dirty=true};
+new MutationObserver(tint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint);
+(function tick(){requestAnimationFrame(tick);orbit.update();if(Math.abs(goal-turn)>.002){turn+=(goal-turn)*.16;world.rotation.y=turn;dirty=true}else if(turn!==goal){turn=goal;world.rotation.y=goal;dirty=true}if(dirty){dirty=false;R.render(scene,cam)}})();
+(async()=>{try{const wait=fetch('cables.json').then(r=>r.json()),r=await fetch('boards.json'),read=r.body.getReader(),all=[];let n=0;for(;;){const{done,value}=await read.read();if(done)break;all.push(value);n+=value.length;$('load').querySelector('b').style.width=Math.min(100,n/BOARDS_SIZE*100)+'%'}
+  D=JSON.parse(await new Blob(all).text());cables=await wait;for(const c of cables)c.q={n:c.name,short:c.short,m:c.id,r:'',a:false,cab:1,back:!!c.ghost,text:c.text,colors:c.colors};$('load').hidden=true;open(location.hash.slice(1)||'all')}catch(e){$('load').firstElementChild.textContent='読み込めませんでした。ページを開き直してください。'}})();
+}
+</script></body></html>

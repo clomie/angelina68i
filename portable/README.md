@@ -38,6 +38,7 @@ MCU は全体で 1 つだけで、中央に無線モジュール (XIAO nRF52840)
 | `tools/build.sh` | 回路図・部品の配置・配線を最初から作り直す |
 | `tools/make_fab.py` | 発注用のデータ、組み立て図、部品表を `output/` に書き出す |
 | `tools/check.sh` | KiCad の設計チェック、今の angelina68i の基板との比較、基板をまたぐ信号と位置の検査を実行する |
+| `pages/` | 部品を載せた基板の 3D 表示、手はんだの手順、費用を見るページを作る。使い方は [`pages/README.md`](pages/README.md) にある |
 
 キーの座標・角度・行・列は、`../pcb/angelina_integrated.kicad_pcb` から読み取っている。
 スイッチや接点の位置は、ケースと同じ `case/dims.py` から読み取っている。

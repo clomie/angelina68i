@@ -1,0 +1,117 @@
+"""「手はんだの細かさ」のページを書き出す。文は page.html にあり、部品の一覧・端子の形・値段をここで差し込む。"""
+
+import csv
+import json
+import pathlib
+import re
+from collections import OrderedDict
+
+from PIL import Image
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT = ROOT / 'output/pages/solder'
+sh = json.loads((ROOT / 'output/pages/work/shapes.json').read_text())
+
+
+def refs(s):
+    r = s.split()
+    n = [int(re.sub(r'\D', '', x)) for x in r]
+    return '、'.join(r) if len(r) < 4 or n[-1] - n[0] != len(r) - 1 else f'{r[0]}〜{r[-1]}'
+
+
+A = OrderedDict()
+B = OrderedDict((k, OrderedDict()) for k in ('left', 'right', 'port', 'centre', 'link', 'sensor', 'click'))
+for r in csv.DictReader((ROOT / 'output/hand/parts.csv').open(encoding='utf-8-sig')):
+    fine = r['店'] == 'JLCPCB'
+    n = int(r['個数'])
+    mult = 2 if r['基板'] in ('link', 'port') else 1
+    note = re.sub(r'^\d+ 個入り。?', '', r['注意'])
+    if r['URL']:
+        a = A.setdefault(r['URL'], [r['部品'], r['型番'], 0, r['店']])
+        a[2] += n * mult
+    if r['基板'] in B:
+        k = (r['部品'], r['型番'])
+        b = B[r['基板']]
+        if k in b:
+            b[k][0] = b[k][0] + ' ' + r['記号']
+            b[k][3] += n
+        else:
+            b[k] = [r['記号'], r['部品'], r['型番'], n, '' if fine else r['店'], r['URL'], '' if fine else note, int(fine)]
+B = {k: [[refs(' '.join(sorted(x[0].split(), key=lambda q: int(re.sub(r'\D', '', q))))), *x[1:]] for x in v.values()] for k, v in B.items()}
+
+
+def pads(n):
+    return [[round(x, 3), round(y, 3), w, h, d, 1 if s in (0, 2) else 0] for _, x, y, w, h, _r, d, s in sh[n]]
+
+
+K = {
+    k: pads(v)
+    for k, v in dict(
+        mx='SW_MX_Hotswap',
+        d='D_SOD-123_Long',
+        c='C_0603_1608Metric',
+        t6='SOT-23-6',
+        ffc='Jushuo_AFC07-S06FCA-00_1x6-1MP_P0.50_Horizontal',
+        sl='SW_Slide_SK-12D11VG3',
+        ct='Contact_HC-CX_PH254_1x06',
+        pin='PinPair_P2.54mm',
+        cap='C_0805_2012Metric_Pad1.18x1.45mm_HandSolder',
+        u1='PMW3610DM-SUDU',
+        dip='DIP-28_W7.62mm',
+        q='SOT-23',
+        bat='JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal',
+    ).items()
+}
+K['dip'] = [p for p in K['dip'] if p[1] < 11]
+K['x'] = [p for p in pads('XIAO_nRF52840') if p[1] < -6]
+body = dict(
+    mx=[-5.85, -6.4, 10.4, 5.1],
+    d=[-1.35, -0.8, 2.7, 1.6],
+    c=[-0.8, -0.4, 1.6, 0.8],
+    t6=[-0.8, -1.45, 1.6, 2.9],
+    sl=[-4.35, -2.15, 8.7, 4.3],
+    dip=[0.6, -1.4, 6.4, 12.9],
+    q=[-0.65, -1.45, 1.3, 2.9],
+    ct=[-12.33, 1.65, 24.66, 4],
+    cap=[-1, -0.625, 2, 1.25],
+)
+# 商品ページの番号: (買う単位, 1 個の税込価格)。2026-12-31 から 2027-01-02 に店のページで確かめた。
+STOCK = {
+    'g107549': (40, 3.75),
+    'g109486': (1, 260),
+    'g100167': (20, 1.75),
+    'g117341': (1, 1780),
+    'g112633': (1, 10),
+    'g116985': (40, 4),
+    'g115703': (1, 25),
+    'g114890': (5, 20),
+    'mx-kailh-pcbsocket-10': (10, 12),
+    'pmw3610dm-sudu-lm18-lsi': (1, 900),
+    'choc-kailh-pcbsocket-10': (10, 12),
+    '78938247': (1, 596.32),
+    '78938275': (1, 524.04),
+    '46064538': (1, 271.86),
+    '46064547': (1, 279.71),
+}
+G = {'TALP KEYBOARD': [], '秋月電子': [], 'マルツ': []}
+total = {k: 0 for k in G}
+for u, (p, m, q, s) in A.items():
+    unit, yen = STOCK[u.rstrip('/').split('/')[-1]]
+    n = -(-q // unit) * unit
+    total[s] += n * yen
+    G[s].append([p, m, f'{q}個', (f'{n}個で' if n != q else '') + f'{round(n * yen):,}円', u, s])
+buy = [
+    ['TALP KEYBOARD', 'ソケットとセンサーです。', G['TALP KEYBOARD']],
+    ['秋月電子', '無線モジュール、IC、ダイオード、コンデンサー、ピンヘッダー、スイッチ、ボタン、電池のコネクターです。', G['秋月電子']],
+    ['マルツ', '左右と中央をつなぐ磁石付きの接点と、中央の基板をつなぐ平たいケーブル (FFC) です。どちらも取り寄せです。', G['マルツ']],
+]
+print({k: round(v) for k, v in total.items()}, round(sum(total.values())), {k: len(v) for k, v in G.items()})
+Z = {
+    f: list(Image.open(f'{OUT}/img/{f}.png').size)
+    for f in ('sensor-front', 'left-back', 'right-back', 'centre-front', 'click-front', 'link-front', 'port-front', 'centre-back', 'left-front', 'right-front')
+}
+P = json.dumps({'pads': K, 'body': body, 'boards': B, 'buy': buy, 'size': Z}, ensure_ascii=False, separators=(',', ':'))
+t = pathlib.Path(__file__).with_name('page.html').read_text(encoding='utf-8')
+assert t.count('/*DATA*/') == 1
+(OUT / 'index.html').write_text(t.replace('/*DATA*/', P.replace('</', '<\\/')), encoding='utf-8')
+print(len(P), {k: len(v) for k, v in B.items()})
