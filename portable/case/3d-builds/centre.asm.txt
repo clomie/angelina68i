@@ -11,8 +11,8 @@ assembly "中央" {
   use main_board = part("main-board.part")
   use module = part("module.part")
   use battery = part("battery.part")
-  use plug_right = part("plug-board.part")
-  use plug_left = part("plug-board.part", side: -1)
+  use link_right = part("link-board.part")
+  use link_left = part("link-board.part", side: -1)
   use click_board = part("click-board.part")
   use click_switches = part("click-switch.part", copies: 2)
   use click_right = part("click-cap.part")
@@ -38,8 +38,8 @@ assembly "中央" {
   joint module_joint = fixed(module_place, module.base, same_way: true)
   // 電池は底板の内側に貼る。上には主基板がある。
   joint battery_joint = fixed(lid.battery_seat, battery.base, same_way: true)
-  joint plug_right_joint = fixed(case.plug_right, plug_right.base, same_way: true)
-  joint plug_left_joint = fixed(case.plug_left, plug_left.base, same_way: true)
+  joint link_right_joint = fixed(case.link_right, link_right.base, same_way: true)
+  joint link_left_joint = fixed(case.link_left, link_left.base, same_way: true)
   joint click_board_joint = fixed(case.base, click_board.base, same_way: true)
   joint click_switch_joint = fixed(click_board.seats, click_switches.base, same_way: true)
   // クリック用のキーは 3.2 mm 沈む。1.3 mm で反応する。

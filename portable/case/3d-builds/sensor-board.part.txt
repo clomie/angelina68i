@@ -3,7 +3,7 @@ part "センサー基板" {
   material "FR-4" (density: 1850 kg/m3)
   color "#3f6b57"
   bought
-  designation "センサー基板 rev 0.3 (細かい部品と FFC のコネクターを実装した状態で発注。センサー PMW3610DM-SUDU は手ではんだ付け)"
+  designation "センサー基板 rev 0.4 (細かい部品と FFC のコネクターを実装した状態で発注。センサー PMW3610DM-SUDU は手ではんだ付け)"
   // 原点はセンサーの光学中心。部品面は +z で、ボールと反対を向く。
   use case = part("right-case.part")
   let board_t = case.small_t
@@ -19,15 +19,15 @@ part "センサー基板" {
   color sensor "#2f3234"
   color legs "#c9ccce"
   // 主基板へ行く FFC のコネクター。口は手前の下を向き、接点は基板の側にある。
-  sketch link_plan on board.top { outline = rect(7.5 mm, 4 mm, center: [-10.75 mm, -3.3 mm]) }
+  sketch link_plan on board.top { outline = rect(7.5 mm, 4 mm, center: [-10.25 mm, -3.3 mm]) }
   link = extrude(link_plan, 2 mm)
-  sketch link_latch_plan on board.top { outline = rect(8.6 mm, 0.4 mm, center: [-10.75 mm, -5.5 mm]) }
+  sketch link_latch_plan on board.top { outline = rect(8.6 mm, 0.4 mm, center: [-10.25 mm, -5.5 mm]) }
   link_latch = extrude(link_latch_plan, 2 mm)
   // 電源の部品、コンデンサー、抵抗。
   sketch small_plan on board.top {
     regulator = rect(2.4 mm, 2.9 mm, center: [-13.7 mm, 6.9 mm])
-    small_flat = repeat(rect(1.6 mm, 0.8 mm), at: [[7.3 mm, 7.6 mm], [0.6 mm, 7.6 mm], [-9.9 mm, 7.9 mm], [-14.2 mm, 4.3 mm], [3.95 mm, 7.6 mm], [13.45 mm, 4.3 mm]])
-    large_flat = repeat(rect(2 mm, 1.25 mm), at: [[-2.95 mm, 7.6 mm], [14.2 mm, 7.4 mm]])
+    small_flat = repeat(rect(1.6 mm, 0.8 mm), at: [[-9.9 mm, 7.9 mm], [0.6 mm, 7.6 mm], [-14.2 mm, 4.3 mm], [7.3 mm, 7.6 mm], [13.45 mm, 4.3 mm], [3.95 mm, 7.6 mm]])
+    large_flat = repeat(rect(2 mm, 1.25 mm), at: [[14.2 mm, 7.4 mm], [-2.95 mm, 7.6 mm]])
     upright = repeat(rect(0.8 mm, 1.6 mm), at: [[16.7 mm, -3.6 mm], [14.85 mm, -3.6 mm], [13 mm, -3.6 mm]])
   }
   small_parts = extrude(small_plan, 1.2 mm)

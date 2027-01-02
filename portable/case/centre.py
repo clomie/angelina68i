@@ -101,6 +101,9 @@ def centre_case():
     for s in (1, -1):
         for width, end in ((contact_nose_w, centre_x + 1), (contact_w, centre_x - wall + contact_reach)):
             part = cut(part, between_x(rect(width + 2 * contact_play, contact_h + 2 * contact_play, (port_y, port_z), corner=0.3), s * 24.7, s * end))
+    # 接点の基板を下から入れるときに、ピンの先が通る溝。壁の内側の面から掘り、窓まで続ける。先との間を 0.3 mm 空ける
+    groove = centre_x - link_shift + contact_pin + 0.3
+    part = cut(part, between(both(rect(groove - 24.7, 15, ((groove + 24.7) / 2, port_y))), deep, port_z))
     part = cut(part, *rear_openings(main_switch_x, main_reset_x, main_top))
     # 主基板を下から入れるときに、電源スイッチのつまみが通る溝。壁の内側の面 (y -0.5) から 0.8 mm 掘り、つまみの穴まで続ける
     part = cut(part, between(rect(5.2, 1.8, (main_switch_x, -0.6)), deep, main_top + knob_rise))
