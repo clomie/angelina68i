@@ -24,16 +24,7 @@ def floor(y):
 
 def holes(name, ref):
     """番号の順に並べた穴の (ケースの座標, 電線が出る向き)。電線は、細かい部品の付いた面から出る。"""
-    board = BOARDS[name.split('@')[0]]
-    _, _, _, nets, (x, y, turn, *back) = board['parts'][ref]
-    n, a = len(nets), math.radians(turn)
-    out = []
-    for i in range(n):
-        v = 2 * i - (n - 1)
-        dx, dy = v * math.sin(a), v * math.cos(a)
-        # 裏に付けたフットプリントは左右が逆になる。
-        out.append((Vector(*face_of(name)(x + (-dx if back else dx), y + dy)), Vector(*FRONT[name])))
-    return out
+    return [(Vector(*face_of(name)(x, y)), Vector(*FRONT[name])) for x, y in small.wire_holes(name.split('@')[0], ref)]
 
 
 class Line3:
@@ -179,3 +170,36 @@ print('\n'.join(bad) or '問題なし')
 
 if '--check' in sys.argv:
     sys.exit(bool(bad))
+
+# 電線の色。信号の 1 文字ごとに決め、秋月電子の 10 色の電線をちょうど 1 色ずつ使う。
+COLORS = {'G': ('黒', '#35373a'), 'V': ('赤', '#d8342b'), 'B': ('橙', '#ee7d22'), 'K': ('黄', '#e9c62c'), 'C': ('黄', '#e9c62c'), 'D': ('緑', '#2f9a55'),
+          'S': ('青', '#2f6fd0'), 'M': ('白', '#f1efe8'), 'I': ('紫', '#8650b3'), 'L': ('灰', '#8d9194'), 'R': ('茶', '#7d4f2e')}
+ABOUT = {  # 名前、短い名前、両端の基板、説明
+    'S': ('センサーへの電線 (6 本)', 'センサーへ', ('centre', 'J1'), 'sensor', 'センサーの電源と信号を通す。電池の手前を越え、ボール受けの横を通る。'),
+    'R': ('右の接点への電線 (5 本)', '右の接点へ', ('centre', 'J2'), 'link', '右手の電源と信号を通す。余った長さは、電池と壁の間に入れる。'),
+    'L': ('左の接点への電線 (5 本)', '左の接点へ', ('centre', 'J3'), 'link-left', '左手の電源と信号を通す。余った長さは、電池と壁の間に入れる。'),
+    'K': ('クリックと電池への電線 (4 本)', 'クリックへ', ('centre', 'J4'), 'click', '左右のクリックの信号と、電池の + を通す。ボール受けの下を通る。'),
+}
+TO = {'S': 'SENSOR', 'R': 'RIGHT', 'L': 'LEFT', 'K': 'CLICK'}  # 主基板の穴の横に印刷した名前
+point = lambda p: [round(v, 2) for v in p]
+out = []
+for k, (name, short, (board, ref), far, about) in ABOUT.items():
+    nets = [BOARDS[board]['parts'][ref][3][str(i + 1)] for i in range(len(W[k]))]
+    letters = [small.letter(n) for n in nets]
+    size = LENGTH[k]
+    size = f'どれも {size[0]} mm' if len(set(size)) == 1 else '順に ' + '、'.join(map(str, size)) + ' mm'
+    marks = '、'.join(f'{n} ({COLORS[n][0]})' for n in letters)
+    lines = []
+    for c, (p, u), (q, v) in zip(W[k], holes(board, ref), holes({'link': 'link@right', 'link-left': 'link@left'}.get(far, far), {'R': 'J2', 'L': 'J2'}.get(k, 'J1'))):
+        # 両端は穴を抜け、反対の面に少し出る。
+        lines.append([point(p - u * (T + 0.6)), *map(point, c.p), point(q - v * (T + 0.6))])
+    out.append({'id': k, 'name': name, 'short': short, 'ends': [board, far], 'colors': [COLORS[n][1] for n in letters], 'w': lines,
+                'from': f'{ref} ({TO[k]})', 'leads': [[n, *COLORS[n]] for n in letters], 'cut': size,
+                'text': f'{about}両端を基板の穴に通し、反対の面ではんだ付けする。同じ文字の穴どうしをつなぐ。1 番から {marks} で、切る長さは{size} である (両端の 1.5 mm ずつを含む)。色は、この図での割り当てである。'})
+out.append({
+    'id': 'B', 'name': '電池の線 (2 本、後から足す)', 'short': '電池から (後から)', 'ends': [None, 'click'], 'ghost': 1, 'colors': ['#35373a', '#d8342b'],
+    'w': [[point(p) for p in c.p] for c in W['B']],
+    'plug': {'at': [-5.2, -97.95, 7.45], 'flange': [2.0, 5.8, 4.5], 'body': [4.6, 4.8, 3.2], 'in': [-3.3, 0, -0.5]},
+    'text': f'電池に付いている線で、白いプラグ (JST PH 2 極) をクリックの基板に差す。はんだ付けは要らない。電池が無い間は、この線も無い。道のりは約 {round(W["B"][0].length)} mm。底板を開けたまま差すため、100 mm 以上の物を選ぶ。',
+})
+OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

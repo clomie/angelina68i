@@ -150,7 +150,7 @@ for b in P:
     for ref, v in parts.items():
         W = Z @ v['t']
         W = W @ np.diag([0.001, 0.001, 0.001, 1])
-        out.append({'r': ref, 't': [round(float(q), 4) for q in W.T.ravel()], 's': v['s'], 'a': bool(P[b]['parts'][ref]['lcsc'])})
+        out.append({'r': ref, 't': [round(float(q), 4) for q in W.T.ravel()], 's': v['s']})
     x0, y0, x1, y1 = P[b]['box']
     for s in ('top', 'bottom'):
         im = Image.open(WORK / f'{b}-{s}.png').convert('RGBA')
@@ -164,21 +164,15 @@ for b in P:
         bg.save(PAGE / f'{b}-{s}-s.jpg', quality=82, optimize=True)
     for q in out:
         v = P[b]['parts'][q['r']]
-        row = [r for r in SHOP if (r['LCSC'] == v['lcsc'] if v['lcsc'] else r['フットプリント'] == v['fp'] and r['値'] in ('', v['value']))]
+        row = [r for r in SHOP if r['フットプリント'] == v['fp'] and r['値'] in ('', v['value'])]
         assert len(row) == 1, (b, q['r'], v, len(row))
         q['n'] = row[0]['部品']
         q['m'] = row[0]['型番']
         q['k'] = v['pads']
     boards[b] = {'box': [x0, -y1, x1, -y0], 't': P[b]['t'], 'body': body, 'parts': out}
     print(b, len(out), '部品', sorted(set(P[b]['parts']) - set(parts))[:12])
-# 左右の基板に通すピンは、口の基板の側だけで描く
-for b in ('right', 'left'):
-    boards[b]['parts'] = [q for q in boards[b]['parts'] if P[b]['parts'][q['r']]['fp'] != 'PinPair_P2.54mm']
-# 接点の基板は左右で同じ設計だが、主基板の側を向くコネクターだけを付ける。口の基板は左右で同じ物を使う
-v = boards['link']
-boards['link-left'] = {**v, 'img': 'link', 'parts': [q for q in v['parts'] if q['r'] != 'J2']}
-boards['port-left'] = {**boards['port'], 'img': 'port'}
-boards['link'] = {**v, 'parts': [q for q in v['parts'] if q['r'] != 'J3']}
+# 接点の基板は、左右で同じ物を使う
+boards['link-left'] = {**boards['link'], 'img': 'link'}
 
 
 # キーボードの中での置き方。列ごとの 4x4 行列 (基板の座標から、ケースの座標へ)
@@ -206,8 +200,6 @@ place = [
     ['link-left', mat((-1, 0, 0), (0, 1, 0), (0, 0, -1), (-20 + c, dims.port_y + c, dims.link_z + T))],
     ['click', mat((-1, 0, 0), (0, 1, 0), (0, 0, -1), (c, -115 + c, dims.click_pcb))],
     ['sensor', mat((1, 0, 0), uy, dz, (-c, o[1] + c * uy[1], o[2] + c * uy[2]))],
-    ['port', mat((1, 0, 0), (0, -1, 0), (0, 0, -1), (hands.PORT_X - c, dims.port_y - c, dims.link_z + T))],
-    ['port-left', mat((-1, 0, 0), (0, 1, 0), (0, 0, -1), (-hands.PORT_X + c, dims.port_y + c, dims.link_z + T))],
 ]
 
 

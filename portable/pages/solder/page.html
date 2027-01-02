@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>手はんだの細かさ</title>
-<meta name="claude:search" content="3分割キーボードで、小さな基板の細かい部品だけをJLCPCBに付けてもらい、左右の基板と磁石付きの接点を手はんだするときのページ。残る箇所の細かさと数、国内で買う部品の店と価格、進める順番、組み立て図を載せた。端子は1円玉と同じ縮尺で描いてある。はんだ付けガイド、買い物リスト、部品表。">
+<meta name="claude:search" content="3分割キーボードの部品を、全部自分ではんだ付けするときのページ。端子の細かさと数、国内で買う部品の店と価格、進める順番、電線の長さと色、組み立て図を載せた。端子は1円玉と同じ縮尺で描いてある。はんだ付けガイド、買い物リスト、部品表、配線表。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
 <style>
@@ -43,52 +43,61 @@ ol strong{display:block;font-weight:900}
 .pic{background:#fff;border-radius:10px;overflow:auto;border:1px solid var(--line);margin-top:14px;max-height:80vh}.pic img{display:block;width:100%;height:auto}.pic.tall:not(.z) img{width:auto;max-width:100%;max-height:min(70vh,640px);margin:0 auto}.pic.z img{width:max(1500px,250%)}.pic.tall.z img{width:max(700px,160%)}.pic.w.z img{width:max(2600px,300%)}
 .cp{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-weight:700}.cp+.pic{margin-top:8px}
 ul{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));column-gap:32px}
-ul li{border-top:1px solid var(--line);padding:12px 0;font-size:15px;line-height:1.5}ul li div{display:flex;justify-content:space-between;gap:12px;font-weight:700}ul li span{color:var(--sub);font-size:14px;overflow-wrap:anywhere}ul li a{display:inline-block;padding:4px 0}.done{color:var(--sub)}ul li b{flex:none}
+ul li{border-top:1px solid var(--line);padding:12px 0;font-size:15px;line-height:1.5}ul li div{display:flex;justify-content:space-between;gap:12px;font-weight:700}ul li span{color:var(--sub);font-size:14px;overflow-wrap:anywhere}ul li a{display:inline-block;padding:4px 0}ul li b{flex:none}
+.wt{min-width:600px}.wt th,.wt td{text-align:left;vertical-align:top}.w{display:inline-flex;align-items:center;gap:5px;margin:0 12px 2px 0;white-space:nowrap}.w i{width:16px;height:6px;border-radius:3px;outline:1px solid var(--line)}
 @media(max-width:600px){table{font-size:14px}}
 </style></head><body>
 <header class="band hero"><div class="in"><div>
 <h1>手はんだの細かさ</h1>
-<p>オフィス用3分割キーボードは、細かい部品だけをJLCPCBに付けてもらいます。自分ではんだ付けするのは、残りの約430か所です。</p>
-<p>そのうち272か所は、左右の基板に付けるソケットとダイオードの繰り返しです。細かい作業は、無線モジュールの裏にある2か所だけです。</p>
+<p>オフィス用3分割キーボードは、部品を全部自分ではんだ付けします。付ける所は532か所です。</p>
+<p>そのうち272か所は、左右の基板に付けるソケットとダイオードの繰り返しです。いちばん細かいのは、幅0.5〜0.6 mmの足が並ぶ小さな部品で、39か所あります。</p>
 </div><figure><svg class="coin" id="coin" viewBox="-0.2 -0.2 20.4 20.4" role="img" aria-label="直径20 mmの1円玉の上に、同じ縮尺で部品の端子を並べた図"></svg><figcaption class="cap">1円玉 (直径20 mm) に載せた大きさ。赤い所にはんだを付ける</figcaption></figure></div></header>
-<nav class="scroll" aria-label="ページの中の移動"><a href="#size">細かさ</a><a href="#buy">買う部品</a><a href="#count">基板ごとの数</a><a href="#order">順番</a><a href="#boards">組み立て図と部品</a></nav>
+<nav class="scroll" aria-label="ページの中の移動"><a href="#size">細かさ</a><a href="#buy">買う部品</a><a href="#count">基板ごとの数</a><a href="#order">順番</a><a href="#wires">電線</a><a href="#boards">組み立て図と部品</a></nav>
 
-<section class="band" id="size"><div class="in"><h2>残る作業の細かさは3段階</h2>
+<section class="band" id="size"><div class="in"><h2>作業の細かさは4段階</h2>
 <p>赤い所がはんだを付ける端子です。灰色は部品の本体のおおよその形で、本体を描いていない部品もあります。</p>
 <div class="ctl"><label for="k">図の大きさ</label><input type="range" id="k" min="4" max="24" step="0.1">
 <div class="btn"><button type="button" id="real">実物大に近づける</button><button type="button" id="big">拡大する</button></div>
 <p>はじめは実物大に近い大きさです。本物の1円玉を下の丸に重ね、同じ大きさになるまで動かすと、実物大になります。</p></div>
 <div class="lv ref"><div class="parts" id="ref"></div></div>
-<div class="lv"><header><h3>大きい</h3><b>285</b>か所</header><p>約2 mm角の面か、1.8 mm以上の間隔で並ぶ端子と穴です。MXソケット68個、左右でキーを読むIC 2個、左右と中央をつなぐ磁石付きの接点4個、小さな基板をつなぐピンヘッダー、無線モジュールの両側、センサーの足、スイッチ、電池のコネクターです。</p><div class="parts" data-p="mx:MXソケット,dip:ICの足 (穴、実物は28本。図は端の10本だけ),ct:磁石付きの接点 (穴),pin:ピンヘッダー (穴),x:無線モジュールの片側,u1:センサーの足 (穴),sl:電源スイッチ (穴),bat:電池のコネクター (穴)"></div></div>
-<div class="lv"><header><h3>ふつう</h3><b>140</b>か所</header><p>左右のダイオード68個と、コンデンサー2個です。端子の短い辺は約1.2 mmです。長さ2〜2.7 mmの部品を、ピンセットで置きます。</p><div class="parts" data-p="d:ダイオード,cap:コンデンサー"></div></div>
-<div class="lv"><header><h3>細かい</h3><b>2</b>か所</header><p>無線モジュールの裏にある端子2か所です。基板の穴からはんだを流し込みます。</p></div>
-<div class="lv"><header><h3>付いて届く</h3><b>148</b>か所</header><p>ほかの小さな部品は、全部JLCPCBが付けます。足が0.5 mm間隔で並ぶ平たいケーブル (FFC) のコネクターも含みます。</p><div class="parts" data-p="ffc:FFCのコネクター,t6:静電気の保護部品,q:小さなトランジスター,c:小さな抵抗・コンデンサー"></div></div>
+<div class="lv"><header><h3>大きい</h3><b>301</b>か所</header><p>約2 mm角の面か、1.8 mm以上の間隔で並ぶ端子と穴です。MXソケット68個、左右でキーを読むIC 2個、左右と中央をつなぐ磁石付きの接点4個、電線20本の両端、無線モジュールの両側、センサーの足、スイッチ、クリックのソケット、電池のコネクターです。</p><div class="parts" data-p="mx:MXソケット,dip:ICの足 (穴、実物は28本。図は端の10本だけ),ct:磁石付きの接点 (穴),wire:電線の穴,x:無線モジュールの片側,u1:センサーの足 (穴),sl:電源スイッチ (穴),bat:電池のコネクター (穴)"></div></div>
+<div class="lv"><header><h3>ふつう</h3><b>162</b>か所</header><p>左右のダイオード68個と、長さ2 mmの抵抗・コンデンサー13個です。端子の短い辺は約1.2 mmです。長さ2〜2.7 mmの部品を、ピンセットで置きます。</p><div class="parts" data-p="d:ダイオード,cap:抵抗・コンデンサー"></div></div>
+<div class="lv"><header><h3>細かい</h3><b>30</b>か所</header><p>長さ1.6 mmの抵抗・コンデンサー15個です。付け方はダイオードと同じです。</p><div class="parts" data-p="c:小さな抵抗・コンデンサー"></div></div>
+<div class="lv"><header><h3>いちばん細かい</h3><b>39</b>か所</header><p>足が3〜6本の小さな部品8個と、無線モジュールの裏にある端子2か所です。足の間隔は0.95〜1.9 mmです。基板の端子は、こて先を当てやすいように、部品の外側まで長くしてあります。無線モジュールの裏の端子には、基板の穴からはんだを流し込みます。</p><div class="parts" data-p="t6:静電気の保護部品 (4個),q:トランジスター (3個),t4:1.8 Vの電源 (1個)"></div></div>
 </div></section>
 
 <section class="band" id="buy" style="background:var(--soft)"><div class="in"><h2>部品は3つの店でそろう</h2>
-<p>自分で付ける部品と平たいケーブルは、TALP KEYBOARD、秋月電子、マルツで全部買えます。合わせて約8,100円です。必要な数より多く買う単位の品も、買う単位の値段で数えました。</p>
-<p>TALP KEYBOARDと秋月電子の品は、在庫がありました。マルツの品は取り寄せで、接点の発送まで約10営業日、ケーブルの発送まで約5営業日かかります。</p>
+<p>部品と電線は、TALP KEYBOARD、秋月電子、マルツで全部買えます。合わせて約9,700円です。必要な数より多く買う単位の品も、買う単位の値段で数えました。</p>
+<p>TALP KEYBOARDと秋月電子の品は、在庫がありました。マルツの磁石付きの接点は取り寄せで、発送まで約10営業日かかります。</p>
 <p>電池は、この表と金額に含めていません。中央に1個だけ使い、42×30×7 mmまで入ります。条件に合い、国内で在庫のある品はまだ見つけていません。電池が無くても、USB-Cをつなげば動きます。</p>
-<div id="shop"></div><p style="font-size:14px">在庫と価格は、2026年12月31日から2027年1月2日に店のページで見たものです。価格は税込みで、送料は含めていません。TALP KEYBOARDは4,000円以上で送料が無料です。マルツは税別3,000円以上で送料が無料になり、接点4個とケーブル4本を一緒に頼むと、わずかに超えます。秋月電子の送料は確かめていません。</p></div></section>
+<div id="shop"></div><p style="font-size:14px">在庫と価格は、2026年12月31日から2027年1月2日に店のページで見たものです。価格は税込みで、送料は含めていません。TALP KEYBOARDは4,000円以上で送料が無料です。マルツは税別3,000円以上で送料が無料になりますが、接点4個と静電気の保護部品4個だけでは約440円足りません。静電気の保護部品は小さくて失敗しやすいので、予備を4個足すと超えます。秋月電子の送料は確かめていません。</p></div></section>
 
 <section class="band" id="count"><div class="in"><h2>半分以上は、ソケットとダイオードの繰り返し</h2>
-<table><thead><tr><th>基板</th><th>大きい</th><th>ふつう</th><th>細かい</th><th>付いて<br>届く</th></tr></thead><tbody>
-<tr><th>左手</th><td>98</td><td>66</td><td>0</td><td>0</td></tr><tr><th>右手</th><td>106</td><td>74</td><td>0</td><td>0</td></tr><tr><th>口の基板 2枚</th><td>24</td><td>0</td><td>0</td><td>20</td></tr><tr><th>中央の主基板</th><td>23</td><td>0</td><td>2</td><td>59</td></tr><tr><th>接点の基板 2枚</th><td>12</td><td>0</td><td>0</td><td>28</td></tr><tr><th>センサー基板</th><td>16</td><td>0</td><td>0</td><td>33</td></tr><tr><th>クリック基板</th><td>6</td><td>0</td><td>0</td><td>8</td></tr></tbody>
-<tfoot><tr><th>自分で付ける 427</th><td>285</td><td>140</td><td>2</td><td>148</td></tr></tfoot></table>
-<p style="margin-top:12px;font-size:14px">左右のソケット68個とダイオード68個だけで272か所あります。</p></div></section>
+<table><thead><tr><th>基板</th><th>大きい</th><th>ふつう</th><th>細かい</th><th>いちばん<br>細かい</th></tr></thead><tbody>
+<tr><th>左手</th><td>98</td><td>66</td><td>4</td><td>6</td></tr><tr><th>右手</th><td>106</td><td>74</td><td>4</td><td>6</td></tr><tr><th>中央の主基板</th><td>43</td><td>8</td><td>14</td><td>11</td></tr><tr><th>接点の基板 2枚</th><td>22</td><td>0</td><td>0</td><td>12</td></tr><tr><th>センサー基板</th><td>22</td><td>14</td><td>8</td><td>4</td></tr><tr><th>クリック基板</th><td>10</td><td>0</td><td>0</td><td>0</td></tr></tbody>
+<tfoot><tr><th>合計 532</th><td>301</td><td>162</td><td>30</td><td>39</td></tr></tfoot></table>
+<p style="margin-top:12px;font-size:14px">左右のソケット68個とダイオード68個だけで272か所あります。電線は20本で、両端を数えると40か所です。</p></div></section>
 
-<section class="band" id="order" style="background:var(--soft)"><div class="in"><h2>左右の基板から始めて、慣れてからセンサーを付ける</h2><ol>
-<li><strong>左手と右手のダイオード</strong>ダイオードとコンデンサーを、裏に付けます。数は多いですが、同じ作業の繰り返しで手が慣れます。</li>
-<li><strong>磁石付きの接点</strong>小さな基板を切り離し、口の基板2枚と接点の基板2枚に、1個ずつ付けます。口の基板は、左右の基板に重ねる前に付けます。</li>
-<li><strong>左手と右手の残り</strong>接点を付けた口の基板、IC、ソケットの順に付けます。どれも裏に付きます。</li>
-<li><strong>クリック基板</strong>ソケット2個と、電池のコネクターを付けます。</li>
-<li><strong>中央の主基板</strong>無線モジュール、電源スイッチ、リセットボタンの順に、表に付けます。無線モジュールは、付ける前に単体で動くことを確かめます。</li>
-<li><strong>センサー基板</strong>センサーの足には、1本に3秒より長くこてを当てません。いちばん慣れてから付けます。</li>
-<li><strong>基板をつなぐ</strong>はんだ付けは要りません。ケースに入れた後、平たいケーブル4本をコネクターに差します。</li></ol>
-<h3 style="margin:36px 0 8px">ダイオードの付け方</h3>
+<section class="band" id="order" style="background:var(--soft)"><div class="in"><h2>ダイオードで慣れてから、細かい部品へ進む</h2>
+<p>どの基板でも、低くて小さい部品を先に付けます。背の高い部品を先に付けると、こて先が入りにくくなります。</p><ol>
+<li><strong>左手と右手のダイオード</strong>裏に68個付けます。同じ作業の繰り返しで、手が慣れます。</li>
+<li><strong>左手と右手の細かい部品</strong>静電気の保護部品、抵抗、コンデンサーを、裏に付けます。接点より先に付けます。</li>
+<li><strong>中央の細かい部品</strong>接点の基板2枚の静電気の保護部品、主基板の裏のトランジスターと抵抗、センサー基板の1.8 Vの電源、抵抗、コンデンサーを付けます。</li>
+<li><strong>磁石付きの接点</strong>左手、右手、接点の基板2枚に、1個ずつ付けます。</li>
+<li><strong>左手と右手の残り</strong>IC、ソケットの順に付けます。どちらも裏に付きます。</li>
+<li><strong>クリック基板と主基板の残り</strong>クリック基板に、ソケット2個と電池のコネクターを付けます。主基板の表に、無線モジュール、電源スイッチ、リセットボタンを付けます。無線モジュールは、付ける前に単体で動くことを確かめます。</li>
+<li><strong>センサー</strong>センサーの足には、1本に3秒より長くこてを当てません。</li>
+<li><strong>電線20本</strong>中央の5枚をケースに入れる前に、全部つなぎます。つないだまま、ケースに入れられます。</li></ol>
+<h3 style="margin:36px 0 8px">ダイオードと、抵抗・コンデンサーの付け方</h3>
 <p>まず、端子の1か所だけに少しはんだを盛ります。部品をピンセットで押さえ、そのはんだを溶かして仮に留めます。まっすぐ置けたことを見てから、残りの端子を付けます。</p>
+<p>ダイオードは、基板の線のある側に、本体の線を合わせます。抵抗とコンデンサーに向きはありません。コンデンサーには値が書かれていないので、1種類ずつ袋から出して付けます。</p>
+<h3 style="margin:36px 0 8px">足が3〜6本の小さな部品の付け方</h3>
+<p>端子の全部にフラックスを塗ります。角の1か所だけに少しはんだを盛り、部品を置いて、そのはんだを溶かして仮に留めます。足と端子がそろっていることを拡大鏡で見てから、残りの足に、外側の端子からはんだを流します。隣の足とくっついたら、フラックスを足して、吸い取り線で取ります。</p>
+<p>静電気の保護部品と1.8 Vの電源は、基板の▼の印に1番の足を合わせます。静電気の保護部品は、本体の丸い印が1番です。1.8 Vの電源は、太い足が1番です。</p>
+<p>トランジスターは、2種類とも同じ形です。基板に7002と書いた1か所に2N7002K (本体の文字はK72)、6402と書いた2か所にIRLML6402を付けます。取り違えると、電池のつなぎ替えか、左右の電源の入り切りが動きません。</p>
+<p>付け終わったら、3.3 VとGNDがつながっていないことを、テスターで確かめます。</p>
 <h3 style="margin:36px 0 8px">磁石付きの接点の付け方</h3>
-<p>ピンが出ている方 (ピン側) を接点の基板に、平らな方 (受け側) を口の基板に付けます。</p>
+<p>ピンが出ている方 (ピン側) を中央の接点の基板に、平らな方 (受け側) を左手と右手の基板に付けます。</p>
 <figure style="max-width:520px;margin:12px 0 16px"><svg viewBox="0 0 520 236" role="img" aria-label="基板を横から見た図。小さな部品がある面に接点の本体を載せ、縁から外へ出し、反対の面ではんだ付けする" style="display:block;width:100%;height:auto;font:700 15px 'Zen Kaku Gothic New','Hiragino Sans',sans-serif">
 <rect x="40" y="120" width="250" height="26" fill="light-dark(#3f6b57,#5f9179)"/><rect x="78" y="94" width="42" height="26" fill="var(--part)" stroke="var(--sub)"/>
 <rect x="250" y="38" width="88" height="82" rx="3" fill="var(--part)" stroke="var(--ink)" stroke-width="2"/>
@@ -96,18 +105,22 @@ ul li{border-top:1px solid var(--line);padding:12px 0;font-size:15px;line-height
 <path d="M338 79h50m-12-8 12 8-12 8" fill="none" stroke="var(--ink)" stroke-width="2"/>
 <g fill="var(--ink)"><text x="40" y="82">小さな部品</text><text x="252" y="26">接点の本体</text><text x="396" y="84">縁の外へ出す</text><text x="120" y="188">ここをはんだ付けする</text><text x="300" y="139">基板</text></g>
 <text x="120" y="210" fill="var(--sub)" style="font-size:13px;font-weight:400">足は基板から約0.45 mm出る</text></svg><figcaption class="cap" style="text-align:left;margin:4px 0 0">横から見た図。寸法の比は実物と違う</figcaption></figure>
-<p>本体は、JLCPCBが小さな部品を付けた面に載せます。基板には、本体を載せる側をコの字の白い線で示してあります。足の並びは前後が同じで、逆向きでも穴に入るので、付ける前に白い線を見ます。逆向きや反対の面に付けると、左右とつながりません。</p>
+<p>本体は、静電気の保護部品がある面に載せます。左手と右手では裏になります。基板には、本体を載せる側をコの字の白い線で示してあります。足の並びは前後が同じで、逆向きでも穴に入るので、付ける前に白い線を見ます。逆向きや反対の面に付けると、左右とつながりません。</p>
 <p>1本だけ先に付け、本体が浮いたり傾いたりしていないことを見てから、残りの5本を付けます。</p>
 <p>接点の磁石は、こて先を引き寄せます。こてを持つ手を台に置き、本体の側へ近づけないようにします。長く温めると、磁石が弱くなり、樹脂が溶けるおそれがあります。</p>
-<h3 style="margin:36px 0 8px">口の基板の付け方</h3>
-<p>口の基板は、接点を付けた後に、左右の基板の裏に重ねます。部品の付いていない面を密着させ、穴の並びが合う向きに置きます。合う向きは1つだけです。</p>
-<p>ピンヘッダーを2本ずつに切り、長い足を口の基板の側から両方の基板に通します。黒い樹脂を約2 mm浮かせて、左右の基板の表と、口の基板の部品の面の両方を、1本につき2か所ずつはんだ付けします。</p>
-<p>最後に、口の基板の側に残った部分を、樹脂ごと切ります。基板から出る長さは1.5 mm以内にします。</p>
 <h3 style="margin:36px 0 8px">足の多い部品の付け方</h3>
 <p>端の1本だけを先に付け、向きと位置を直します。次に対角の端を付け、浮いていないことを見てから、残りを1本ずつ付けます。隣とくっついたら、はんだ吸い取り線で取ります。</p>
 <p>左右のICは、基板の裏から差し、表ではんだ付けします。ICソケットは使いません。ソケットの分だけ高くなると、ケースの底板に当たります。</p>
 <p>穴に通した足は、裏に1 mm残して切ります。中央の主基板は、下に電池が入り、底板までのすき間も狭いので、長いと当たります。</p>
-<p>道具は、細めのこて先、フラックス、吸い取り線、先の細いピンセット、拡大鏡が要ります。</p></div></section>
+<p>道具は、細めのこて先、フラックス、吸い取り線、先の細いピンセット、拡大鏡、テスターが要ります。</p></div></section>
+
+<section class="band" id="wires"><div class="in"><h2>電線は、同じ文字の穴どうしをつなぐ</h2>
+<p>穴の横に、信号を表す1文字を、両面に印刷してあります。主基板の穴と相手の基板の穴を、同じ文字どうしでつなぎます。四角い端子が1番です。</p>
+<div class="scroll"><table class="wt"><thead><tr><th>主基板の穴</th><th>相手の基板</th><th>切る長さ</th><th>1番からの文字と色</th></tr></thead><tbody id="wt"></tbody></table></div>
+<p style="margin-top:16px">長さには、両端でむく1.5 mmずつが入っています。短いと、つないだままケースに入れられません。長いと、ケースの中で余って、ほかの部品に当たります。</p>
+<p>電線は、どの基板でも細かい部品のある面から差し、反対の面ではんだ付けします。主基板では裏から差し、表ではんだ付けします。出た端は、基板から1 mm以内で切ります。</p>
+<p>色は、10色の電線を信号ごとに割り当てた例です。違う色を使っても動きますが、GNDの黒と電源の赤だけは守ると、取り違えに気づきやすくなります。</p>
+<p>全部つないだら、同じ文字どうしがつながっていることと、隣の穴とつながっていないことを、テスターで確かめます。ケースの中での通り道は「部品を載せた基板」のページで見られます。</p></div></section>
 
 <section class="band" id="boards"><div class="in"><h2>組み立て図と部品</h2><p>図の「拡大」を押すと大きくなり、指でずらして見られます。</p><div id="list"></div></div></section>
 <script>{
@@ -128,8 +141,9 @@ const show=()=>{for(const s of document.querySelectorAll('.parts svg')){s.style.
 k.value=REAL;show();
 k.addEventListener('input',show);$('real').onclick=()=>{k.value=REAL;show()};$('big').onclick=()=>{k.value=big();show()};
 const Z=D.size;
-const N={left:['左手','部品は全部、裏に付けます。付いて届く部品はありません。ICは裏から差し、切り欠きのある側を基板の印に合わせて、表ではんだ付けします。J2〜J4は、口の基板をつなぐピンヘッダーの穴です。',['left-back','裏'],['left-front','表']],right:['右手','付ける場所と順番は、左手と同じです。',['right-back','裏'],['right-front','表']],port:['口の基板','小さな部品は付いて届きます。先に、磁石付きの接点の受け側をJ1に付けます。コの字の白い線 (下の図では黒い太線) のある側に本体を載せます。次に左右の基板の裏に重ね、J2〜J4の穴にピンヘッダーを通してはんだ付けします。同じ設計を2枚使い、左手では180度回します。',['port-front','部品の面']],centre:['中央の主基板','裏の小さな部品とコネクターは付いて届きます。無線モジュール、電源スイッチ、リセットボタンを、表に付けます。無線モジュールの裏にある端子2か所は、基板の穴を通して裏から付けます。',['centre-front','表'],['centre-back','裏']],link:['接点の基板','小さな部品は付いて届きます。磁石付きの接点のピン側だけを、J1に付けます。コの字の白い線 (下の図では黒い太線) のある側に本体を載せます。同じ設計を2枚使い、右はJ2、左はJ3だけが付いています。',['link-front','部品の面']],sensor:['センサー基板','小さな部品は付いて届きます。センサーは、部品の付いた面から基板の切り抜きへ落とし込み、裏からはんだ付けします。',['sensor-front','表']],click:['クリック基板','FFCのコネクターは付いて届きます。Choc用ソケット2個と、電池のコネクターを付けます。',['click-front','表']]};
-$('list').innerHTML=Object.entries(N).map(([b,[n,t,...im]])=>`<section class="bd" id="${b}"><h3>${n}</h3><p>${t}</p>${im.map(([f,s])=>`<div class="cp">${n}の${s}<button type="button" aria-pressed="false" aria-label="${n}の${s}の図を拡大">拡大</button></div><div class="pic${im.length>1?' w':''}${Z[f][1]>1.3*Z[f][0]?' tall':''}"><img src="img/${f}.png" alt="${n}の${s}の組み立て図" width="${Z[f][0]}" height="${Z[f][1]}" loading="lazy"></div>`).join('')}<ul>${D.boards[b].map(([r,p,m,q,s,u,o,f])=>`<li${f?' class="done"':''}><div>${esc(p)}<b>${f?'付いて届く':m||u?q+'個':''}</b></div><span>${esc(r)}${m?' / '+esc(m):''}</span>${o?`<br>${esc(o)}`:''}${u?`<br><a href="${esc(u)}">${esc(s)}で見る</a>`:''}</li>`).join('')}</ul></section>`).join('');
+const N={left:['左手','部品は全部、裏に付けます。ICは裏から差し、切り欠きのある側を基板の印に合わせて、表ではんだ付けします。磁石付きの接点は受け側で、コの字の白い線 (下の図では黒い太線) のある側に本体を載せます。',['left-back','裏'],['left-front','表']],right:['右手','付ける場所と順番は、左手と同じです。',['right-back','裏'],['right-front','表']],centre:['中央の主基板','裏に細かい部品を、表に無線モジュール、電源スイッチ、リセットボタンを付けます。無線モジュールの裏にある端子2か所は、基板の穴を通して裏から付けます。J1〜J4は電線の穴です。',['centre-front','表'],['centre-back','裏']],link:['接点の基板','同じ物を2枚作ります。静電気の保護部品を先に、磁石付きの接点のピン側を後に付けます。接点は、コの字の白い線 (下の図では黒い太線) のある側に本体を載せます。J2は電線の穴です。',['link-front','部品の面']],sensor:['センサー基板','細かい部品を先に付けます。センサーは、部品の付いた面から基板の切り抜きへ落とし込み、裏からはんだ付けします。J1は電線の穴です。',['sensor-front','表']],click:['クリック基板','Choc用ソケット2個と、電池のコネクターを付けます。J1は電線の穴です。',['click-front','表']]};
+$('list').innerHTML=Object.entries(N).map(([b,[n,t,...im]])=>`<section class="bd" id="${b}"><h3>${n}</h3><p>${t}</p>${im.map(([f,s])=>`<div class="cp">${n}の${s}<button type="button" aria-pressed="false" aria-label="${n}の${s}の図を拡大">拡大</button></div><div class="pic${im.length>1?' w':''}${Z[f][1]>1.3*Z[f][0]?' tall':''}"><img src="img/${f}.png" alt="${n}の${s}の組み立て図" width="${Z[f][0]}" height="${Z[f][1]}" loading="lazy"></div>`).join('')}<ul>${D.boards[b].map(([r,p,m,q,s,u,o])=>`<li><div>${esc(p)}<b>${q}個</b></div><span>${esc(r)}${m?' / '+esc(m):''}</span>${o?`<br>${esc(o)}`:''}${u?`<br><a href="${esc(u)}">${esc(s)}で見る</a>`:''}</li>`).join('')}</ul></section>`).join('');
 $('shop').innerHTML=D.buy.map(([h,t,l])=>`<div class="bd"><h3>${esc(h)}</h3><p>${esc(t)}</p><ul>${l.map(([p,m,q,y,u,s])=>`<li><div>${esc(p)}<b>${esc(q)}</b></div><span>${esc(m)} / ${esc(y)}</span><br><a href="${esc(u)}">${esc(s)}で見る</a></li>`).join('')}</ul></div>`).join('');
+$('wt').innerHTML=D.wires.map(([a,b,c,l])=>`<tr><th>${esc(a)}</th><td>${esc(b)}</td><td>${esc(l)}</td><td>${c.map(([t,n,h])=>`<span class="w"><i style="background:${h}"></i>${t} ${n}</span>`).join('')}</td></tr>`).join('');
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.parentNode.nextElementSibling,z=p.classList.toggle('z');b.textContent=z?'戻す':'拡大';b.setAttribute('aria-pressed',z);if(z)p.scrollLeft=(p.scrollWidth-p.clientWidth)/2});
 }</script></body></html>
