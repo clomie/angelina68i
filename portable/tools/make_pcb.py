@@ -16,7 +16,7 @@ APP = kicad.start()
 import pcbnew  # noqa: E402
 
 import sexpr  # noqa: E402
-from hands import CHIP, HANDS, LINKS, ROOT, old_keys, port_to_case, to_board  # noqa: E402
+from hands import CHIP, CONTACT_PARTS, HANDS, ROOT, by_contact, dims, old_keys, to_board  # noqa: E402
 from xiao import XIAO_METAL  # noqa: E402
 
 MM = pcbnew.FromMM
@@ -35,9 +35,8 @@ def netlist(hand):
     tree = sexpr.parse(open(out, encoding='utf-8').read())
     parts, pins = {}, {}
     for c in sexpr.child(tree, 'components')[1:]:
-        fields = {str(f[1][1]): str(f[2]) for f in sexpr.child(c, 'fields')[1:] if len(f) > 2} if sexpr.child(c, 'fields') else {}
         parts[str(sexpr.child(c, 'ref')[1])] = {'value': str(sexpr.child(c, 'value')[1]), 'fp': str(sexpr.child(c, 'footprint')[1]),
-                                                'path': str(sexpr.child(c, 'tstamps')[1]), 'fields': fields}
+                                                'path': str(sexpr.child(c, 'tstamps')[1])}
     for n in sexpr.child(tree, 'nets')[1:]:
         name = str(sexpr.child(n, 'name')[1])
         for node in sexpr.children(n, 'node'):
@@ -114,9 +113,8 @@ def placements(hand, spec):
     turn = 0 if side > 0 else 180
     for ref, (x, y, rot) in (('U1', CHIP[-1]), ('C1', spec['cap_at'])):
         out[ref] = (*to_board(side * x, y), rot + turn, True)
-    for ref, (_, at) in LINKS.items():
-        # ピンヘッダーの穴は、口の基板の穴と重なる。口の基板は部品面が下を向くため、表から見ると前後が逆になる。
-        out[ref] = (*to_board(*port_to_case(side, *at)), turn, False)
+    for ref, (*_, (x, y, rot)) in CONTACT_PARTS.items():
+        out[ref] = (*to_board(*by_contact(side, x, y)), rot + turn, True)
     return out
 
 
@@ -236,10 +234,6 @@ def assemble(name, where, screws, shape, hide, centred=()):
         fp.SetReference(ref)
         fp.SetValue(part['value'])
         fp.SetPath(pcbnew.KIID_PATH('/' + part['path']))
-        for key, val in part['fields'].items():
-            if key == 'LCSC':
-                fp.SetField('LCSC', val)
-                fp.GetField('LCSC').SetVisible(False)
         if hide(ref):
             # 基板には印刷せず、手はんだのときに見る組み立て図 (F.Fab と B.Fab) にだけ番号を書く。
             name_text = fp.Reference()
@@ -275,9 +269,10 @@ def assemble(name, where, screws, shape, hide, centred=()):
 def build(hand):
     spec = HANDS[hand]
     board = assemble(hand, placements(hand, spec), [to_board(x, y) for x, y in spec['screws']], board_shape(spec),
-                     lambda ref: ref[0] in 'DJC', centred=('U1',))
+                     lambda ref: ref[0] in 'DJCR' or ref == 'U2', centred=('U1',))
+    board.GetDesignSettings().SetBoardThickness(MM(dims.pcb_t))
     side = spec['side']
-    text(board, f'angelina68i portable {spec["mark"]} rev 0.4', *to_board(side * 48.6, -57), pcbnew.F_SilkS, 1.2, 90)
+    text(board, f'angelina68i portable {spec["mark"]} rev 0.5', *to_board(side * 48.6, -57), pcbnew.F_SilkS, 1.2, 90)
     pcbnew.SaveBoard(board.GetFileName(), board, True)
     write_project(hand)
     return board

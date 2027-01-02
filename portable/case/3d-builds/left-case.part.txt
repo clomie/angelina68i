@@ -1,18 +1,20 @@
 partdown 3
 part "左手ケース" {
   // 形の正本は GitHub の portable/case/ にある Python のコードで、このファイルもそこから作る。
-  // 形の体積は 53628.91 mm3 である。
+  // 形の体積は 62381.41 mm3 である。
   material "PA12"
   color "#8f9190"
   made by print(process: "MJF")
   or made by print(process: "SLS")
   or made by injection_mold, material "ABS"
   let plate_t = 1.5 mm
+  let plate_rib = 1.5 mm
+  let clip_room = 16 mm
   let wall = 2 mm
   let floor_t = 2 mm
-  let thin_floor = 1.2 mm
-  let pcb_z = 4.8 mm
-  let pcb_t = 1.6 mm
+  let thin_floor = 1.6 mm
+  let pcb_z = 5.2 mm
+  let pcb_t = 1.2 mm
   let small_t = 1.2 mm
   let plate_rise = 5 mm
   let rim_h = 7 mm
@@ -33,11 +35,11 @@ part "左手ケース" {
   let contact_legs = 5.65 mm
   let contact_pin = 1 mm
   let port_y = -43 mm
-  let link_z = 3.6 mm
-  let port_z = 1.6 mm
+  let link_z = 5.2 mm
+  let port_z = 3.2 mm
   let contact_play = 0.3 mm
   let contact_reach = 0.4 mm
-  let link_shift = 2.2 mm
+  let link_shift = 2.9 mm
   let port_recess = 0.1 mm
   let chip_x = 42.1 mm
   let chip_y = -63.5 mm

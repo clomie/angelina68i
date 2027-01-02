@@ -361,7 +361,7 @@
 				)
 			)
 		)
-		(symbol "portable:XC6206P182MR"
+		(symbol "portable:NCP563SQ18"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -373,7 +373,7 @@
 					)
 				)
 			)
-			(property "Value" "XC6206P182MR"
+			(property "Value" "NCP563SQ18"
 				(at 0 6.35 0)
 				(effects
 					(font
@@ -408,7 +408,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "XC6206P182MR_0_1"
+			(symbol "NCP563SQ18_0_1"
 				(rectangle
 					(start -10.16 5.08)
 					(end 10.16 -2.54)
@@ -421,7 +421,7 @@
 					)
 				)
 			)
-			(symbol "XC6206P182MR_1_1"
+			(symbol "NCP563SQ18_1_1"
 				(pin passive line
 					(at -12.7 2.54 0)
 					(length 2.54)
@@ -432,7 +432,25 @@
 							)
 						)
 					)
-					(number "3"
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -12.7 0 0)
+					(length 2.54)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -450,7 +468,7 @@
 							)
 						)
 					)
-					(number "2"
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -775,7 +793,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector_Generic_MountingPin:Conn_01x06_MountingPin"
+		(symbol "Connector_Generic:Conn_01x06"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -795,15 +813,14 @@
 					)
 				)
 			)
-			(property "Value" "Conn_01x06_MountingPin"
-				(at 1.27 -10.16 0)
+			(property "Value" "Conn_01x06"
+				(at 0 -10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					(justify left)
 				)
 			)
 			(property "Footprint" ""
@@ -828,7 +845,7 @@
 					)
 				)
 			)
-			(property "Description" "Generic connectable mounting pin connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(property "Description" "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -850,7 +867,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "Connector*:*_1x??-1MP*"
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -861,7 +878,7 @@
 					)
 				)
 			)
-			(symbol "Conn_01x06_MountingPin_1_1"
+			(symbol "Conn_01x06_1_1"
 				(rectangle
 					(start -1.27 6.35)
 					(end 1.27 -8.89)
@@ -937,27 +954,6 @@
 					)
 					(fill
 						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.016 -9.652)
-						(xy 1.016 -9.652)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(text "Mounting"
-					(at 0 -9.271 0)
-					(effects
-						(font
-							(size 0.381 0.381)
-						)
 					)
 				)
 				(pin passive line
@@ -1061,24 +1057,6 @@
 						)
 					)
 					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -12.7 90)
-					(length 3.048)
-					(name "MountPin"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "MP"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1375,7 +1353,7 @@
 		(uuid "57087626-d652-54f1-921a-5f7fd1ea7338")
 	)
 	(symbol
-		(lib_id "portable:XC6206P182MR")
+		(lib_id "portable:NCP563SQ18")
 		(at 50.8 81.28 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -1392,7 +1370,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "XC6206P182MR"
+		(property "Value" "NCP563SQ18"
 			(at 38.1 74.39 0)
 			(effects
 				(font
@@ -1401,7 +1379,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "portable:SC-82AB_Long"
 			(at 50.8 81.28 0)
 			(effects
 				(font
@@ -1421,21 +1399,14 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C21659"
-			(at 50.8 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
+		(pin "2"
+			(uuid "ecb62cc4-98dd-5d91-9000-ed254f97a0ee")
+		)
+		(pin "4"
+			(uuid "9b51a628-3454-562f-838e-c48eb8e09597")
 		)
 		(pin "3"
 			(uuid "20005b09-e4cc-5ee7-aaac-750d4d53ed98")
-		)
-		(pin "2"
-			(uuid "ecb62cc4-98dd-5d91-9000-ed254f97a0ee")
 		)
 		(pin "1"
 			(uuid "9542c29b-4eff-5810-b30e-0bada55b7a4d")
@@ -1458,7 +1429,11 @@
 			)
 			(justify right)
 		)
-		(uuid "82d21cc2-7f78-53f1-8426-14e0836cefe7")
+		(uuid "cb22ff46-2a3c-5728-9575-301a82ea8569")
+	)
+	(no_connect
+		(at 38.1 81.28)
+		(uuid "562ab5ab-2682-543c-b100-ae9ab1dd3f64")
 	)
 	(global_label "1V8"
 		(shape bidirectional)
@@ -1469,7 +1444,7 @@
 			)
 			(justify left)
 		)
-		(uuid "cb22ff46-2a3c-5728-9575-301a82ea8569")
+		(uuid "82d21cc2-7f78-53f1-8426-14e0836cefe7")
 	)
 	(global_label "GND"
 		(shape bidirectional)
@@ -1509,7 +1484,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 50.8 101.6 0)
 			(effects
 				(font
@@ -1520,16 +1495,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 101.6 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C1779"
 			(at 50.8 101.6 0)
 			(effects
 				(font
@@ -1603,7 +1568,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
 			(at 50.8 127 0)
 			(effects
 				(font
@@ -1614,16 +1579,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C14663"
 			(at 50.8 127 0)
 			(effects
 				(font
@@ -1697,7 +1652,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
 			(at 50.8 147.32 0)
 			(effects
 				(font
@@ -1708,16 +1663,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 147.32 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C14663"
 			(at 50.8 147.32 0)
 			(effects
 				(font
@@ -1791,7 +1736,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
 			(at 50.8 172.72 0)
 			(effects
 				(font
@@ -1802,16 +1747,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 172.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C14663"
 			(at 50.8 172.72 0)
 			(effects
 				(font
@@ -1885,7 +1820,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 50.8 193.04 0)
 			(effects
 				(font
@@ -1896,16 +1831,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 193.04 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C57112"
 			(at 50.8 193.04 0)
 			(effects
 				(font
@@ -1979,7 +1904,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 50.8 218.44 0)
 			(effects
 				(font
@@ -1990,16 +1915,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 218.44 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C95841"
 			(at 50.8 218.44 0)
 			(effects
 				(font
@@ -2073,7 +1988,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 50.8 241.3 0)
 			(effects
 				(font
@@ -2084,16 +1999,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 241.3 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C57112"
 			(at 50.8 241.3 0)
 			(effects
 				(font
@@ -2167,7 +2072,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 121.92 50.8 0)
 			(effects
 				(font
@@ -2178,16 +2083,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 121.92 50.8 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C15849"
 			(at 121.92 50.8 0)
 			(effects
 				(font
@@ -2261,7 +2156,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 121.92 71.12 0)
 			(effects
 				(font
@@ -2272,16 +2167,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 121.92 71.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C15849"
 			(at 121.92 71.12 0)
 			(effects
 				(font
@@ -2355,7 +2240,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 121.92 96.52 0)
 			(effects
 				(font
@@ -2366,16 +2251,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 121.92 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C25804"
 			(at 121.92 96.52 0)
 			(effects
 				(font
@@ -2449,7 +2324,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
 			(at 121.92 116.84 0)
 			(effects
 				(font
@@ -2460,16 +2335,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 121.92 116.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C14663"
 			(at 121.92 116.84 0)
 			(effects
 				(font
@@ -2517,7 +2382,7 @@
 		(uuid "e6148fd0-bd89-56dc-846b-b632c2a766a4")
 	)
 	(symbol
-		(lib_id "Connector_Generic_MountingPin:Conn_01x06_MountingPin")
+		(lib_id "Connector_Generic:Conn_01x06")
 		(at 121.92 142.24 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -2543,7 +2408,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_FFC-FPC:Jushuo_AFC07-S06FCA-00_1x6-1MP_P0.50_Horizontal"
+		(property "Footprint" "portable:WirePads_1x06"
 			(at 121.92 142.24 0)
 			(effects
 				(font
@@ -2554,16 +2419,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 121.92 142.24 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C262553"
 			(at 121.92 142.24 0)
 			(effects
 				(font
@@ -2590,9 +2445,6 @@
 		)
 		(pin "6"
 			(uuid "d3bd4632-1bd3-50d2-bda0-4fad9d8db676")
-		)
-		(pin "MP"
-			(uuid "4812031f-577f-59b2-9d85-443d9491601c")
 		)
 		(instances
 			(project "sensor"
@@ -2625,7 +2477,7 @@
 		)
 		(uuid "6abd7704-4ac5-5f65-9322-f5d2221cd708")
 	)
-	(global_label "SCLK"
+	(global_label "SDIO"
 		(shape bidirectional)
 		(at 116.84 142.24 180)
 		(effects
@@ -2636,7 +2488,7 @@
 		)
 		(uuid "096ae16e-31df-5b59-b8c7-b045e021f6c2")
 	)
-	(global_label "SDIO"
+	(global_label "SCLK"
 		(shape bidirectional)
 		(at 116.84 144.78 180)
 		(effects
@@ -2668,17 +2520,6 @@
 			(justify right)
 		)
 		(uuid "81566e46-0d18-5b73-ac2f-5870838d7fa9")
-	)
-	(global_label "GND"
-		(shape bidirectional)
-		(at 121.92 154.94 270)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "2e8799b3-63a6-5753-a07c-a7b664b0404f")
 	)
 	(sheet_instances
 		(path "/"

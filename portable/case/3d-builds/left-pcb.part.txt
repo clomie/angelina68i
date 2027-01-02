@@ -3,13 +3,13 @@ part "左手基板" {
   material "FR-4" (density: 1850 kg/m3)
   color "#3f6b57"
   bought
-  designation "左手用の専用基板 rev 0.4 (部品はすべて手ではんだ付け)"
+  designation "左手用の専用基板 rev 0.5、厚さ 1.2 mm (板だけを注文し、部品はすべて手ではんだ付け)"
   // 外形、切り欠き、部品の位置は、KiCad で設計した基板に合わせてある。
-  // why: 手前と外側の縁を約 2.5 mm 短くし、外側の角を半径 6 mm に丸めてある。口の基板の接点をケースの内側の窓へ通すため、基板を外側へ約 2.1 mm ずらして入れるからである。
-  // 部品はすべて裏に付ける。中央の側の縁には、口の基板に付いた接点の足が入る切り欠きがある。
+  // why: 手前と外側の縁を約 2.5 mm 短くし、外側の角を半径 6 mm に丸めてある。裏に付けた接点をケースの内側の窓へ通すため、基板を外側へ約 2.1 mm ずらして入れるからである。
+  // 部品はすべて裏に付ける。中央とつなぐ接点も、この基板の裏に直接付ける。
   use case = part("left-case.part")
   let pcb_z = case.pcb_z
-  sketch board_plan on xy(pcb_z) { outline = polygon([[-30.324 mm, 0.5 mm], [-185.626 mm, 0.5 mm], [-185.626 mm, -94.543 mm], [-128.869 mm, -94.543 mm], [-53.62 mm, -124.644 mm], [-30.324 mm, -96.881 mm]], corner: [1 mm, 6 mm, 6 mm, 3.5 mm, 3.5 mm, 3.5 mm]) - (rect(17.6 mm, 13.7 mm, center: [-34.8 mm, -2.85 mm]) + rect(11.8 mm, 12.4 mm, center: [-31.9 mm, -88.2 mm]) + rect(7.8 mm, 9.6 mm, center: [-42.1 mm, 0.2 mm]) + rect(7.8 mm, 9.6 mm, center: [-63.1 mm, 0.2 mm]) + rect(7.8 mm, 9.6 mm, center: [-115.6 mm, 0.2 mm]) + rect(13 mm, 7.6 mm, center: [-186.9 mm, -30 mm]) + rect(13 mm, 7.6 mm, center: [-186.9 mm, -72.5 mm]) + rect(13 mm, 7.6 mm, center: [-99.7 mm, -106.2 mm]) + rect(13 mm, 7.6 mm, center: [-74.7 mm, -116.2 mm]) + rect(8 mm, 15.4 mm, center: [-30.924 mm, -43 mm])) }
+  sketch board_plan on xy(pcb_z) { outline = polygon([[-30.324 mm, 0.5 mm], [-185.626 mm, 0.5 mm], [-185.626 mm, -94.543 mm], [-128.869 mm, -94.543 mm], [-53.62 mm, -124.644 mm], [-30.324 mm, -96.881 mm]], corner: [1 mm, 6 mm, 6 mm, 3.5 mm, 3.5 mm, 3.5 mm]) - (rect(17.6 mm, 13.7 mm, center: [-34.8 mm, -2.85 mm]) + rect(11.8 mm, 12.4 mm, center: [-31.9 mm, -88.2 mm]) + rect(7.8 mm, 9.6 mm, center: [-42.1 mm, 0.2 mm]) + rect(7.8 mm, 9.6 mm, center: [-63.1 mm, 0.2 mm]) + rect(7.8 mm, 9.6 mm, center: [-115.6 mm, 0.2 mm]) + rect(13 mm, 7.6 mm, center: [-186.9 mm, -30 mm]) + rect(13 mm, 7.6 mm, center: [-186.9 mm, -72.5 mm]) + rect(13 mm, 7.6 mm, center: [-99.7 mm, -106.2 mm]) + rect(13 mm, 7.6 mm, center: [-74.7 mm, -116.2 mm])) }
   board = extrude(board_plan, case.pcb_t)
   posts_n40_100 = hole(board.top, at: [[-44.293 mm, -98.088 mm], [-56.555 mm, -112.514 mm], [-71.132 mm, -100.436 mm]], d: 4.2 mm)
   posts_n10_100 = hole(board.top, at: [[-80.032 mm, -75.983 mm], [-98.793 mm, -72.675 mm], [-86.104 mm, -55.568 mm], [-64.036 mm, -40.116 mm], [-51.347 mm, -23.009 mm], [-120.317 mm, -30.192 mm], [-61.271 mm, -79.291 mm], [-117.553 mm, -69.367 mm], [-67.344 mm, -58.876 mm], [-104.865 mm, -52.26 mm], [-123.625 mm, -48.952 mm], [-82.796 mm, -36.808 mm], [-101.557 mm, -33.5 mm], [-70.108 mm, -19.701 mm], [-88.869 mm, -16.393 mm], [-107.629 mm, -13.085 mm]], d: 4.2 mm)
@@ -19,14 +19,12 @@ part "左手基板" {
   posts_s0_150 = hole(board.top, at: [[-164.901 mm, -29.468 mm]], d: 4.2 mm)
   posts_s0_175 = hole(board.top, at: [[-164.306 mm, -67.568 mm], [-170.557 mm, -48.518 mm]], d: 4.2 mm)
   screw_holes = hole(board.top, at: [[-39.2 mm, -27 mm], [-154.7 mm, -20.5 mm], [-157.2 mm, -52.5 mm], [-93.7 mm, -44 mm], [-56.2 mm, -65.5 mm], [-131.2 mm, -91.5 mm]], d: 2.4 mm)
-  // 口の基板とつなぐピンヘッダーの穴。
-  link_holes = hole(board.top, at: [[-32.094 mm, -29.4 mm], [-34.634 mm, -29.4 mm], [-32.094 mm, -56.6 mm], [-34.634 mm, -56.6 mm], [-32.094 mm, -59.14 mm], [-34.634 mm, -59.14 mm]], d: 1 mm)
   sketch socket_plan on board.bottom {
     sockets_n40 = repeat(rect(14 mm, 4.4 mm, turn: 40 deg), at: [[-41.963 mm, 94.3 mm], [-54.224 mm, 108.726 mm], [-68.801 mm, 96.648 mm]])
     sockets_n10 = repeat(rect(14 mm, 4.4 mm, turn: 10 deg), at: [[-79.908 mm, 71.537 mm], [-98.669 mm, 68.229 mm], [-85.98 mm, 51.122 mm], [-63.912 mm, 35.67 mm], [-51.223 mm, 18.563 mm], [-120.193 mm, 25.746 mm], [-61.147 mm, 74.845 mm], [-117.429 mm, 64.921 mm], [-67.22 mm, 54.43 mm], [-104.741 mm, 47.814 mm], [-123.501 mm, 44.506 mm], [-82.672 mm, 32.362 mm], [-101.433 mm, 29.054 mm], [-69.984 mm, 15.255 mm], [-88.745 mm, 11.947 mm], [-107.505 mm, 8.639 mm], [-94.941 mm, 88.23 mm], [-118.392 mm, 84.095 mm]])
     sockets_s0 = repeat(rect(14 mm, 4.4 mm, turn: 0 deg), at: [[-141.739 mm, 25.068 mm], [-166.742 mm, 6.018 mm], [-143.525 mm, 82.218 mm], [-138.762 mm, 63.168 mm], [-145.013 mm, 44.118 mm], [-128.642 mm, 5.125 mm], [-147.692 mm, 6.018 mm], [-164.956 mm, 82.218 mm], [-165.551 mm, 25.068 mm], [-164.956 mm, 63.168 mm], [-171.207 mm, 44.118 mm]])
   }
-  sockets = extrude(socket_plan, 1.8 mm)
+  sockets = extrude(socket_plan, 1.85 mm)
   // 裏のダイオード。
   sketch diode_plan on board.bottom {
     diodes_50 = repeat(rect(3.7 mm, 1.7 mm, turn: -50 deg), at: [[-51.209 mm, 94.896 mm], [-63.471 mm, 109.322 mm], [-78.048 mm, 97.244 mm]])
@@ -45,11 +43,38 @@ part "左手基板" {
   // IC の電源を安定させる 1 µF のコンデンサー。
   sketch cap_plan on board.bottom { outline = rect(1.25 mm, 2 mm, center: [-35.4 mm, 68.6 mm]) }
   cap = extrude(cap_plan, 1.25 mm)
-  color legs "#c9ccce"
-  color chip + sockets + diodes "#2b2b2e"
-  color cap "#c79a3b"
-  // 口の基板は、部品の無い面をこの基板の裏に密着させる。部品面は下を向く。
-  frame port_seat = place(origin: [-33.624 mm, case.port_y, case.link_z], z: [0, 0, -1], x: [-1, 0, 0])
+  // 中央とつなぐ磁石付きの接点 (Hong Cheng HC-CX-FH254、6 極、直角、受け側)。裏に直接付け、合わさる面はケースの内側の窓から中央を向く。
+  // why: 足は 1.65 mm しか無い。基板が 1.2 mm なので、表へ約 0.45 mm 出て、はんだ付けできる。
+  sketch contact_leg_plan on xy(pcb_z - 2 mm) { legs = repeat(circle(d: 0.7 mm), at: [[-33.624 mm, -36.65 mm], [-33.624 mm, -39.19 mm], [-33.624 mm, -41.73 mm], [-33.624 mm, -44.27 mm], [-33.624 mm, -46.81 mm], [-33.624 mm, -49.35 mm]]) }
+  contact_legs_up = extrude(contact_leg_plan, 3.65 mm)
+  sketch contact_arm_plan on yz(-33.624 mm) { arms = repeat(circle(d: 0.7 mm), at: [[-36.65 mm, pcb_z - 2 mm], [-39.19 mm, pcb_z - 2 mm], [-41.73 mm, pcb_z - 2 mm], [-44.27 mm, pcb_z - 2 mm], [-46.81 mm, pcb_z - 2 mm], [-49.35 mm, pcb_z - 2 mm]]) }
+  contact_legs_out = extrude(contact_arm_plan, 1.65 mm)
+  sketch contact_plan on board.bottom { outline = rect(2 mm, 22.62 mm, center: [-28.974 mm, 43 mm]) + rect(2 mm, 24.66 mm, center: [-30.974 mm, 43 mm]) }
+  contact = extrude(contact_plan, 4 mm)
+  // 磁石 2 個は、合わさる面に見える。
+  sketch contact_magnet_hole_plan on yz(-27.974 mm) { holes = repeat(circle(d: 3 mm), at: [[-33.69 mm, pcb_z - 2 mm], [-52.31 mm, pcb_z - 2 mm]]) }
+  contact_magnet_holes = cut(contact_magnet_hole_plan, depth: 0.5 mm)
+  sketch contact_magnet_plan on yz(-28.474 mm) { discs = repeat(circle(d: 3 mm), at: [[-33.69 mm, pcb_z - 2 mm], [-52.31 mm, pcb_z - 2 mm]]) }
+  contact_magnets = extrude(contact_magnet_plan, 0.45 mm)
+  // ピンが当たる 6 個の丸い接点。rough: 直径は図面で確かめていない。
+  sketch contact_pad_hole_plan on yz(-27.974 mm) { holes = repeat(circle(d: 1.6 mm), at: [[-36.65 mm, pcb_z - 2 mm], [-39.19 mm, pcb_z - 2 mm], [-41.73 mm, pcb_z - 2 mm], [-44.27 mm, pcb_z - 2 mm], [-46.81 mm, pcb_z - 2 mm], [-49.35 mm, pcb_z - 2 mm]]) }
+  contact_pad_holes = cut(contact_pad_hole_plan, depth: 0.5 mm)
+  sketch contact_pad_plan on yz(-28.474 mm) { discs = repeat(circle(d: 1.6 mm), at: [[-36.65 mm, pcb_z - 2 mm], [-39.19 mm, pcb_z - 2 mm], [-41.73 mm, pcb_z - 2 mm], [-44.27 mm, pcb_z - 2 mm], [-46.81 mm, pcb_z - 2 mm], [-49.35 mm, pcb_z - 2 mm]]) }
+  contact_pads = extrude(contact_pad_plan, 0.45 mm)
+  // 静電気の保護 (USBLC6)。
+  sketch guard_plan on board.bottom { outline = rect(3 mm, 2.9 mm, center: [-34.424 mm, 33.1 mm]) }
+  guard = extrude(guard_plan, 1.45 mm)
+  // 接点の横の 0.1 µF のコンデンサー。
+  sketch small_cap_plan on board.bottom { outline = rect(0.9 mm, 1.7 mm, center: [-32.924 mm, 52.6 mm]) }
+  small_cap = extrude(small_cap_plan, 0.9 mm)
+  // 抵抗。電源が切れたときに、基板に残った電気を抜く。
+  sketch resistor_plan on board.bottom { outline = rect(0.9 mm, 1.7 mm, center: [-34.724 mm, 52.6 mm]) }
+  resistor = extrude(resistor_plan, 0.9 mm)
+  color legs + contact_magnets "#c9ccce"
+  color chip + sockets + diodes + contact "#2b2b2e"
+  color guard + resistor "#3a3d40"
+  color cap + small_cap "#c79a3b"
+  color contact_pads + contact_legs_up + contact_legs_out "#d6b25e"
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame seats_n40_100 = axis(posts_n40_100, at: board.top, x: [0.766044, -0.642788, 0])
   frame seats_n10_100 = axis(posts_n10_100, at: board.top, x: [0.984808, -0.173648, 0])

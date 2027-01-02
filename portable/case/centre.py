@@ -9,7 +9,7 @@ from shapes import *  # noqa: F403
 
 CLICK_KEYS = [(14.29, -115), (-14.29, -115)]
 KEY_POSTS = [(34, -118), (-34, -118), (-1.75, -100.4)]  # クリック基板を留める柱
-MAIN_POSTS = [(-22.2, -18.4), (22.2, -18.4), (21.4, -28.2)]  # 主基板を留める柱
+MAIN_POSTS = [(-22.2, -18.4), (22.2, -18.4), (21.4, -27.2)]  # 主基板を留める柱
 MAIN_STOPS = [(-13.5, -13.3), (13.5, -10.5), (-22, -28)]  # 主基板を上から押さえる柱。ねじは通らない。基板を手前へ 3 mm ずらして入れるときに、リセットボタンとスイッチが当たらない所に置く
 
 
@@ -51,7 +51,7 @@ def centre_case():
     # ---- 内側に残す所。高さによって残す物が変わる
     # 突起の根元と、その間の後ろの壁を厚くする。片手で持ち上げると、薄い壁は下の縁から波打つように曲がる
     blocks = both(rect(9.224, 13.2, (25.112, -2.6)) + rect(9.224, 9.7, (25.112, -89.15)) + rect(10, 6, (15.5, 2.5)))
-    # 手前の突起どうしを結ぶ仕切り。連結したまま持ち上げたときに中央が横へ曲がらないようにする。下の切れ目には、クリック基板への FFC (x 5.75、幅 3.5 mm) と電池の線を通す
+    # 手前の突起どうしを結ぶ仕切り。連結したまま持ち上げたときに中央が横へ曲がらないようにする。下の切れ目 (x 0 – 10) には、クリック基板への電線 4 本と電池の線を通す
     cross_low = rect(27, 1.8, (-13.5, -93.1)) + rect(17, 1.8, (18.5, -93.1))
     cross_wall = rect(54, 1.8, (0, -93.1))
     # 底板のねじの柱
@@ -71,8 +71,10 @@ def centre_case():
 
     low = room - blocks - cross_low - lid_posts
     part = cut(part, between(room - lid_posts, deep, block_low), between(room - blocks - lid_posts, block_low, 0), between(low, 0, main_top))
-    part = cut(part, between(low - main_posts - hold_ribs, main_top, pcb_top))
-    part = cut(part, between(low - main_posts - cup_posts - hold_ribs, pcb_top, 9.9))
+    part = cut(part, between(low - main_posts, main_top, pcb_top))
+    hold_z = link_z + small_t + contact_play
+    part = cut(part, between(low - main_posts - cup_posts, pcb_top, hold_z))
+    part = cut(part, between(low - main_posts - cup_posts - hold_ribs, hold_z, 9.9))
     high = room - blocks - cross_wall - lid_posts - main_posts - cup_posts - hold_ribs - click_block - key_posts
     part = cut(part, between(high - rear_beam, 9.9, 11.7))
     part = cut(part, between(high - rear_beam - side_beams, 11.7, deck_z))

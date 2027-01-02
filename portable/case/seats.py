@@ -99,5 +99,5 @@ ball_cup = {
     'ring_base': place((0, 0, 0), UP, (sqrt(0.5), -sqrt(0.5), 0)),
     'ball_seat': place((0, 0, ball_z)),
     'bearing_axes': 'spin(%s, count: 3, about: z)' % place((0, bearing_r * 0.788011, ball_z - bearing_r * 0.615661), (0, -0.788011, 0.615661)),
-    'screw_seats': on_bottom(cup_screws, near=(21.8, 9.2, 3.8)),
+    'screw_seats': on_bottom(cup_screws, near=(21.8, 8.6, 3.8)),
 }

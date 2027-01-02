@@ -42,10 +42,15 @@ def side_case(s):
     inner_posts = copies(circle(4.8), inner)  # 基板を上から押さえる柱
     room = outline.inset(wall).face()
     part = cut(part, between(room - posts, deep, block_low), between(room - blocks - posts, block_low, pcb_top))
-    part = cut(part, between(room - high_blocks - posts - inner_posts, pcb_top + 0.2, plate_top - plate_t))
+    well = wells(s, keys)
+    # 天板は、スイッチのつめが掛かる所だけ薄くし、ほかは下へ厚くする
+    clips = union(rect(clip_room, clip_room, (x, y), turn=t) for x, y, _, t in keys)
+    ribs = grow(grow(grow(well, well_wall) - clips, -0.6), 0.6)  # 1.2 mm より細い所は足さない
+    rib_z = plate_top - plate_t - plate_rib
+    part = cut(part, between(room - high_blocks - posts - inner_posts - ribs, rib_z, plate_top - plate_t))
+    part = cut(part, between(room - high_blocks - posts - inner_posts, pcb_top + 0.2, rib_z))
     part = cut(part, between(room - blocks - posts - inner_posts, pcb_top, pcb_top + 0.2))
 
-    well = wells(s, keys)
     part = cut(part, between(well, plate_top, body_h))
 
     # 縁の中は空洞にして、重さと造形費を抑える。下が開いているので、造形の粉も抜ける

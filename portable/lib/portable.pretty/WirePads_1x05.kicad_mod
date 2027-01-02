@@ -1,11 +1,11 @@
-(footprint "PinPair_P2.54mm"
+(footprint "WirePads_1x05"
 	(version 20240108)
 	(generator "portable")
 	(layer "F.Cu")
-	(descr "重ねた 2 枚の基板に通す、2 本のピンヘッダーの穴")
+	(descr "電線を直接はんだ付けする 5 個の穴")
 	(property "Reference" "REF**"
-		(at 1.27 0 0)
-		(layer "F.Fab")
+		(at 0 -5.8 0)
+		(layer "F.SilkS")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -13,7 +13,7 @@
 			)
 		)
 	)
-	(property "Value" "PinPair_P2.54mm"
+	(property "Value" "WirePads_1x05"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
@@ -26,21 +26,39 @@
 	)
 	(attr through_hole)
 	(pad "1" thru_hole roundrect
-		(at 0 0)
-		(size 1.7 1.7)
-		(drill 1)
+		(at 0 -4)
+		(size 1.5 1.5)
+		(drill 0.8)
 		(layers "*.Cu" "*.Mask")
 		(roundrect_rratio 0.2)
 	)
 	(pad "2" thru_hole circle
-		(at 2.54 0)
-		(size 1.7 1.7)
-		(drill 1)
+		(at 0 -2)
+		(size 1.5 1.5)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "3" thru_hole circle
+		(at 0 0)
+		(size 1.5 1.5)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "4" thru_hole circle
+		(at 0 2)
+		(size 1.5 1.5)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "5" thru_hole circle
+		(at 0 4)
+		(size 1.5 1.5)
+		(drill 0.8)
 		(layers "*.Cu" "*.Mask")
 	)
 	(fp_line
-		(start -1 -1)
-		(end 3.54 -1)
+		(start -1 -5)
+		(end 1 -5)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -48,8 +66,8 @@
 		(layer "F.CrtYd")
 	)
 	(fp_line
-		(start 3.54 -1)
-		(end 3.54 1)
+		(start 1 -5)
+		(end 1 5)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -57,8 +75,8 @@
 		(layer "F.CrtYd")
 	)
 	(fp_line
-		(start 3.54 1)
-		(end -1 1)
+		(start 1 5)
+		(end -1 5)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -66,8 +84,8 @@
 		(layer "F.CrtYd")
 	)
 	(fp_line
-		(start -1 1)
-		(end -1 -1)
+		(start -1 5)
+		(end -1 -5)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -75,8 +93,8 @@
 		(layer "F.CrtYd")
 	)
 	(fp_line
-		(start -1.27 -1.27)
-		(end 3.81 -1.27)
+		(start -0.9 -4.9)
+		(end 0.9 -4.9)
 		(stroke
 			(width 0.1)
 			(type solid)
@@ -84,8 +102,8 @@
 		(layer "F.Fab")
 	)
 	(fp_line
-		(start 3.81 -1.27)
-		(end 3.81 1.27)
+		(start 0.9 -4.9)
+		(end 0.9 4.9)
 		(stroke
 			(width 0.1)
 			(type solid)
@@ -93,8 +111,8 @@
 		(layer "F.Fab")
 	)
 	(fp_line
-		(start 3.81 1.27)
-		(end -1.27 1.27)
+		(start 0.9 4.9)
+		(end -0.9 4.9)
 		(stroke
 			(width 0.1)
 			(type solid)
@@ -102,8 +120,8 @@
 		(layer "F.Fab")
 	)
 	(fp_line
-		(start -1.27 1.27)
-		(end -1.27 -1.27)
+		(start -0.9 4.9)
+		(end -0.9 -4.9)
 		(stroke
 			(width 0.1)
 			(type solid)

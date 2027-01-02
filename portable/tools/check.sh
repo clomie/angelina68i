@@ -4,9 +4,9 @@
 cd "$(dirname "$0")/.."
 out=${OUT:-$(mktemp -d)}
 bad=0
-for h in right left centre link port sensor click panel; do
-  [ -f $h/$h.kicad_sch ] && { kicad-cli sch erc $h/$h.kicad_sch --format json -o $out/$h-erc.json --severity-all >/dev/null 2>&1 || exit 1; }
-  [ -f $h/$h.kicad_pcb ] && kicad-cli pcb drc $h/$h.kicad_pcb --format json -o $out/$h-drc.json --severity-all $([ -f $h/$h.kicad_sch ] && echo --schematic-parity) >/dev/null 2>&1
+for h in right left centre link sensor click; do
+  { kicad-cli sch erc $h/$h.kicad_sch --format json -o $out/$h-erc.json --severity-all >/dev/null 2>&1 || exit 1; }
+  kicad-cli pcb drc $h/$h.kicad_pcb --format json -o $out/$h-drc.json --severity-all --schematic-parity >/dev/null 2>&1
   python3 - $h $out <<'P' || bad=1
 import collections, json, os, sys
 hand, out = sys.argv[1:]

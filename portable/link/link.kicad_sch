@@ -284,7 +284,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector_Generic_MountingPin:Conn_01x06_MountingPin"
+		(symbol "Connector_Generic:Conn_01x05"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -304,15 +304,14 @@
 					)
 				)
 			)
-			(property "Value" "Conn_01x06_MountingPin"
-				(at 1.27 -10.16 0)
+			(property "Value" "Conn_01x05"
+				(at 0 -7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					(justify left)
 				)
 			)
 			(property "Footprint" ""
@@ -337,7 +336,7 @@
 					)
 				)
 			)
-			(property "Description" "Generic connectable mounting pin connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(property "Description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -359,7 +358,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "Connector*:*_1x??-1MP*"
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -370,10 +369,10 @@
 					)
 				)
 			)
-			(symbol "Conn_01x06_MountingPin_1_1"
+			(symbol "Conn_01x05_1_1"
 				(rectangle
 					(start -1.27 6.35)
-					(end 1.27 -8.89)
+					(end 1.27 -6.35)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -435,38 +434,6 @@
 					)
 					(fill
 						(type none)
-					)
-				)
-				(rectangle
-					(start -1.27 -7.493)
-					(end 0 -7.747)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.016 -9.652)
-						(xy 1.016 -9.652)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(text "Mounting"
-					(at 0 -9.271 0)
-					(effects
-						(font
-							(size 0.381 0.381)
-						)
 					)
 				)
 				(pin passive line
@@ -552,42 +519,6 @@
 						)
 					)
 					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -7.62 0)
-					(length 3.81)
-					(name "Pin_6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -12.7 90)
-					(length 3.048)
-					(name "MountPin"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "MP"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -922,7 +853,7 @@
 		(uuid "38c9c22d-58e8-517f-8318-b281526bed17")
 	)
 	(symbol
-		(lib_id "Connector_Generic_MountingPin:Conn_01x06_MountingPin")
+		(lib_id "Connector_Generic:Conn_01x05")
 		(at 50.8 78.74 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -939,7 +870,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TO CENTRE (RIGHT)"
+		(property "Value" "TO CENTRE"
 			(at 38.1 69.31 0)
 			(effects
 				(font
@@ -948,7 +879,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_FFC-FPC:Jushuo_AFC07-S06FCA-00_1x6-1MP_P0.50_Horizontal"
+		(property "Footprint" "portable:WirePads_1x05"
 			(at 50.8 78.74 0)
 			(effects
 				(font
@@ -959,16 +890,6 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C262553"
 			(at 50.8 78.74 0)
 			(effects
 				(font
@@ -992,12 +913,6 @@
 		)
 		(pin "5"
 			(uuid "b26005c9-0619-5eeb-88d6-e77f11765404")
-		)
-		(pin "6"
-			(uuid "8eed88e8-5228-59bf-b040-53c61705093a")
-		)
-		(pin "MP"
-			(uuid "020dd568-b0d6-565a-8ec5-adca656f8326")
 		)
 		(instances
 			(project "link"
@@ -1063,195 +978,9 @@
 		)
 		(uuid "07182e5d-0383-5bc4-b64e-1c4da5549d7e")
 	)
-	(global_label "GND"
-		(shape bidirectional)
-		(at 45.72 86.36 180)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "141c305c-1092-59ca-a693-7c36198e66f8")
-	)
-	(global_label "GND"
-		(shape bidirectional)
-		(at 50.8 91.44 270)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "ee9f1f2c-aeb1-5141-95e6-9a83ec45a639")
-	)
-	(symbol
-		(lib_id "Connector_Generic_MountingPin:Conn_01x06_MountingPin")
-		(at 50.8 111.76 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "ca768d32-dca2-595d-80b9-cafeca6ec629")
-		(property "Reference" "J3"
-			(at 38.1 100.33 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "TO CENTRE (LEFT)"
-			(at 38.1 102.33 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Connector_FFC-FPC:Jushuo_AFC07-S06FCA-00_1x6-1MP_P0.50_Horizontal"
-			(at 50.8 111.76 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 50.8 111.76 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C262553"
-			(at 50.8 111.76 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "b79e1d54-62e3-5a22-bcdd-a31a60da3147")
-		)
-		(pin "2"
-			(uuid "c4fef439-0e65-5cdd-9461-26209fbce1a7")
-		)
-		(pin "3"
-			(uuid "d1a1f9b6-c959-5654-87f3-8e9520026116")
-		)
-		(pin "4"
-			(uuid "24953156-eed1-5317-919b-451158fd3f61")
-		)
-		(pin "5"
-			(uuid "c4f183e4-b25a-5b3f-a2af-d330791e8482")
-		)
-		(pin "6"
-			(uuid "4e2387bc-3d61-559c-9848-a1e0c186989a")
-		)
-		(pin "MP"
-			(uuid "59ec3c5a-6e74-5209-b9c0-5b6b74ecd1d5")
-		)
-		(instances
-			(project "link"
-				(path "/65909cce-6f03-5926-b6f4-2c2d5a62652c"
-					(reference "J3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(global_label "GND"
-		(shape bidirectional)
-		(at 45.72 106.68 180)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "d9c51acc-9907-541e-b8b9-f530ca8cc52b")
-	)
-	(global_label "VOUT"
-		(shape bidirectional)
-		(at 45.72 109.22 180)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "c9ded257-75f5-5e85-86ee-0b2c91ff9117")
-	)
-	(global_label "INT"
-		(shape bidirectional)
-		(at 45.72 111.76 180)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "71052692-a98b-5b52-84a4-58c6f42fcf57")
-	)
-	(global_label "SDA"
-		(shape bidirectional)
-		(at 45.72 114.3 180)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "215b7fa4-35d9-558a-bd6d-33aacfefb588")
-	)
-	(global_label "SCL"
-		(shape bidirectional)
-		(at 45.72 116.84 180)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "61b2bcfc-d6f5-5f5c-ba57-f312e9561091")
-	)
-	(global_label "GND"
-		(shape bidirectional)
-		(at 45.72 119.38 180)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "322d9ab0-36e9-5771-b587-449b85481f33")
-	)
-	(global_label "GND"
-		(shape bidirectional)
-		(at 50.8 124.46 270)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid "9f918e7f-abbe-5026-9855-ea6ffd9be551")
-	)
 	(symbol
 		(lib_id "portable:USBLC6-2SC6")
-		(at 50.8 142.24 0)
+		(at 50.8 101.6 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1259,7 +988,7 @@
 		(dnp no)
 		(uuid "463b710c-402d-54b5-9340-a6578130e31c")
 		(property "Reference" "U1"
-			(at 38.1 133.35 0)
+			(at 38.1 92.71 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1268,7 +997,7 @@
 			)
 		)
 		(property "Value" "USBLC6-2SC6"
-			(at 38.1 135.35 0)
+			(at 38.1 94.71 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1276,8 +1005,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 50.8 142.24 0)
+		(property "Footprint" "portable:SOT-23-6_Long"
+			(at 50.8 101.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1287,17 +1016,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 50.8 142.24 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C7519"
-			(at 50.8 142.24 0)
+			(at 50.8 101.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1335,7 +1054,7 @@
 	)
 	(global_label "SDA"
 		(shape bidirectional)
-		(at 38.1 139.7 180)
+		(at 38.1 99.06 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -1346,7 +1065,7 @@
 	)
 	(global_label "GND"
 		(shape bidirectional)
-		(at 38.1 142.24 180)
+		(at 38.1 101.6 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -1357,7 +1076,7 @@
 	)
 	(global_label "SCL"
 		(shape bidirectional)
-		(at 38.1 144.78 180)
+		(at 38.1 104.14 180)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -1368,7 +1087,7 @@
 	)
 	(global_label "SDA"
 		(shape bidirectional)
-		(at 63.5 139.7 0)
+		(at 63.5 99.06 0)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -1379,7 +1098,7 @@
 	)
 	(global_label "VOUT"
 		(shape bidirectional)
-		(at 63.5 142.24 0)
+		(at 63.5 101.6 0)
 		(effects
 			(font
 				(size 1.1 1.1)
@@ -1390,7 +1109,7 @@
 	)
 	(global_label "SCL"
 		(shape bidirectional)
-		(at 63.5 144.78 0)
+		(at 63.5 104.14 0)
 		(effects
 			(font
 				(size 1.1 1.1)

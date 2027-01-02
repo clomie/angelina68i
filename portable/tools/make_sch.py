@@ -5,7 +5,7 @@ import uuid
 
 import kicad
 import sexpr
-from hands import CAP, CHIP, EXPANDER, HANDS, LINKS, ROOT, old_keys
+from hands import CAP, CHIP, CONTACT_PARTS, EXPANDER, HANDS, ROOT, old_keys
 from sexpr import Q
 
 NS = uuid.UUID('6f0b3c52-5d0e-4f7c-9a53-68a1b2c3d4e5')
@@ -49,7 +49,7 @@ class Sheet:
         self.title = title
         self.parts = []
 
-    def add(self, lib_id, ref, value, at, rot=0, footprint='', nets=None, fields=None, bom=True, board=True, text_at=None):
+    def add(self, lib_id, ref, value, at, rot=0, footprint='', nets=None, bom=True, board=True, text_at=None):
         """部品を置き、nets で指定した端子にラベルを付ける。None の端子は未接続の印を付ける。"""
         x, y = at
         pins = self.lib.pins(lib_id)
@@ -67,8 +67,6 @@ class Sheet:
                 ['uuid', Q(uid(self.hand, ref))],
                 prop('Reference', ref, tx, ty, hidden), prop('Value', value, tx, ty + 2.0, hidden and value != 'GND'),
                 prop('Footprint', footprint, x, y, True), prop('Datasheet', '~', x, y, True)]
-        for key, val in (fields or {}).items():
-            node.append(prop(key, val, x, y, True))
         for number in pins:
             node.append(['pin', Q(number), ['uuid', Q(uid(self.hand, ref, number))]])
         node.append(['instances', ['project', Q(self.hand), ['path', Q('/' + self.root), ['reference', Q(ref)], ['unit', 1]]]])
@@ -146,11 +144,12 @@ def build(hand):
     nets.update({'11': None, '14': None})
     part('U1', 'portable:MCP23017', *CHIP[:2], (ux, uy), nets, text_at=(ux - 10, uy - 17))
     s.note('A0 で I2C の住所を変える。左手は GND で 0x20、右手は VDD で 0x21 になる。\nGPA7 と GPB7 は出力専用なので、読む側の列をつながない。\nINTA だけを使う。両方の側の変化が INTA に出るように、ファームウェアで IOCON の MIRROR を 1 にする。', (ux - 40, uy + 30), 1.5)
-    # 口の基板につなぐピンヘッダーと、IC の電源を安定させるコンデンサー
+    # 中央とつなぐ接点と、その横の部品。C1 は、IC の電源を安定させるコンデンサーである。
     bx, by = 223.52, 139.7
-    for i, (ref, (link, _)) in enumerate(LINKS.items()):
-        part(ref, 'Connector_Generic:Conn_01x02', 'TO PORT', 'portable:PinPair_P2.54mm', (bx, by + 15.24 * i), {str(n + 1): net for n, net in enumerate(link)}, text_at=(bx + 3.81, by + 15.24 * i))
-    part('C1', 'Device:C', *CAP, (bx + 45.72, by), {'1': 'VDD', '2': 'GND'}, text_at=(bx + 50.8, by))
+    for i, (ref, (lib_id, value, footprint, link, _)) in enumerate(CONTACT_PARTS.items()):
+        x = bx + 45.72 * i
+        part(ref, lib_id, value, footprint, (x, by), link, text_at=(x + 5.08, by - 10.16))
+    part('C1', 'Device:C', *CAP, (bx, by + 27.94), {'1': 'VDD', '2': 'GND'}, text_at=(bx + 5.08, by + 27.94))
 
     s.flag('VDD', (bx + 25.4, by + 45.72))
     s.flag('GND', (bx, by + 45.72))
