@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>手はんだの細かさ</title>
+<meta name="claude:search" content="3分割キーボードで、小さな基板の細かい部品だけをJLCPCBに付けてもらい、左右の基板と磁石付きの接点を手はんだするときのページ。残る箇所の細かさと数、国内で買う部品の店と価格、進める順番、組み立て図を載せた。端子は1円玉と同じ縮尺で描いてある。はんだ付けガイド、買い物リスト、部品表。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151011);--ink:light-dark(#1d1516,#f4ecec);--sub:light-dark(#66585a,#b9a9ab);--line:light-dark(#e3d9da,#3a2d2f);--red:light-dark(#b3201d,#ff7a6e);--board:light-dark(#b3201d,#7d1614);--part:light-dark(#d3d3d6,#4b4547);--soft:light-dark(#f7f0f0,#211819)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,5vw,60px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.hero{background:var(--board);color:#fff}
+.hero .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;align-items:center}
+h1{font-weight:900;font-size:clamp(34px,8vw,52px);line-height:1.1;margin:0 0 16px}
+h2{font-weight:900;font-size:clamp(24px,5vw,32px);line-height:1.25;margin:0 0 12px}
+h3{font-weight:900;font-size:20px;line-height:1.3;margin:0}
+p{margin:0 0 12px;max-width:44em}
+.coin{display:block;width:min(100%,420px);margin:auto}
+.cap{font-size:14px;text-align:center;margin:8px auto 0}
+nav{display:flex;gap:8px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}.scroll{overflow-x:auto}
+nav a{flex:none;color:inherit;text-decoration:none;font-weight:700;font-size:15px;padding:10px 14px;border-radius:8px;background:var(--soft)}
+a{color:var(--red)}
+.ctl{background:var(--soft);border-radius:12px;padding:16px;margin:16px 0 4px;display:grid;gap:12px}
+.ctl label{font-weight:700}.ctl p{margin:0;font-size:15px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red)}
+button{font:700 15px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--red);background:none;color:var(--red);cursor:pointer}
+button[aria-pressed=true]{background:var(--red);color:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{display:flex;flex-wrap:wrap;gap:8px}
+.lv{border-top:1px solid var(--line);padding:24px 0}
+.lv header{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}.lv b{font-size:26px;font-weight:900;color:var(--red);line-height:1}
+.parts{display:flex;flex-wrap:wrap;gap:20px 24px;align-items:flex-end;margin-top:16px}
+figure{margin:0}.parts figure{max-width:100%}.parts svg{display:block;margin:auto;max-width:none}.parts figcaption{font-size:13px;text-align:center;margin-top:6px;color:var(--sub)}
+.ref{border:0;padding:16px 0 20px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}thead th{font-size:13px;line-height:1.35}tbody th{font-weight:400}.hi{color:var(--red);font-weight:900}tfoot th,tfoot td{font-weight:900;border:0}
+ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:18px}
+ol li{counter-increment:n;padding-left:48px;position:relative;max-width:46em}ol li::before{content:counter(n);position:absolute;left:0;top:1px;width:32px;height:32px;border-radius:50%;background:var(--red);color:var(--bg);font-weight:900;text-align:center;line-height:32px}
+ol strong{display:block;font-weight:900}
+.bd{border-top:1px solid var(--line);padding:28px 0}.bd>p{margin:6px 0 14px}
+.pic{background:#fff;border-radius:10px;overflow:auto;border:1px solid var(--line);margin-top:14px;max-height:80vh}.pic img{display:block;width:100%;height:auto}.pic.tall:not(.z) img{width:auto;max-width:100%;max-height:min(70vh,640px);margin:0 auto}.pic.z img{width:max(1500px,250%)}.pic.tall.z img{width:max(700px,160%)}.pic.w.z img{width:max(2600px,300%)}
+.cp{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-weight:700}.cp+.pic{margin-top:8px}
+ul{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));column-gap:32px}
+ul li{border-top:1px solid var(--line);padding:12px 0;font-size:15px;line-height:1.5}ul li div{display:flex;justify-content:space-between;gap:12px;font-weight:700}ul li span{color:var(--sub);font-size:14px;overflow-wrap:anywhere}ul li a{display:inline-block;padding:4px 0}.done{color:var(--sub)}ul li b{flex:none}
+@media(max-width:600px){table{font-size:14px}}
+</style></head><body>
+<header class="band hero"><div class="in"><div>
+<h1>手はんだの細かさ</h1>
+<p>オフィス用3分割キーボードは、細かい部品だけをJLCPCBに付けてもらいます。自分ではんだ付けするのは、残りの約430か所です。</p>
+<p>そのうち272か所は、左右の基板に付けるソケットとダイオードの繰り返しです。細かい作業は、無線モジュールの裏にある2か所だけです。</p>
+</div><figure><svg class="coin" id="coin" viewBox="-0.2 -0.2 20.4 20.4" role="img" aria-label="直径20 mmの1円玉の上に、同じ縮尺で部品の端子を並べた図"></svg><figcaption class="cap">1円玉 (直径20 mm) に載せた大きさ。赤い所にはんだを付ける</figcaption></figure></div></header>
+<nav class="scroll" aria-label="ページの中の移動"><a href="#size">細かさ</a><a href="#buy">買う部品</a><a href="#count">基板ごとの数</a><a href="#order">順番</a><a href="#boards">組み立て図と部品</a></nav>
+
+<section class="band" id="size"><div class="in"><h2>残る作業の細かさは3段階</h2>
+<p>赤い所がはんだを付ける端子です。灰色は部品の本体のおおよその形で、本体を描いていない部品もあります。</p>
+<div class="ctl"><label for="k">図の大きさ</label><input type="range" id="k" min="4" max="24" step="0.1">
+<div class="btn"><button type="button" id="real">実物大に近づける</button><button type="button" id="big">拡大する</button></div>
+<p>はじめは実物大に近い大きさです。本物の1円玉を下の丸に重ね、同じ大きさになるまで動かすと、実物大になります。</p></div>
+<div class="lv ref"><div class="parts" id="ref"></div></div>
+<div class="lv"><header><h3>大きい</h3><b>285</b>か所</header><p>約2 mm角の面か、1.8 mm以上の間隔で並ぶ端子と穴です。MXソケット68個、左右でキーを読むIC 2個、左右と中央をつなぐ磁石付きの接点4個、小さな基板をつなぐピンヘッダー、無線モジュールの両側、センサーの足、スイッチ、電池のコネクターです。</p><div class="parts" data-p="mx:MXソケット,dip:ICの足 (穴、実物は28本。図は端の10本だけ),ct:磁石付きの接点 (穴),pin:ピンヘッダー (穴),x:無線モジュールの片側,u1:センサーの足 (穴),sl:電源スイッチ (穴),bat:電池のコネクター (穴)"></div></div>
+<div class="lv"><header><h3>ふつう</h3><b>140</b>か所</header><p>左右のダイオード68個と、コンデンサー2個です。端子の短い辺は約1.2 mmです。長さ2〜2.7 mmの部品を、ピンセットで置きます。</p><div class="parts" data-p="d:ダイオード,cap:コンデンサー"></div></div>
+<div class="lv"><header><h3>細かい</h3><b>2</b>か所</header><p>無線モジュールの裏にある端子2か所です。基板の穴からはんだを流し込みます。</p></div>
+<div class="lv"><header><h3>付いて届く</h3><b>148</b>か所</header><p>ほかの小さな部品は、全部JLCPCBが付けます。足が0.5 mm間隔で並ぶ平たいケーブル (FFC) のコネクターも含みます。</p><div class="parts" data-p="ffc:FFCのコネクター,t6:静電気の保護部品,q:小さなトランジスター,c:小さな抵抗・コンデンサー"></div></div>
+</div></section>
+
+<section class="band" id="buy" style="background:var(--soft)"><div class="in"><h2>部品は3つの店でそろう</h2>
+<p>自分で付ける部品と平たいケーブルは、TALP KEYBOARD、秋月電子、マルツで全部買えます。合わせて約8,100円です。必要な数より多く買う単位の品も、買う単位の値段で数えました。</p>
+<p>TALP KEYBOARDと秋月電子の品は、在庫がありました。マルツの品は取り寄せで、接点の発送まで約10営業日、ケーブルの発送まで約5営業日かかります。</p>
+<p>電池は、この表と金額に含めていません。中央に1個だけ使い、42×30×7 mmまで入ります。条件に合い、国内で在庫のある品はまだ見つけていません。電池が無くても、USB-Cをつなげば動きます。</p>
+<div id="shop"></div><p style="font-size:14px">在庫と価格は、2026年12月31日から2027年1月2日に店のページで見たものです。価格は税込みで、送料は含めていません。TALP KEYBOARDは4,000円以上で送料が無料です。マルツは税別3,000円以上で送料が無料になり、接点4個とケーブル4本を一緒に頼むと、わずかに超えます。秋月電子の送料は確かめていません。</p></div></section>
+
+<section class="band" id="count"><div class="in"><h2>半分以上は、ソケットとダイオードの繰り返し</h2>
+<table><thead><tr><th>基板</th><th>大きい</th><th>ふつう</th><th>細かい</th><th>付いて<br>届く</th></tr></thead><tbody>
+<tr><th>左手</th><td>98</td><td>66</td><td>0</td><td>0</td></tr><tr><th>右手</th><td>106</td><td>74</td><td>0</td><td>0</td></tr><tr><th>口の基板 2枚</th><td>24</td><td>0</td><td>0</td><td>20</td></tr><tr><th>中央の主基板</th><td>23</td><td>0</td><td>2</td><td>59</td></tr><tr><th>接点の基板 2枚</th><td>12</td><td>0</td><td>0</td><td>28</td></tr><tr><th>センサー基板</th><td>16</td><td>0</td><td>0</td><td>33</td></tr><tr><th>クリック基板</th><td>6</td><td>0</td><td>0</td><td>8</td></tr></tbody>
+<tfoot><tr><th>自分で付ける 427</th><td>285</td><td>140</td><td>2</td><td>148</td></tr></tfoot></table>
+<p style="margin-top:12px;font-size:14px">左右のソケット68個とダイオード68個だけで272か所あります。</p></div></section>
+
+<section class="band" id="order" style="background:var(--soft)"><div class="in"><h2>左右の基板から始めて、慣れてからセンサーを付ける</h2><ol>
+<li><strong>左手と右手のダイオード</strong>ダイオードとコンデンサーを、裏に付けます。数は多いですが、同じ作業の繰り返しで手が慣れます。</li>
+<li><strong>磁石付きの接点</strong>小さな基板を切り離し、口の基板2枚と接点の基板2枚に、1個ずつ付けます。口の基板は、左右の基板に重ねる前に付けます。</li>
+<li><strong>左手と右手の残り</strong>接点を付けた口の基板、IC、ソケットの順に付けます。どれも裏に付きます。</li>
+<li><strong>クリック基板</strong>ソケット2個と、電池のコネクターを付けます。</li>
+<li><strong>中央の主基板</strong>無線モジュール、電源スイッチ、リセットボタンの順に、表に付けます。無線モジュールは、付ける前に単体で動くことを確かめます。</li>
+<li><strong>センサー基板</strong>センサーの足には、1本に3秒より長くこてを当てません。いちばん慣れてから付けます。</li>
+<li><strong>基板をつなぐ</strong>はんだ付けは要りません。ケースに入れた後、平たいケーブル4本をコネクターに差します。</li></ol>
+<h3 style="margin:36px 0 8px">ダイオードの付け方</h3>
+<p>まず、端子の1か所だけに少しはんだを盛ります。部品をピンセットで押さえ、そのはんだを溶かして仮に留めます。まっすぐ置けたことを見てから、残りの端子を付けます。</p>
+<h3 style="margin:36px 0 8px">磁石付きの接点の付け方</h3>
+<p>ピンが出ている方 (ピン側) を接点の基板に、平らな方 (受け側) を口の基板に付けます。</p>
+<figure style="max-width:520px;margin:12px 0 16px"><svg viewBox="0 0 520 236" role="img" aria-label="基板を横から見た図。小さな部品がある面に接点の本体を載せ、縁から外へ出し、反対の面ではんだ付けする" style="display:block;width:100%;height:auto;font:700 15px 'Zen Kaku Gothic New','Hiragino Sans',sans-serif">
+<rect x="40" y="120" width="250" height="26" fill="light-dark(#3f6b57,#5f9179)"/><rect x="78" y="94" width="42" height="26" fill="var(--part)" stroke="var(--sub)"/>
+<rect x="250" y="38" width="88" height="82" rx="3" fill="var(--part)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M250 79H214V156" fill="none" stroke="var(--sub)" stroke-width="12"/><path d="M194 146Q210 148 208 160H220Q218 148 234 146Z" fill="var(--red)"/>
+<path d="M338 79h50m-12-8 12 8-12 8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<g fill="var(--ink)"><text x="40" y="82">小さな部品</text><text x="252" y="26">接点の本体</text><text x="396" y="84">縁の外へ出す</text><text x="120" y="188">ここをはんだ付けする</text><text x="300" y="139">基板</text></g>
+<text x="120" y="210" fill="var(--sub)" style="font-size:13px;font-weight:400">足は基板から約0.45 mm出る</text></svg><figcaption class="cap" style="text-align:left;margin:4px 0 0">横から見た図。寸法の比は実物と違う</figcaption></figure>
+<p>本体は、JLCPCBが小さな部品を付けた面に載せます。基板には、本体を載せる側をコの字の白い線で示してあります。足の並びは前後が同じで、逆向きでも穴に入るので、付ける前に白い線を見ます。逆向きや反対の面に付けると、左右とつながりません。</p>
+<p>1本だけ先に付け、本体が浮いたり傾いたりしていないことを見てから、残りの5本を付けます。</p>
+<p>接点の磁石は、こて先を引き寄せます。こてを持つ手を台に置き、本体の側へ近づけないようにします。長く温めると、磁石が弱くなり、樹脂が溶けるおそれがあります。</p>
+<h3 style="margin:36px 0 8px">口の基板の付け方</h3>
+<p>口の基板は、接点を付けた後に、左右の基板の裏に重ねます。部品の付いていない面を密着させ、穴の並びが合う向きに置きます。合う向きは1つだけです。</p>
+<p>ピンヘッダーを2本ずつに切り、長い足を口の基板の側から両方の基板に通します。黒い樹脂を約2 mm浮かせて、左右の基板の表と、口の基板の部品の面の両方を、1本につき2か所ずつはんだ付けします。</p>
+<p>最後に、口の基板の側に残った部分を、樹脂ごと切ります。基板から出る長さは1.5 mm以内にします。</p>
+<h3 style="margin:36px 0 8px">足の多い部品の付け方</h3>
+<p>端の1本だけを先に付け、向きと位置を直します。次に対角の端を付け、浮いていないことを見てから、残りを1本ずつ付けます。隣とくっついたら、はんだ吸い取り線で取ります。</p>
+<p>左右のICは、基板の裏から差し、表ではんだ付けします。ICソケットは使いません。ソケットの分だけ高くなると、ケースの底板に当たります。</p>
+<p>穴に通した足は、裏に1 mm残して切ります。中央の主基板は、下に電池が入り、底板までのすき間も狭いので、長いと当たります。</p>
+<p>道具は、細めのこて先、フラックス、吸い取り線、先の細いピンセット、拡大鏡が要ります。</p></div></section>
+
+<section class="band" id="boards"><div class="in"><h2>組み立て図と部品</h2><p>図の「拡大」を押すと大きくなり、指でずらして見られます。</p><div id="list"></div></div></section>
+<script>{
+const D=/*DATA*/;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const box=n=>{const r=D.pads[n].map(p=>[p[0]-p[2]/2,p[1]-p[3]/2,p[0]+p[2]/2,p[1]+p[3]/2]);if(D.body[n]){const b=D.body[n];r.push([b[0],b[1],b[0]+b[2],b[1]+b[3]])}
+ const a=[0,1].map(i=>Math.min(...r.map(q=>q[i]))-.1),z=[2,3].map(i=>Math.max(...r.map(q=>q[i]))+.1);return[a[0],a[1],z[0]-a[0],z[1]-a[1]]};
+const draw=(n,pad,part,hole)=>{const b=D.body[n];return(b?`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx=".2" fill="${part}"/>`:'')+D.pads[n].map(([x,y,w,h,d,o])=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${o?Math.min(w,h)/2:.08}" fill="${pad}"/>`+(d?`<rect x="${x-d/2}" y="${y-(h-w+d)/2}" width="${d}" height="${h-w+d}" rx="${d/2}" fill="${hole}"/>`:'')).join('')};
+const at=(n,x,y)=>{const b=box(n);return`<g transform="translate(${x-b[0]-b[2]/2} ${y-b[1]-b[3]/2})">${draw(n,'#b3201d','#9b9ba1','#fff')}</g>`};
+$('coin').innerHTML='<circle cx="10" cy="10" r="10" fill="#e9e9ec"/><circle cx="10" cy="10" r="9.55" fill="none" stroke="#bcbcc2" stroke-width=".18"/>'+at('d',10,2.6)+at('mx',10,7.2)+at('sl',10,12)+at('bat',10,16);
+const fig=(n,c)=>{const b=box(n);return`<figure><svg data-w="${b[2]}" data-h="${b[3]}" viewBox="${b.join(' ')}" role="img" aria-label="${esc(c)}の端子">${draw(n,'var(--red)','var(--part)','var(--bg)')}</svg><figcaption>${esc(c)}</figcaption></figure>`};
+for(const e of document.querySelectorAll('[data-p]'))e.innerHTML=e.dataset.p.split(',').map(s=>fig(...s.split(':'))).join('');
+$('ref').innerHTML='<figure><svg data-w="20" data-h="20" viewBox="0 0 20 20" role="img" aria-label="1円玉と同じ直径20 mmの丸"><circle cx="10" cy="10" r="9.95" fill="var(--soft)" stroke="var(--red)" stroke-width=".1"/></svg><figcaption>1円玉 (直径20 mm)</figcaption></figure><figure><svg data-w="8" data-h=".5" viewBox="0 0 8 .5" role="img" aria-label="太さ0.5 mmの線"><rect width="8" height=".5" fill="var(--ink)"/></svg><figcaption>シャープペンの芯0.5 mm</figcaption></figure>';
+const k=$('k'),phone=matchMedia('(pointer:coarse)').matches,REAL=phone?6.1:4.6;
+const big=()=>Math.min(24,Math.max(9,(document.querySelector('#size .in').clientWidth)/21));
+const show=()=>{for(const s of document.querySelectorAll('.parts svg')){s.style.width=s.dataset.w*k.value+'px';s.style.height=s.dataset.h*k.value+'px'}
+ $('real').setAttribute('aria-pressed',Math.abs(k.value-REAL)<.06);$('big').setAttribute('aria-pressed',Math.abs(k.value-big())<.06)};
+k.value=REAL;show();
+k.addEventListener('input',show);$('real').onclick=()=>{k.value=REAL;show()};$('big').onclick=()=>{k.value=big();show()};
+const Z=D.size;
+const N={left:['左手','部品は全部、裏に付けます。付いて届く部品はありません。ICは裏から差し、切り欠きのある側を基板の印に合わせて、表ではんだ付けします。J2〜J4は、口の基板をつなぐピンヘッダーの穴です。',['left-back','裏'],['left-front','表']],right:['右手','付ける場所と順番は、左手と同じです。',['right-back','裏'],['right-front','表']],port:['口の基板','小さな部品は付いて届きます。先に、磁石付きの接点の受け側をJ1に付けます。コの字の白い線 (下の図では黒い太線) のある側に本体を載せます。次に左右の基板の裏に重ね、J2〜J4の穴にピンヘッダーを通してはんだ付けします。同じ設計を2枚使い、左手では180度回します。',['port-front','部品の面']],centre:['中央の主基板','裏の小さな部品とコネクターは付いて届きます。無線モジュール、電源スイッチ、リセットボタンを、表に付けます。無線モジュールの裏にある端子2か所は、基板の穴を通して裏から付けます。',['centre-front','表'],['centre-back','裏']],link:['接点の基板','小さな部品は付いて届きます。磁石付きの接点のピン側だけを、J1に付けます。コの字の白い線 (下の図では黒い太線) のある側に本体を載せます。同じ設計を2枚使い、右はJ2、左はJ3だけが付いています。',['link-front','部品の面']],sensor:['センサー基板','小さな部品は付いて届きます。センサーは、部品の付いた面から基板の切り抜きへ落とし込み、裏からはんだ付けします。',['sensor-front','表']],click:['クリック基板','FFCのコネクターは付いて届きます。Choc用ソケット2個と、電池のコネクターを付けます。',['click-front','表']]};
+$('list').innerHTML=Object.entries(N).map(([b,[n,t,...im]])=>`<section class="bd" id="${b}"><h3>${n}</h3><p>${t}</p>${im.map(([f,s])=>`<div class="cp">${n}の${s}<button type="button" aria-pressed="false" aria-label="${n}の${s}の図を拡大">拡大</button></div><div class="pic${im.length>1?' w':''}${Z[f][1]>1.3*Z[f][0]?' tall':''}"><img src="img/${f}.png" alt="${n}の${s}の組み立て図" width="${Z[f][0]}" height="${Z[f][1]}" loading="lazy"></div>`).join('')}<ul>${D.boards[b].map(([r,p,m,q,s,u,o,f])=>`<li${f?' class="done"':''}><div>${esc(p)}<b>${f?'付いて届く':m||u?q+'個':''}</b></div><span>${esc(r)}${m?' / '+esc(m):''}</span>${o?`<br>${esc(o)}`:''}${u?`<br><a href="${esc(u)}">${esc(s)}で見る</a>`:''}</li>`).join('')}</ul></section>`).join('');
+$('shop').innerHTML=D.buy.map(([h,t,l])=>`<div class="bd"><h3>${esc(h)}</h3><p>${esc(t)}</p><ul>${l.map(([p,m,q,y,u,s])=>`<li><div>${esc(p)}<b>${esc(q)}</b></div><span>${esc(m)} / ${esc(y)}</span><br><a href="${esc(u)}">${esc(s)}で見る</a></li>`).join('')}</ul></div>`).join('');
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.parentNode.nextElementSibling,z=p.classList.toggle('z');b.textContent=z?'戻す':'拡大';b.setAttribute('aria-pressed',z);if(z)p.scrollLeft=(p.scrollWidth-p.clientWidth)/2});
+}</script></body></html>
